@@ -1,5 +1,7 @@
-from dataclasses import dataclass, field, asdict
-from typing import Any, Optional, Collection
+from abc import ABC, abstractmethod
+from enum import Enum
+from dataclasses import dataclass, field
+from typing import Any, Type, Optional, Collection, TypeAlias
 from functools import cached_property
 import statistics
 
@@ -29,6 +31,10 @@ class Property:
             'parent': self.parent.name if self.parent is not None else None,
             'level': self.level
         }
+    
+    def __str__(self) -> str:
+        tabs = '  ' * self.level
+        return f"{tabs}{self.name}"
 
 
 @dataclass
@@ -37,7 +43,7 @@ class PropertyMeasure:
     property: Property
     value: Optional[Any] = None
     size: Optional[int] = field(init=False, default=None)
-    ratio: Optional[float] = None
+    ratio: Optional[float] = field(init=False, default=None)
 
     def __post_init__(self):
         """Calculate the size automatically if the value is a collection."""
@@ -46,13 +52,15 @@ class PropertyMeasure:
         else:
             self.size = None
 
-    def set_ratio(self, total_reference: int) -> None:
-        """Calculate the ratio of the property measure with respect to a total reference."""
-        if self.size is not None and total_reference > 0:
-            self.ratio = self.size / total_reference
-        else:
-            self.ratio = None
-
+    def set_ratio(self, context: dict[Property, 'PropertyMeasure']) -> None:
+        """Calculate the ratio of this measure with respect to its parent measure in the context, if applicable."""
+        if self.property.parent and self.property.parent in context:
+            parent_measure = context[self.property.parent]
+            base = parent_measure.size if parent_measure.size is not None else None
+            if isinstance(base, (int, float)) and base > 0:
+                current = self.size if self.size is not None else None
+                if isinstance(current, (int, float)):
+                    self.ratio = current / base
     def to_dict(self) -> dict[str, Any]:
         """Return the property measure as a dictionary."""
         return self.property.to_dict() | {
@@ -60,6 +68,12 @@ class PropertyMeasure:
             'size': self.size,
             'ratio': self.ratio
         }
+    
+    def __str__(self) -> str:
+        value = self.size if self.size is not None else self.value
+        ratio = f"({self.ratio * 100:.2f}%)" if self.ratio is not None else ""
+        return f"{self.property}: {value} {ratio}"
+
 
 @dataclass
 class PropertyStats:
@@ -115,3 +129,38 @@ class PropertyStats:
         if include_values:
             stats_data["values"] = self.values
         return self.property.to_dict() | {"stats": stats_data}
+
+
+# Type alias for a property entry, which can be either a measure or stats.
+PropertyEntry: TypeAlias = PropertyMeasure | PropertyStats
+
+
+class PropertyEnum:
+    """It defines an enumeration of properties, which can be used to group related properties together."""
+    def __init__(self, name: str, description: str, parent: Optional[PropertyEnum] = None):
+        parent_prop = parent.value if parent is not None else None
+        self._value_ = Property(
+            name=name,
+            description=description,
+            parent=parent_prop
+        )
+
+    @property
+    def property(self) -> Property:
+        return self.value
+
+
+class ModelCatalog(ABC):
+    """It defines the catalog of properties for a specific model type, which can be used by a metric provider to compute the properties of a fact label."""
+    
+    @property
+    @abstractmethod
+    def metadata(self) -> Type[Enum]: ...
+
+    @property
+    @abstractmethod
+    def structural_metrics(self) -> Type[Enum]: ...
+
+    @property
+    @abstractmethod
+    def semantic_metrics(self) -> Type[Enum]: ...
