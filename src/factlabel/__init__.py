@@ -1,18 +1,13 @@
-from .properties import Property, PropertyEnum, PropertyMeasure, PropertyStats, PropertyEntry, ModelCatalog
-from .utils import ProgressStatus, ProgressSignal
-from .metrics_provider import MetricProvider
-from .factlabel import FactLabel
+from .properties import Property, PropertyMeasure, PropertyStats, PropertyEntry, ModelCatalog
+from .fact_label import MetricProvider, FactLabel
 
 
 __all__ = [
     'Property',
-    'PropertyEnum',
     'PropertyMeasure',
     'PropertyStats',
     'PropertyEntry',
     'ModelCatalog',
-    'ProgressStatus',
-    'ProgressSignal',
     'MetricProvider',
     'FactLabel'
 ]

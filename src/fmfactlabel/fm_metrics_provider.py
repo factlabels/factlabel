@@ -1,71 +1,90 @@
 from abc import abstractmethod
 from collections import defaultdict
-from enum import Enum
+import pathlib
 import statistics
+import logging
 from typing import Any, Callable, Optional
+from functools import lru_cache
 
-from flamapy.metamodels.fm_metamodel.models import FeatureModel, Feature
+from flamapy.metamodels.fm_metamodel.models import FeatureModel, Feature, FeatureType
 from flamapy.metamodels.fm_metamodel.operations import FMLanguageLevel, LanguageLevel
 from flamapy.metamodels.fm_metamodel.transformations import UVLReader
+from flamapy.metamodels.pysat_metamodel.transformations import FmToPysat
+from flamapy.metamodels.z3_metamodel.transformations import FmToZ3
+from flamapy.metamodels.bdd_metamodel.transformations import FmToBDD
+from flamapy.metamodels.pysat_metamodel import operations as sat_operations
+from flamapy.metamodels.bdd_metamodel import operations as bdd_operations
+from flamapy.metamodels.fm_metamodel import operations as fm_operations
+from flamapy.metamodels.z3_metamodel import operations as z3_operations
 
 
-from factlabel import ProgressSignal, MetricProvider, PropertyEntry, PropertyMeasure
-from fm_characterization.fmfactlabel.fm_properties import FMProperties
-from fm_metamodel.flamapy.metamodels.fm_metamodel.models.feature_model import FeatureType
-from fmfactlabel import FMMetadata, FMStructuralMetrics, FMSemanticMetrics, ModelCatalog, FMModelCatalog
+from factlabel import Property, PropertyEntry, PropertyMeasure, MetricProvider, ModelCatalog
+from factlabel.utils import ProgressSignal
+from fmfactlabel import FMStructuralMetrics, FMSemanticMetrics, FMModelCatalog
 
 
 class FMMetricProvider(MetricProvider[FeatureModel]):
 
+    PRECISION = 2
+
     def __init__(self, on_progress: Optional[Callable[[ProgressSignal], None]] = None, custom_metadata: Optional[dict[str, Any]] = None) -> None:
         super().__init__(on_progress)
         self.custom_metadata: dict[str, Any] = custom_metadata or {}
+        self._current_measures: dict[Property, PropertyMeasure] = {}
 
     @property
     def catalog(self) -> ModelCatalog:
-        return FMModelCatalog
+        return FMModelCatalog()
         
     async def load_model(self, model_path: str) -> FeatureModel:
-        return UVLReader().transform(model_path)
+        return UVLReader(model_path).transform()
 
     async def compute_metadata(self, model: FeatureModel) -> list[PropertyEntry]:
         meta = self.catalog.metadata
-        results = []
-        mapping = {
-            meta.NAME: self.custom_metadata.get('name', model.root.name),
-            meta.DESCRIPTION: self.custom_metadata.get('description'),
-            meta.AUTHOR: self.custom_metadata.get('author'),
-            meta.YEAR: self.custom_metadata.get('year'),
-            meta.REFERENCE: self.custom_metadata.get('reference'),
-            meta.TAGS: self.custom_metadata.get('tags'),
-            meta.DOMAIN: self.custom_metadata.get('domain'),
-        }
-        for prop_enum, value in mapping.items():
-            results.append(PropertyEntry(property=prop_enum.property, value=value))
-        # Compute language level
+        results = [
+            PropertyMeasure(property=meta.NAME.value, value=self.custom_metadata.get('name', model.root.name)),
+            PropertyMeasure(property=meta.DESCRIPTION.value, value=self.custom_metadata.get('description')),
+            PropertyMeasure(property=meta.AUTHOR.value, value=self.custom_metadata.get('author')),
+            PropertyMeasure(property=meta.YEAR.value, value=self.custom_metadata.get('year')),
+            PropertyMeasure(property=meta.REFERENCE.value, value=self.custom_metadata.get('reference')),
+            PropertyMeasure(property=meta.TAGS.value, value=self.custom_metadata.get('tags')),
+            PropertyMeasure(property=meta.DOMAIN.value, value=self.custom_metadata.get('domain')),
+        ]
+        # Language Level
         lang_level = self._get_language_level(model)
-        minor_levels = ', '.join(level.name.capitalize().replace('_', ' ') for level in lang_level.minors)
-        minor_levels = f' ({minor_levels})' if minor_levels else ''
-        lang_level_str = f"{lang_level.major.name.capitalize()}{minor_levels}"
-        results.append(PropertyEntry(property=meta.LANGUAGE_LEVEL.property, value=lang_level_str))
-
+        minors = f" ({', '.join(l.name.capitalize() for l in lang_level.minors)})" if lang_level.minors else ""
+        results.append(PropertyMeasure(property=meta.LANGUAGE_LEVEL.value, value=f"{lang_level.major.name.capitalize()}{minors}"))
         return results
 
     async def compute_structural_metrics(self, model: FeatureModel) -> list[PropertyEntry]:
         raw_metrics = self._traverse_model_metrics(model)
-        measures_dict = {
-            prop_enum.property: PropertyMeasure(prop_enum.property, raw_metrics.get(prop_enum.value))
-            for prop_enum in self.catalog.Structural
+        self._current_measures = {
+            prop_enum.value: PropertyMeasure(prop_enum.value, raw_metrics.get(prop_enum.value))
+            for prop_enum in self.catalog.structural_metrics
         }
-        for measure in measures_dict.values():
-            measure.set_ratio(measures_dict)
+        for measure in self._current_measures.values():
+            measure.set_ratio(self._current_measures)
         
-        # return [measures_dict[p.property] for p in self.catalog.Structural]  # Guarantees the order of the metrics as defined in the catalog
-        return list(measures_dict.values())
-
+        return [self._current_measures[prop_enum.value] for prop_enum in self.catalog.structural_metrics]
+    
     async def compute_semantic_metrics(self, model: FeatureModel) -> list[PropertyEntry]:
-        ...
+        semantic_cat = self.catalog.semantic_metrics
+        analysis_results = await self._run_semantic_analysis(model)
 
+        semantic_measures = {}
+        for prop_enum in semantic_cat:
+            val = analysis_results.get(prop_enum.value)
+            measure = PropertyMeasure(prop_enum.value, val)
+            
+            semantic_measures[prop_enum.value] = measure
+            self._current_measures[prop_enum.value] = measure
+            
+        for measure in semantic_measures.values():
+            measure.set_ratio(self._current_measures)
+            
+        return [semantic_measures[p.value] for p in semantic_cat]
+
+    @lru_cache(maxsize=1)
     def _get_language_level(self, model: FeatureModel) -> LanguageLevel:
         return FMLanguageLevel().execute(model).get_result()
     
@@ -78,7 +97,7 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
         return metrics
     
     def _initialize_metrics_dict(self) -> dict[str, Any]:
-        metrics = {prop.value: [] for prop in self.catalog.Structural}
+        metrics = {prop.value: [] for prop in self.catalog.structural_metrics}
         
         metrics.update({
             'Branches': 0,
@@ -237,11 +256,11 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
                 metrics[FMStructuralMetrics.AVG_CONSTRAINTS_PER_FEATURE.value][feature] += 1
 
     def _post_process_metrics(self, metrics: dict[str, Any]) -> None:
-        def get_mean(data): return statistics.mean(data) if data else 0
+        def get_mean(data): return round(statistics.mean(data), FMMetricProvider.PRECISION) if data else 0
 
         # Branching and Depth
         metrics[FMStructuralMetrics.BRANCHING_FACTOR.value] = (
-            round(metrics['Children'] / metrics['Branches'], 2) if metrics['Branches'] > 0 else 0
+            metrics['Children'] / metrics['Branches'] if metrics['Branches'] > 0 else 0
         )
         metrics[FMStructuralMetrics.MEAN_DEPTH_TREE.value] = get_mean(metrics[FMStructuralMetrics.MEAN_DEPTH_TREE.value])
         metrics[FMStructuralMetrics.AVG_CHILDREN_PER_FEATURE.value] = get_mean(metrics[FMStructuralMetrics.AVG_CHILDREN_PER_FEATURE.value])
@@ -282,3 +301,165 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
             metrics[FMStructuralMetrics.EXTRA_CONSTRAINT_REPRESENTATIVENESS.value]
         )
             
+    async def _run_semantic_analysis(self, model: FeatureModel) -> dict[str, Any]:
+        results = {}
+        sem = FMSemanticMetrics  # Alias
+
+        features_names = [f.name for f in model.get_features()]
+        lang_level = self._get_language_level(model)
+        results['approximation'] = None 
+        results['boolean_approximation'] = None
+        
+        # Try the BDD
+        bdd_model = None
+        try:
+            bdd_model = FmToBDD(model).transform()
+        except Exception:
+            logging.warning("BDD too large, falling back to SAT/SMT")
+
+        if bdd_model:
+            valid = bdd_operations.BDDSatisfiable().execute(bdd_model).get_result()
+            results[sem.SATISFIABLE.value] = 'Yes' if valid else 'No'
+            results[sem.CONFIGURATIONS.value] = bdd_operations.BDDConfigurationsNumber().execute(bdd_model).get_result()
+            fip = bdd_operations.BDDFeatureInclusionProbability().execute(bdd_model).get_result()
+            results[sem.CORE_FEATURES.value] = [f for f, p in fip.items() if p >= 1.0]
+            results[sem.DEAD_FEATURES.value] = [f for f, p in fip.items() if p <= 0.0]
+            results[sem.VARIANT_FEATURES.value] = [f for f, p in fip.items() if 0.0 < p < 1.0]
+            results[sem.PURE_OPTIONAL_FEATURES.value] = [f for f, p in fip.items() if p == 0.5]
+            results[sem.FALSE_OPTIONAL_FEATURES.value] = bdd_operations.BDDFalseOptionalFeatures().execute(bdd_model).get_result()
+            results[sem.UNIQUE_FEATURES.value] = bdd_operations.BDDUniqueFeatures().execute(bdd_model).get_result()
+            _homogeneity = bdd_operations.BDDHomogeneity().execute(bdd_model).get_result()
+            _homogeneity = get_percentage_str(_homogeneity, FMMetricProvider.PRECISION) + "%"
+            results[sem.HOMOGENEITY.value] = _homogeneity
+        
+            pd_op = bdd_operations.BDDProductDistribution()
+            pd_op.execute(bdd_model)
+            pd = pd_op.get_result()
+            stats = pd_op.descriptive_statistics()
+            results.update({
+                sem.PD_MEAN.value: round(stats['Mean'], FMMetricProvider.PRECISION),
+                sem.PD_STD.value: round(stats['Standard deviation'], FMMetricProvider.PRECISION),
+                sem.PD_MEDIAN.value: round(stats['Median'], FMMetricProvider.PRECISION),
+                sem.PD_MIN.value: stats['Min'],
+                sem.PD_MAX.value: stats['Max'],
+                sem.PD_RANGE.value: stats['Range'],
+                sem.PD_MAD.value: round(stats['Median absolute deviation'], FMMetricProvider.PRECISION),
+                sem.PD_MODE.value: stats['Mode'],
+                sem.PRODUCT_DISTRIBUTION.value: None
+            })
+        else:
+            # SAT fallback
+            sat_model = FmToPysat(model).transform()
+            sat_model.original_model = model
+
+            valid = sat_operations.PySATSatisfiable().execute(sat_model).get_result()
+            results[sem.SATISFIABLE.value] = 'Yes' if valid else 'No'
+            
+            # Lógica de configuraciones exactas vs estimadas (Tu umbral de 1e3)
+            bool_configs = fm_operations.FMEstimatedConfigurationsNumber().execute(model).get_result()
+            if model.get_constraints():
+                if bool_configs <= 1e3:
+                    # Si es pequeño, calculamos el número exacto con PySAT
+                    results[sem.CONFIGURATIONS.value] = sat_operations.PySATConfigurationsNumber().execute(sat_model).get_result()
+                else:
+                    # Si es grande, nos quedamos con la estimación y marcamos aproximación
+                    results[sem.CONFIGURATIONS.value] = bool_configs
+                    results['boolean_approximation'] = '≤'
+            else:
+                results[sem.CONFIGURATIONS.value] = bool_configs
+
+            backbone = sat_operations.PySATBackbone().execute(sat_model).get_result()
+            results[sem.CORE_FEATURES.value] = backbone['core']
+            results[sem.DEAD_FEATURES.value] = backbone['dead']
+            results[sem.FALSE_OPTIONAL_FEATURES.value] = sat_operations.PySATFalseOptionalFeatures().execute(sat_model).get_result()
+            results[sem.VARIANT_FEATURES.value] = [f for f in features_names if f not in results[sem.CORE_FEATURES.value] and f not in results[sem.DEAD_FEATURES.value]]
+
+        # 3. LÓGICA Z3 (Modelos No-Booleanos: Atributos, Multi-features)
+        results[sem.BOOLEAN_CONFIGURATIONS.value] = results.get(sem.CONFIGURATIONS.value)
+        
+        if lang_level.major != fm_operations.MajorLevel.BOOLEAN:
+            # Buscamos multi-features no acotadas (infinitas)
+            unbounded_features = [f.name for f in model.get_features() if f.is_multifeature() and (f.feature_cardinality.min == -1 or f.feature_cardinality.max == -1)]
+            
+            if unbounded_features:
+                results[sem.CONFIGURATIONS.value] = float('inf')
+                results[sem.UNBOUNDED_FEATURES.value] = unbounded_features
+            else:
+                # Si no son infinitas por cardinalidad, probamos con Z3
+                z3_model = FmToZ3(model).transform()
+                results['approximation'] = '≈'
+
+                valid = z3_operations.Z3Satisfiable().execute(z3_model).get_result()
+                results[sem.SATISFIABLE.value] = 'Yes' if valid else 'No'
+                
+                # Backbone complejo con Z3
+                backbone = z3_operations.Z3Backbone().execute(z3_model).get_result()
+                results[sem.CORE_FEATURES.value] = backbone['core']
+                results[sem.DEAD_FEATURES.value] = backbone['dead']
+                results[sem.VARIANT_FEATURES.value] = [f for f in features_names if f not in backbone['core'] and f not in backbone['dead']]
+                results[sem.FALSE_OPTIONAL_FEATURES.value] = z3_operations.Z3FalseOptionalFeatures().execute(z3_model).get_result()
+                
+                # Bounds de atributos con Z3
+                f_bounds = z3_operations.Z3AllFeatureBounds().execute(z3_model).get_result()
+                unbounded_typed = [f for f, b in f_bounds.items() if not b['bounded']]
+                results[sem.UNBOUNDED_FEATURES.value] = list(set(unbounded_features + unbounded_typed))
+                
+                if results[sem.UNBOUNDED_FEATURES.value]:
+                    results[sem.CONFIGURATIONS.value] = float('inf')
+                    results['approximation'] = None
+                elif results[sem.BOOLEAN_CONFIGURATIONS.value] <= 1e3:
+                    # Si el número de booleanas es pequeño, intentamos el conteo exacto de Z3
+                    results[sem.CONFIGURATIONS.value] = z3_operations.Z3ConfigurationsNumber().execute(z3_model).get_result()
+                    results['approximation'] = None
+
+        _configs = results.get(sem.CONFIGURATIONS.value)
+        _configs = _configs if _configs != float('inf') else results.get(sem.BOOLEAN_CONFIGURATIONS.value)
+        _total_variability = _configs / (2 ** len(features_names) - 1)
+        _total_variability = get_percentage_str(_total_variability, FMMetricProvider.PRECISION) + "%"
+        results[sem.TOTAL_VARIABILITY.value] = _total_variability
+        _variant_features = results.get(sem.VARIANT_FEATURES.value, [])
+        _partial_variability = 0 if not _variant_features else _configs / (2 ** len(_variant_features) - 1)
+        _partial_variability = get_percentage_str(_partial_variability, FMMetricProvider.PRECISION) + "%"
+        results[sem.PARTIAL_VARIABILITY.value] = _partial_variability
+
+        if _configs == float('inf'):
+            _configs_str = '∞ (inf)'
+        else:
+            _configs_str = get_nof_configuration_as_str(_configs, results.get('approximation'))
+        _boolean_configs = get_nof_configuration_as_str(results.get(sem.BOOLEAN_CONFIGURATIONS.value), results.get('boolean_approximation'))
+        results[sem.CONFIGURATIONS.value] = _configs_str
+        results[sem.BOOLEAN_CONFIGURATIONS.value] = _boolean_configs
+
+        # Limpiar recursos (BDD files)
+        if bdd_model and hasattr(bdd_model, 'bdd_file'):
+            pathlib.Path(bdd_model.bdd_file).with_suffix('.dddmp').unlink(missing_ok=True)
+
+        return results
+
+
+def get_percentage_str(value: int | float, precision: int = 4) -> str:
+        if value == 0:
+            return str(value)
+        percentage = value * 100
+        format_percentage = '{:.pe}'
+        format_percentage = format_percentage.replace('p', str(precision))
+        percentage_value = round(percentage, precision)
+        return str(percentage_value) if percentage_value > 0 else format_percentage.format(percentage)
+
+
+def get_nof_configuration_as_str(nof_configurations: int, aproximation: str = None) -> str:
+    """Return the number of configurations as a string, using scientific notation if the number is large."""
+    approximation_str = f"{aproximation} " if aproximation is not None else ""
+    return f"{approximation_str}{int_to_scientific_notation(nof_configurations, FMMetricProvider.PRECISION) if nof_configurations > 1e6 else nof_configurations}"
+
+
+def int_to_scientific_notation(n: int, precision: int = 2) -> str:
+    """Convert a large int into scientific notation.
+    
+    It is required for large numbers that Python cannot convert to float,
+    solving the error `OverflowError: int too large to convert to float`.
+    """
+    str_n = str(n)
+    decimal = str_n[1:precision+1]
+    exponent = str(len(str_n) - 1)
+    return str_n[0] + '.' + decimal + 'e' + exponent

@@ -1,27 +1,60 @@
 import json
 import asyncio
-import zipfile
-import tempfile
-import pathlib
-from dataclasses import dataclass
-from typing import Any, Optional, Callable
+from abc import ABC, abstractmethod
+from typing import Any, Callable, Generic, Optional, TypeVar
 
-from factlabel import PropertyEntry, MetricsProvider, ProgressSignal
-from factlabel import utils
-from factlabel.exceptions import FactLabelError, ProviderError, ModelLoadError, MetricComputationError
+from .properties import PropertyEntry, ModelCatalog
+from .utils import ProgressSignal, noop_progress
+from .exceptions import ModelLoadError, MetricComputationError
+
+
+T = TypeVar('T')
+
+
+class MetricProvider(Generic[T], ABC):
+
+    def __init__(self, on_progress: Optional[Callable[[ProgressSignal], None]] = None) -> None:
+        self.on_progress = on_progress or noop_progress
+    
+    @property
+    @abstractmethod
+    def catalog(self) -> ModelCatalog:
+        """Return the catalog of properties supported by this provider."""
+        ...
+    
+    @abstractmethod
+    async def load_model(self, model_path: str) -> T:
+        """Read the model from the given path."""
+        ...
+
+    @abstractmethod
+    async def compute_metadata(self, model: T) -> list[PropertyEntry]:
+        """Compute metadata for the given model."""
+        ...
+
+    @abstractmethod
+    async def compute_structural_metrics(self, model: T) -> list[PropertyEntry]:
+        """Compute structural metrics for the given model."""
+        ...
+
+    @abstractmethod
+    async def compute_semantic_metrics(self, model: T) -> list[PropertyEntry]:
+        """Compute semantic metrics for the given model."""
+        ...
+
 
 class FactLabel:
 
-    def __init__(self, provider: MetricsProvider, on_progress: Optional[Callable[[ProgressSignal], None]] = None) -> None:
-        self.provider: MetricsProvider = provider
-        self.on_progress: Callable[[ProgressSignal], None] = on_progress or utils.noop_progress
+    def __init__(self, provider: 'MetricsProvider', on_progress: Optional[Callable[[ProgressSignal], None]] = None) -> None:
+        self.provider: 'MetricsProvider' = provider
+        self.on_progress: Callable[[ProgressSignal], None] = on_progress or noop_progress
         self._progress_percentage: int = 0
 
         self.metadata: list[PropertyEntry] = []
         self.structural_metrics: list[PropertyEntry] = []
         self.semantic_metrics: list[PropertyEntry] = []
 
-    async def _load_model(self, model_path: str) -> Any:
+    async def load_model(self, model_path: str) -> Any:
         await self._notify(ProgressSignal(status="running", message="Loading model...", percentage=self._progress_percentage))
         try:
             model = await self.provider.load_model(model_path)
@@ -31,14 +64,14 @@ class FactLabel:
         return model
     
     @classmethod
-    def from_path(cls, path: str, provider: MetricsProvider) -> 'FactLabel':
+    def from_path(cls, path: str, provider: 'MetricsProvider') -> 'FactLabel':
         return asyncio.run(FactLabel.from_path_async(path, provider))
 
     @classmethod
-    async def from_path_async(cls, path: str, provider: MetricsProvider, on_progress: Optional[Callable[[ProgressSignal], None]] = None) -> 'FactLabel':
+    async def from_path_async(cls, path: str, provider: 'MetricsProvider', on_progress: Optional[Callable[[ProgressSignal], None]] = None) -> 'FactLabel':
         fact_label = cls(provider, on_progress)
         fact_label._progress_percentage = 10
-        model = await fact_label._load_model(path)
+        model = await fact_label.load_model(path)
         await fact_label.generate(model)
         return fact_label
     
@@ -65,29 +98,20 @@ class FactLabel:
     #                 individual_results.append(factlabel.to_json())
 
     async def generate(self, model: Any):
-        self._progress_percentage = 20
-        await self._notify(ProgressSignal(status="running", message="Computing metadata...", percentage=self._progress_percentage))
-        try:
-            self.metadata = await self.provider.compute_metadata(model)
-        except Exception as e:
-            await self._notify(ProgressSignal(status="error", message=f"Error computing metadata: {str(e)}", percentage=self._progress_percentage))
-            raise MetricComputationError(f"Error computing metadata: {str(e)}")
+        steps = [
+            ("Computing metadata...", self.provider.compute_metadata, 'metadata', 20),
+            ("Computing structural metrics...", self.provider.compute_structural_metrics, 'structural_metrics', 40),
+            ("Computing semantic metrics...", self.provider.compute_semantic_metrics, 'semantic_metrics', 60)
+        ]
 
-        self._progress_percentage = 40
-        await self._notify(ProgressSignal(status="running", message="Computing structural metrics...", percentage=self._progress_percentage))
-        try:
-            self.structural_metrics = await self.provider.compute_structural_metrics(model)
-        except Exception as e:
-            await self._notify(ProgressSignal(status="error", message=f"Error computing structural metrics: {str(e)}", percentage=self._progress_percentage))
-            raise MetricComputationError(f"Error computing structural metrics: {str(e)}")
-
-        self._progress_percentage = 60
-        await self._notify(ProgressSignal(status="running", message="Computing semantic metrics...", percentage=self._progress_percentage))
-        try:
-            self.semantic_metrics = await self.provider.compute_semantic_metrics(model)
-        except Exception as e:
-            await self._notify(ProgressSignal(status="error", message=f"Error computing semantic metrics: {str(e)}", percentage=self._progress_percentage))
-            raise MetricComputationError(f"Error computing semantic metrics: {str(e)}")
+        for msg, func, attr, perc in steps:
+            self._progress_percentage = perc
+            await self._notify(ProgressSignal(status="running", message=msg, percentage=perc))
+            try:
+                setattr(self, attr, await func(model))
+            except Exception as e:
+                await self._notify(ProgressSignal(status="error", message=f"Error in {attr}: {str(e)}", percentage=perc))
+                raise MetricComputationError(f"Error in {attr}: {str(e)}")
 
         await self._notify(ProgressSignal(status="done", message="FactLabel generation completed.", percentage=100))
 
@@ -111,13 +135,7 @@ class FactLabel:
             "STRUCTURAL METRICS": self.structural_metrics,
             "SEMANTIC METRICS": self.semantic_metrics
         }
-        lines = []
-        for title, props in sections.items():
-            lines.append(f"{title}:")
-            for prop in props:
-                lines.append(str(prop))
-            lines.append("")  # Add an empty line between sections
-        return "\n".join(lines)
+        return "\n".join([f"{t}:\n" + "\n".join(str(p) for p in props) for t, props in sections.items() if props])
 
     async def _notify(self, signal: ProgressSignal) -> None:
         self.on_progress(signal)

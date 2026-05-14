@@ -61,6 +61,7 @@ class PropertyMeasure:
                 current = self.size if self.size is not None else None
                 if isinstance(current, (int, float)):
                     self.ratio = current / base
+
     def to_dict(self) -> dict[str, Any]:
         """Return the property measure as a dictionary."""
         return self.property.to_dict() | {
@@ -133,21 +134,6 @@ class PropertyStats:
 
 # Type alias for a property entry, which can be either a measure or stats.
 PropertyEntry: TypeAlias = PropertyMeasure | PropertyStats
-
-
-class PropertyEnum:
-    """It defines an enumeration of properties, which can be used to group related properties together."""
-    def __init__(self, name: str, description: str, parent: Optional[PropertyEnum] = None):
-        parent_prop = parent.value if parent is not None else None
-        self._value_ = Property(
-            name=name,
-            description=description,
-            parent=parent_prop
-        )
-
-    @property
-    def property(self) -> Property:
-        return self.value
 
 
 class ModelCatalog(ABC):
