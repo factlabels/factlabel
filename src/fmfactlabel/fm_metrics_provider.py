@@ -411,8 +411,6 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
                 results[sem.UNBOUNDED_FEATURES.value] = list(set(unbounded_features + unbounded_typed))
                 
                 estimated_total = estimate_total_configurations(results[sem.BOOLEAN_CONFIGURATIONS.value], f_bounds)
-                print(f"Estimated total configurations (considering attributes): {estimated_total}")  # Debug print
-                print(f'bounds: {f_bounds}')  # Debug print
                 if results[sem.UNBOUNDED_FEATURES.value]:
                     results[sem.CONFIGURATIONS.value] = float('inf')
                     results['approximation'] = None

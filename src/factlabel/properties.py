@@ -105,8 +105,11 @@ class PropertyStats:
         self.max = sorted_v[-1]
         self.mean = sum(sorted_v) / self.count
         self.std = statistics.stdev(self.values) if self.count > 1 else 0.0
-        q = statistics.quantiles(sorted_v, n=4, method='exclusive')
-        self.q1, self.median, self.q3 = q[0], q[1], q[2]
+        if self.count > 1:
+            q = statistics.quantiles(sorted_v, n=4, method='exclusive')
+            self.q1, self.median, self.q3 = q[0], q[1], q[2]
+        else:
+            self.q1 = self.median = self.q3 = self.min
         self.irq = self.q3 - self.q1
         step = 1.5 * self.irq
         lower_fence = self.q1 - step
@@ -130,6 +133,31 @@ class PropertyStats:
         if include_values:
             stats_data["values"] = self.values
         return self.property.to_dict() | {"stats": stats_data}
+
+    def __str__(self) -> str:
+        if self.count == 0:
+            return f"{self.property}: N/A"
+        
+        # Combinamos Mediana y Media para ver el sesgo
+        # Si Media > Mediana, hay valores muy altos "tirando" de la media
+        central = f"{self.median:.2f} (μ={self.mean:.2f})"
+        
+        # La desviación típica como medida de error/dispersión
+        dispersion = f"±{self.std:.2f}"
+        
+        # El rango intercuartílico (IQR) y los extremos
+        # Esto representa la "caja" y los "bigotes" de un diagrama de caja
+        distribution = f"[{self.min:.1f} | {self.q1:.1f} ↔ {self.q3:.1f} | {self.max:.1f}]"
+        
+        return f"{self.property}: {central} {dispersion} {distribution}"
+    
+    # def __str__(self) -> str:
+    #     if self.count == 0:
+    #         return f"{self.property}: N/A"
+    #     # Formato: Propiedad: 15.50 (±2.31)
+    #     #return f"{self.property}: {self.mean:.2f} (±{self.std:.2f})"
+    #     return f"{self.property}: {self.median:.2f} [{self.min}, {self.max}]"
+    #     #return f"{self.property}: {self.median:.2f} ({self.irq:.2f})"
 
 
 # Type alias for a property entry, which can be either a measure or stats.

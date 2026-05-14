@@ -1,12 +1,15 @@
+import re
 import json
 import asyncio
 from abc import ABC, abstractmethod
 from typing import Any, Callable, Generic, Optional, TypeVar
 import pathlib
+import zipfile
+from collections import defaultdict
 import urllib.request
 import tempfile
 
-from .properties import PropertyEntry, ModelCatalog
+from .properties import PropertyEntry, PropertyStats, PropertyMeasure, ModelCatalog
 from .utils import ProgressSignal, noop_progress
 from .exceptions import ModelLoadError, MetricComputationError
 
@@ -130,27 +133,67 @@ class FactLabel:
             ))
             raise
     
-    # @classmethod
-    # def from_zip(cls, zip_path: str, provider: MetricsProvider) -> 'FactLabel':
-    #     return asyncio.run(FactLabel.from_zip_async(zip_path, provider))
+    @classmethod
+    def from_zip(cls, zip_path: str, provider: 'MetricProvider', file_extension: str = '.uvl') -> 'FactLabel':
+        return asyncio.run(FactLabel.from_zip_async(zip_path, provider, file_extension))
 
-    # @classmethod
-    # async def from_zip_async(cls, zip_path: str, file_extension: str, provider: MetricsProvider) -> 'FactLabel':
-    #     with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-    #         valid_files = [file for file in zip_ref.namelist() if file.endswith(file_extension)]
-            
-    #         with tempfile.TemporaryDirectory() as tmp_dir:
-    #             for i, filename in enumerate(valid_files):
-    #                 zip_ref.extract(filename, tmp_dir)
-    #                 file_path = pathlib.Path(tmp_dir).joinpath(filename)
+    @classmethod
+    async def from_zip_async(
+        cls, 
+        zip_path: str, 
+        provider: 'MetricProvider', 
+        file_extension: str = '.uvl', 
+        on_progress: Optional[Callable[[ProgressSignal], None]] = None
+    ) -> 'FactLabel':
+        """
+        Genera un FactLabel cuyas métricas son PropertyStats resultantes de 
+        procesar todos los modelos del ZIP.
+        """
+        # 1. Instanciamos el FactLabel que devolveremos
+        main_fact_label = cls(provider, on_progress)
+        await main_fact_label._notify(ProgressSignal(status="starting", message="Analyzing ZIP content...", percentage=0))
 
-    #                 if on_progress:
-    #                     on_progress(int((i / total_files) * 80), f"Procesando {filename}...")
+        individual_labels: list['FactLabel'] = []
+        
+        with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+            valid_files = [f for f in zip_ref.namelist() if f.endswith(file_extension)]
+            total_files = len(valid_files)
 
-    #                 # Creamos una caracterización individual (reutilizando la lógica existente)
-    #                 factlabel = await cls.from_path(file_path, provider)
-    #                 await factlabel.generate()
-    #                 individual_results.append(factlabel.to_json())
+            if total_files == 0:
+                raise ModelLoadError(f"No files with extension {file_extension} found in {zip_path}")
+
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                for i, filename in enumerate(valid_files):
+                    zip_ref.extract(filename, tmp_dir)
+                    file_path = pathlib.Path(tmp_dir).joinpath(filename)
+
+                    # Notificar progreso de procesamiento individual
+                    current_perc = int((i / total_files) * 80)
+                    await main_fact_label._notify(ProgressSignal(
+                        status="running", 
+                        message=f"Processing model {i+1}/{total_files}: {filename}", 
+                        percentage=current_perc
+                    ))
+
+                    try:
+                        # Procesamos cada archivo asíncronamente
+                        label = await cls.from_path_async(str(file_path), provider, on_progress=None)
+                        individual_labels.append(label)
+                    except Exception as e:
+                        # Opcional: loguear el error y continuar con el siguiente archivo
+                        continue
+
+        # 2. Agregamos los datos en el objeto principal
+        await main_fact_label._notify(ProgressSignal(status="running", message="Aggregating statistics...", percentage=90))
+        
+        # Clasificamos las estadísticas en las tres categorías del FactLabel
+        main_fact_label.metadata = main_fact_label._aggregate_to_stats(individual_labels, 'metadata')
+        main_fact_label.structural_metrics = main_fact_label._aggregate_to_stats(individual_labels, 'structural_metrics')
+        main_fact_label.semantic_metrics = main_fact_label._aggregate_to_stats(individual_labels, 'semantic_metrics')
+
+        await main_fact_label._notify(ProgressSignal(status="done", message="Aggregated FactLabel ready.", percentage=100))
+        
+        return main_fact_label
 
     async def generate(self, model: Any):
         steps = [
@@ -169,6 +212,45 @@ class FactLabel:
                 raise MetricComputationError(f"Error in {attr}: {str(e)}")
 
         await self._notify(ProgressSignal(status="done", message="FactLabel generation completed.", percentage=100))
+
+    def _aggregate_to_stats(self, labels: list['FactLabel'], attribute_name: str) -> list[PropertyStats]:
+        """
+        Extrae las métricas de un atributo específico (metadata, structural_metrics, etc.)
+        de todos los labels y crea una lista de PropertyStats.
+        """
+        # Agrupador: { Property: [lista_de_valores_numericos] }
+        values_per_property = defaultdict(list)
+
+        for label in labels:
+            entries = getattr(label, attribute_name, [])
+            for entry in entries:
+                if isinstance(entry, PropertyMeasure):
+                    # Extraemos el valor numérico (el tamaño si es colección, o el valor directo)
+                    val = entry.size if entry.size is not None else entry.value
+                    
+                    if isinstance(val, (int, float)):
+                        values_per_property[entry.property].append(val)
+                    elif isinstance(val, str):
+                        if val.lower() in ['yes', 'no']:
+                            val = 1 if val.lower() == 'yes' else 0
+                        elif '∞' in val or 'inf' in val:
+                            val = float('inf')
+                        else:
+                            match = re.search(r"[-+]?\d*\.?\d+", val)
+                            if match:
+                                num_str = match.group()
+                                val = float(num_str) if '.' in num_str else int(num_str)
+                            else:
+                                val = None
+                        if val is not None:
+                            values_per_property[entry.property].append(val)                       
+
+        # Convertimos cada grupo en un PropertyStats
+        return [
+            PropertyStats(prop, values) 
+            for prop, values in values_per_property.items() 
+            if values # Solo si hay datos para calcular estadísticas
+        ]
 
     def to_dict(self) -> dict[str, Any]:
         return {
