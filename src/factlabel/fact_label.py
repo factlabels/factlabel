@@ -2,6 +2,9 @@ import json
 import asyncio
 from abc import ABC, abstractmethod
 from typing import Any, Callable, Generic, Optional, TypeVar
+import pathlib
+import urllib.request
+import tempfile
 
 from .properties import PropertyEntry, ModelCatalog
 from .utils import ProgressSignal, noop_progress
@@ -70,10 +73,62 @@ class FactLabel:
     @classmethod
     async def from_path_async(cls, path: str, provider: 'MetricsProvider', on_progress: Optional[Callable[[ProgressSignal], None]] = None) -> 'FactLabel':
         fact_label = cls(provider, on_progress)
+        await fact_label._notify(ProgressSignal(status="starting", message="Initializing fact label...", percentage=0))
         fact_label._progress_percentage = 10
         model = await fact_label.load_model(path)
         await fact_label.generate(model)
         return fact_label
+
+    @classmethod
+    def from_url(cls, url: str, provider: 'MetricsProvider') -> 'FactLabel':
+        return asyncio.run(FactLabel.from_url_async(url, provider))
+    
+    @classmethod
+    async def from_url_async(cls, url: str, provider: 'MetricsProvider', on_progress: Optional[Callable[[ProgressSignal], None]] = None) -> 'FactLabel':
+        fact_label = cls(provider, on_progress)
+        
+        await fact_label._notify(ProgressSignal(status="starting", message="Initializing fact label...", percentage=0))
+
+        await fact_label._notify(ProgressSignal(
+            status="running", 
+            message="Downloading model from URL...", 
+            percentage=5
+        ))
+
+        loop = asyncio.get_running_loop()
+        suffix = pathlib.Path(url).suffix or '.uvl'
+        
+        try:
+            # 1. Ejecutamos la descarga bloqueante en un hilo (executor)
+            # Esto evita que la descarga "congele" el resto de tu app asíncrona
+            def download_file():
+                with urllib.request.urlopen(url) as response:
+                    return response.read()
+
+            content = await loop.run_in_executor(None, download_file)
+
+            # 2. Guardamos en archivo temporal
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp_file:
+                tmp_file.write(content)
+                temp_path = tmp_file.name
+
+            # 3. Procesamos el modelo
+            fact_label._progress_percentage = 10
+            model = await fact_label.load_model(temp_path)
+            await fact_label.generate(model)
+
+            # 4. Limpieza del temporal
+            pathlib.Path(temp_path).unlink(missing_ok=True)
+            
+            return fact_label
+
+        except Exception as e:
+            await fact_label._notify(ProgressSignal(
+                status="error", 
+                message=f"Network error: {str(e)}", 
+                percentage=0
+            ))
+            raise
     
     # @classmethod
     # def from_zip(cls, zip_path: str, provider: MetricsProvider) -> 'FactLabel':

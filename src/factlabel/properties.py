@@ -67,7 +67,7 @@ class PropertyMeasure:
         return self.property.to_dict() | {
             'value': self.value,
             'size': self.size,
-            'ratio': self.ratio
+            'ratio': round(self.ratio, 4) if self.ratio is not None else None
         }
     
     def __str__(self) -> str:

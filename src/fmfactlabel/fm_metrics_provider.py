@@ -27,9 +27,13 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
 
     PRECISION = 2
 
-    def __init__(self, on_progress: Optional[Callable[[ProgressSignal], None]] = None, custom_metadata: Optional[dict[str, Any]] = None) -> None:
+    def __init__(self, 
+                 on_progress: Optional[Callable[[ProgressSignal], None]] = None, 
+                 custom_metadata: Optional[dict[str, Any]] = None,
+                 light_factlabel: bool = False) -> None:
         super().__init__(on_progress)
         self.custom_metadata: dict[str, Any] = custom_metadata or {}
+        self.light_factlabel: str = light_factlabel
         self._current_measures: dict[Property, PropertyMeasure] = {}
 
     @property
@@ -260,7 +264,7 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
 
         # Branching and Depth
         metrics[FMStructuralMetrics.BRANCHING_FACTOR.value] = (
-            metrics['Children'] / metrics['Branches'] if metrics['Branches'] > 0 else 0
+            round(metrics['Children'] / metrics['Branches'], FMMetricProvider.PRECISION) if metrics['Branches'] > 0 else 0
         )
         metrics[FMStructuralMetrics.MEAN_DEPTH_TREE.value] = get_mean(metrics[FMStructuralMetrics.MEAN_DEPTH_TREE.value])
         metrics[FMStructuralMetrics.AVG_CHILDREN_PER_FEATURE.value] = get_mean(metrics[FMStructuralMetrics.AVG_CHILDREN_PER_FEATURE.value])
@@ -312,10 +316,11 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
         
         # Try the BDD
         bdd_model = None
-        try:
-            bdd_model = FmToBDD(model).transform()
-        except Exception:
-            logging.warning("BDD too large, falling back to SAT/SMT")
+        if not self.light_factlabel:
+            try:
+                bdd_model = FmToBDD(model).transform()
+            except Exception:
+                logging.warning("BDD too large, falling back to SAT/SMT")
 
         if bdd_model:
             valid = bdd_operations.BDDSatisfiable().execute(bdd_model).get_result()
@@ -376,6 +381,7 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
 
         # 3. LÓGICA Z3 (Modelos No-Booleanos: Atributos, Multi-features)
         results[sem.BOOLEAN_CONFIGURATIONS.value] = results.get(sem.CONFIGURATIONS.value)
+        _boolean_variant_features = results.get(sem.VARIANT_FEATURES.value, [])
         
         if lang_level.major != fm_operations.MajorLevel.BOOLEAN:
             # Buscamos multi-features no acotadas (infinitas)
@@ -404,24 +410,39 @@ class FMMetricProvider(MetricProvider[FeatureModel]):
                 unbounded_typed = [f for f, b in f_bounds.items() if not b['bounded']]
                 results[sem.UNBOUNDED_FEATURES.value] = list(set(unbounded_features + unbounded_typed))
                 
+                estimated_total = estimate_total_configurations(results[sem.BOOLEAN_CONFIGURATIONS.value], f_bounds)
+                print(f"Estimated total configurations (considering attributes): {estimated_total}")  # Debug print
+                print(f'bounds: {f_bounds}')  # Debug print
                 if results[sem.UNBOUNDED_FEATURES.value]:
                     results[sem.CONFIGURATIONS.value] = float('inf')
                     results['approximation'] = None
-                elif results[sem.BOOLEAN_CONFIGURATIONS.value] <= 1e3:
+                elif estimated_total <= 1e6 and not self.light_factlabel:
                     # Si el número de booleanas es pequeño, intentamos el conteo exacto de Z3
                     results[sem.CONFIGURATIONS.value] = z3_operations.Z3ConfigurationsNumber().execute(z3_model).get_result()
                     results['approximation'] = None
+                else:
+                    results[sem.CONFIGURATIONS.value] = estimated_total 
+                    results['approximation'] = '≈'
 
+        # Compute total and partial variability
+        _total_variability = 0.0
+        _partial_variability = 0.0
         _configs = results.get(sem.CONFIGURATIONS.value)
-        _configs = _configs if _configs != float('inf') else results.get(sem.BOOLEAN_CONFIGURATIONS.value)
-        _total_variability = _configs / (2 ** len(features_names) - 1)
+        _boolean_configs = results.get(sem.BOOLEAN_CONFIGURATIONS.value)
+        if results['approximation'] is None and results[sem.CONFIGURATIONS.value] != float('inf'):
+            _total_variability = _configs / (2 ** len(features_names) - 1)
+            _variant_features = results.get(sem.VARIANT_FEATURES.value, [])
+            _partial_variability = 0 if not _variant_features else _configs / (2 ** len(_variant_features) - 1)
+        else:
+            _total_variability = _boolean_configs / (2 ** len(features_names) - 1)
+            _partial_variability = 0 if not _boolean_variant_features else _boolean_configs / (2 ** len(_boolean_variant_features) - 1)
+
         _total_variability = get_percentage_str(_total_variability, FMMetricProvider.PRECISION) + "%"
         results[sem.TOTAL_VARIABILITY.value] = _total_variability
-        _variant_features = results.get(sem.VARIANT_FEATURES.value, [])
-        _partial_variability = 0 if not _variant_features else _configs / (2 ** len(_variant_features) - 1)
         _partial_variability = get_percentage_str(_partial_variability, FMMetricProvider.PRECISION) + "%"
         results[sem.PARTIAL_VARIABILITY.value] = _partial_variability
 
+        _configs = results.get(sem.CONFIGURATIONS.value)
         if _configs == float('inf'):
             _configs_str = '∞ (inf)'
         else:
@@ -463,3 +484,18 @@ def int_to_scientific_notation(n: int, precision: int = 2) -> str:
     decimal = str_n[1:precision+1]
     exponent = str(len(str_n) - 1)
     return str_n[0] + '.' + decimal + 'e' + exponent
+
+
+def estimate_total_configurations(bool_configs: int, bounds: dict) -> float:
+    total_domain_extension = 1
+    
+    for attr, data in bounds.items():
+        if data['bounded']:
+            # Calculamos el tamaño del dominio: (max - min) + 1
+            domain_size = (data['max'] - data['min']) + 1
+            total_domain_extension *= domain_size
+            
+        elif not data['bounded']:
+            return float('inf')
+
+    return bool_configs * total_domain_extension
