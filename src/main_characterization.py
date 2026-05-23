@@ -20,7 +20,7 @@ def handle_progress(signal: ProgressSignal):
 
 
 async def main() -> None:
-    fm_metrics_provider = FMMetricProvider(on_progress=handle_progress, light_factlabel=True)
+    fm_metrics_provider = FMMetricProvider(on_progress=handle_progress, light_factlabel=False)
     #fact_label = FactLabel.from_path(MODEL_PATH, fm_metrics_provider)
     #fact_label = await FactLabel.from_path_async(MODEL_PATH, fm_metrics_provider, on_progress=handle_progress)
     #fact_label = await FactLabel.from_url_async(MODEL_URL, fm_metrics_provider, on_progress=handle_progress)

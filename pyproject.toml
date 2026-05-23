@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "factlabel"
+version = "1.0.0"
+description = "Fact Label library."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+authors = [
+    { name = "José Miguel Horcas", email = "horcas@uma.es" },
+]
+
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent"
+]
+
+[project.urls]
+"Homepage" = "https://fmfactlabel.github.io/"
+"GitHub" = "https://github.com/fmfactlabel/factlabel"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["factlabel"]

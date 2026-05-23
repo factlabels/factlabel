@@ -1390,6 +1390,50 @@
             }
         },
         {
+            "name": "Unique features",
+            "description": "Features that appear in exactly one configuration. The ratio is based on the total number of features.",
+            "parent": "Variant features",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 0,
+                "max": 0,
+                "mean": 0.0,
+                "std": 0.0,
+                "median": 0.0,
+                "q1": 0.0,
+                "q3": 0.0,
+                "irq": 0.0,
+                "outliers": [],
+                "values": [
+                    0,
+                    0
+                ]
+            }
+        },
+        {
+            "name": "Pure optional features",
+            "description": "Feature with 0.5 (50%) probability of being selected in a valid configuration (i.e., their selection is unconstrained). The ratio is based on the total number of features.",
+            "parent": "Variant features",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 2,
+                "max": 6,
+                "mean": 4.0,
+                "std": 2.8284271247461903,
+                "median": 4.0,
+                "q1": 1.0,
+                "q3": 7.0,
+                "irq": 6.0,
+                "outliers": [],
+                "values": [
+                    6,
+                    2
+                ]
+            }
+        },
+        {
             "name": "Configurations",
             "description": "Number of configurations represented by the feature model. This considers Non-Boolean features and multifeatures. If <=, >=, or ~ is shown, the number represents an estimation.",
             "parent": null,
@@ -1397,17 +1441,17 @@
             "stats": {
                 "count": 2,
                 "min": 2.4,
-                "max": 1140,
-                "mean": 571.2,
-                "std": 804.4046742778164,
-                "median": 571.2,
-                "q1": -282.0,
-                "q3": 1424.4,
-                "irq": 1706.4,
+                "max": 105,
+                "mean": 53.7,
+                "std": 72.54915574973978,
+                "median": 53.7,
+                "q1": -23.25,
+                "q3": 130.65,
+                "irq": 153.9,
                 "outliers": [],
                 "values": [
                     2.4,
-                    1140
+                    105
                 ]
             }
         },
@@ -1463,17 +1507,17 @@
             "stats": {
                 "count": 2,
                 "min": 0.1,
-                "max": 0.7,
-                "mean": 0.39999999999999997,
-                "std": 0.42426406871192845,
-                "median": 0.39999999999999997,
-                "q1": -0.04999999999999999,
-                "q3": 0.85,
-                "irq": 0.8999999999999999,
+                "max": 0.32,
+                "mean": 0.21000000000000002,
+                "std": 0.15556349186104046,
+                "median": 0.21000000000000002,
+                "q1": 0.045,
+                "q3": 0.375,
+                "irq": 0.33,
                 "outliers": [],
                 "values": [
                     0.1,
-                    0.7
+                    0.32
                 ]
             }
         },
@@ -1484,18 +1528,216 @@
             "level": 0,
             "stats": {
                 "count": 2,
-                "min": 11.14,
-                "max": 50.79,
-                "mean": 30.965,
-                "std": 28.03678387404661,
-                "median": 30.965,
-                "q1": 1.227500000000001,
-                "q3": 60.7025,
-                "irq": 59.475,
+                "min": 50.79,
+                "max": 82.68,
+                "mean": 66.735,
+                "std": 22.549635252039007,
+                "median": 66.735,
+                "q1": 42.817499999999995,
+                "q3": 90.6525,
+                "irq": 47.83500000000001,
                 "outliers": [],
                 "values": [
                     50.79,
-                    11.14
+                    82.68
+                ]
+            }
+        },
+        {
+            "name": "Homogeneity",
+            "description": "The homogeneity measures how similar are the configurations of the SPL.",
+            "parent": null,
+            "level": 0,
+            "stats": {
+                "count": 2,
+                "min": 62.22,
+                "max": 80.0,
+                "mean": 71.11,
+                "std": 12.572358569496815,
+                "median": 71.11,
+                "q1": 57.775000000000006,
+                "q3": 84.445,
+                "irq": 26.669999999999987,
+                "outliers": [],
+                "values": [
+                    80.0,
+                    62.22
+                ]
+            }
+        },
+        {
+            "name": "Mode",
+            "description": "Most frequently occurring number of features for a configuration.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 9,
+                "max": 12,
+                "mean": 10.5,
+                "std": 2.1213203435596424,
+                "median": 10.5,
+                "q1": 8.25,
+                "q3": 12.75,
+                "irq": 4.5,
+                "outliers": [],
+                "values": [
+                    12,
+                    9
+                ]
+            }
+        },
+        {
+            "name": "Min",
+            "description": "Number of features in the smallest configuration.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 7,
+                "max": 10,
+                "mean": 8.5,
+                "std": 2.1213203435596424,
+                "median": 8.5,
+                "q1": 6.25,
+                "q3": 10.75,
+                "irq": 4.5,
+                "outliers": [],
+                "values": [
+                    10,
+                    7
+                ]
+            }
+        },
+        {
+            "name": "Max",
+            "description": "Number of features in the largest configuration.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 13,
+                "max": 14,
+                "mean": 13.5,
+                "std": 0.7071067811865476,
+                "median": 13.5,
+                "q1": 12.75,
+                "q3": 14.25,
+                "irq": 1.5,
+                "outliers": [],
+                "values": [
+                    14,
+                    13
+                ]
+            }
+        },
+        {
+            "name": "Range",
+            "description": "Range of number of features in configurations.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 4,
+                "max": 6,
+                "mean": 5.0,
+                "std": 1.4142135623730951,
+                "median": 5.0,
+                "q1": 3.5,
+                "q3": 6.5,
+                "irq": 3.0,
+                "outliers": [],
+                "values": [
+                    4,
+                    6
+                ]
+            }
+        },
+        {
+            "name": "Mean",
+            "description": "Mean number of features occurring in configurations.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 9.33,
+                "max": 12.0,
+                "mean": 10.665,
+                "std": 1.8879751057680818,
+                "median": 10.665,
+                "q1": 8.6625,
+                "q3": 12.6675,
+                "irq": 4.005000000000001,
+                "outliers": [],
+                "values": [
+                    12.0,
+                    9.33
+                ]
+            }
+        },
+        {
+            "name": "Standard deviation",
+            "description": "Standard deviation of number of features in configurations.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 1.0,
+                "max": 1.21,
+                "mean": 1.105,
+                "std": 0.14849242404917495,
+                "median": 1.105,
+                "q1": 0.9475,
+                "q3": 1.2625,
+                "irq": 0.31499999999999995,
+                "outliers": [],
+                "values": [
+                    1.0,
+                    1.21
+                ]
+            }
+        },
+        {
+            "name": "Median",
+            "description": "Median number of features in configurations.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 9.0,
+                "max": 12.0,
+                "mean": 10.5,
+                "std": 2.1213203435596424,
+                "median": 10.5,
+                "q1": 8.25,
+                "q3": 12.75,
+                "irq": 4.5,
+                "outliers": [],
+                "values": [
+                    12.0,
+                    9.0
+                ]
+            }
+        },
+        {
+            "name": "Median absolute deviation",
+            "description": "Median absolute deviation number of features in configurations.",
+            "parent": "Configuration distribution",
+            "level": 1,
+            "stats": {
+                "count": 2,
+                "min": 1.0,
+                "max": 1.0,
+                "mean": 1.0,
+                "std": 0.0,
+                "median": 1.0,
+                "q1": 1.0,
+                "q3": 1.0,
+                "irq": 0.0,
+                "outliers": [],
+                "values": [
+                    1.0,
+                    1.0
                 ]
             }
         }
