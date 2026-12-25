@@ -92,14 +92,23 @@ def test_model_without_configurations(label):
     assert p['Configurations']['value'] == '0'
 
 
-def test_typed_model_with_large_domains_is_not_enumerated(label):
+def test_typed_model_with_large_domains_is_counted_without_enumerating(label):
     p = label('Electricity')
-    assert p['Configurations']['value'].startswith('≈')
+    # USEP, DEMAND, DAY, MONTH, YEAR, DAY_NAME, INFORMATION_TYPE, Period and 3 optional features
+    assert 1001 * 101 * 31 * 12 * 5 * 7 * 4 * 2 * 2 ** 3 == 84_245_441_280
+    assert p['Configurations']['value'] == '8.42e10'
     assert p['Boolean configurations']['value'] == '32'
 
 
 def test_typed_model_is_counted_exactly_when_it_is_small(label):
     assert label('Pizzas_z3_groupcardinality')['Configurations']['value'] == '3531'
+
+
+def test_small_typed_models_are_also_exact_in_the_browser(monkeypatch):
+    # Without processes. Its String feature has a constraint about its length: only Z3 counts it.
+    monkeypatch.setattr(fm_solvers, 'processes_available', lambda: False)
+    label = FMCharacterization.from_path(str(MODELS / 'Pizza_z3.uvl'))
+    assert str(label['Configurations'].value) == '105' and not label.out_of_time
 
 
 @pytest.mark.parametrize('model', BOOLEAN + TYPED + ['void'])
@@ -129,7 +138,9 @@ def test_estimated_configurations_do_not_exceed_the_variant_combinations(tmp_pat
     path.write_text('features\n    Root\n        optional\n'
                     + ''.join(f'            {n}\n' for n in names)
                     + 'constraints\n' + ''.join(f'    !{n}\n' for n in names[1:]))
-    monkeypatch.setattr(fm_solvers, 'bdd_metrics', None)  # it fails, so there is only SAT
+    monkeypatch.setattr(fm_solvers, 'bdd_metrics', None)  # it fails
+    assert str(FMCharacterization.from_path(str(path))['Configurations'].value) == '2'
+    monkeypatch.setattr(fm_solvers, 'exact_count', lambda model, seconds: None)  # only SAT is left
     data = FMCharacterization.from_path(str(path)).to_json()
     p = {entry['name']: entry['value'] for entry in data['analysis']}
     assert (p['Configurations'], p['Partial variability']) == ('≤ 2', '100.0%')

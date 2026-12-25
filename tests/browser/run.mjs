@@ -9,8 +9,6 @@ import { loadPyodide, version } from 'pyodide';
 
 const site = path.resolve(process.argv[2]);
 const ESTIMATED = {  // model -> the properties that are not those of the reference
-    Pizza_z3: ['Configurations'],
-    Pizzas_z3_groupcardinality: ['Configurations'],
     busybox_simple: ['Configurations', 'Total variability', 'Partial variability'],
 };
 const WITHOUT_BDD = ['busybox_simple'];

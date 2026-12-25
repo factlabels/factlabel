@@ -861,7 +861,7 @@
    "description": "Number of configurations represented by the feature model. This considers Non-Boolean features and multifeatures. If <=, >=, or ~ is shown, the number represents an estimation.",
    "parent": null,
    "level": 0,
-   "value": "≈ 6.01e9",
+   "value": "8.42e10",
    "size": null,
    "ratio": null
   },

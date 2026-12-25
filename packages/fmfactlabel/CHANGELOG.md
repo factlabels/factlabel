@@ -5,7 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - Unreleased
+## [2.1.0] - Unreleased
+
+### Added
+
+- Exact number of configurations of the models with Integer features, attributes and arithmetic constraints, however large the number is, with the algorithm of [mtg_variability](https://github.com/jmhorcas/mtg_variability). It considers all the constraints, does not enumerate the configurations nor use a solver, and also runs in the browser. String features are considered when their values are listed (`Day == 'Monday' | Day == 'Tuesday'`).
+
+### Fixed
+
+- The browser version enumerates the configurations of the small models with the rest of the types, as the server version did, instead of only showing an estimation.
+
+## [2.0.0] - 2026-12-25
 
 ### Added
 
