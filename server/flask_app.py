@@ -11,54 +11,67 @@ import flask
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
-from fmfactlabel import service
+import fmfactlabel
+from factlabel import Service
 
 
-STATIC_DIR = '../web/fm'
+WEB = pathlib.Path(__file__).resolve().parent.parent / 'web'
 MAX_UPLOAD_BYTES = 50 * 2**20
+LOGGER = logging.getLogger(__name__)
+
+routes = flask.Blueprint('routes', __name__)
 
 
-app = flask.Flask(__name__,
-                  static_url_path='',
-                  static_folder=STATIC_DIR,
-                  template_folder=STATIC_DIR)
-app.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_BYTES
-CORS(app)
+def create_app(service: Service, web_folder: pathlib.Path) -> flask.Flask:
+    """The web application of a kind of model: its service and its pages."""
+    application = flask.Flask(__name__, static_url_path='', static_folder=web_folder,
+                              template_folder=web_folder)
+    application.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_BYTES
+    application.extensions['service'] = service
+    application.register_blueprint(routes)
+    CORS(application)
+    return application
 
 
-@app.route('/', methods=['GET'])
+def current_service() -> Service:
+    return flask.current_app.extensions['service']
+
+
+@routes.route('/', methods=['GET'])
 def index():
     return flask.render_template('index.html', data={})
 
 
-@app.route('/', methods=['POST'])
+@routes.route('/', methods=['POST'])
 def upload_fm():
     fm_file = flask.request.files.get('inputFM')
     if not fm_file or not fm_file.filename:
-        return flask.jsonify({'error': 'Feature model not provided.'}), 400
+        return flask.jsonify({'error': 'Model not provided.'}), 400
     # The request is not available in the thread that does the work.
     content = fm_file.read()
     filename = fm_file.filename
     form = flask.request.form.to_dict()
     light_fact_label = 'lightFactLabel' in form
+    service = current_service()
 
     async def characterize(on_progress):
         # The name comes from the client: it must not choose the folder, and two users may
         # upload files with the same name at the same time.
         with tempfile.TemporaryDirectory() as folder:
-            path = pathlib.Path(folder) / (secure_filename(filename) or 'model.uvl')
+            path = pathlib.Path(folder) / (secure_filename(filename) or 'model')
             path.write_bytes(content)
             return await service.characterize_file(str(path), form, light_fact_label, on_progress)
 
     return stream(characterize)
 
 
-@app.route('/uploadJSON', methods=['POST'])
+@routes.route('/uploadJSON', methods=['POST'])
 def upload_json():
     json_file = flask.request.files.get('inputCharacterization')
     if not json_file:
         return flask.jsonify({'error': 'Characterization not provided.'}), 400
     content = json_file.read()
+    service = current_service()
 
     async def load(on_progress):
         on_progress(20, "Reading JSON file...")
@@ -67,11 +80,12 @@ def upload_json():
     return stream(load)
 
 
-@app.route('/fromURL', methods=['POST'])
+@routes.route('/fromURL', methods=['POST'])
 def from_url():
     url = (flask.request.get_json(silent=True) or {}).get('url')
     if not url:
         return flask.jsonify({'error': 'URL not provided.'}), 400
+    service = current_service()
     return stream(lambda on_progress: service.characterize_url(url, on_progress))
 
 
@@ -87,7 +101,7 @@ def stream(task):
         try:
             events.put({'type': 'final', 'data': asyncio.run(task(on_progress))})
         except Exception as error:
-            app.logger.exception('The fact label could not be generated')
+            LOGGER.exception('The fact label could not be generated')
             events.put({'type': 'error', 'msg': str(error)})
         finally:
             events.put(None)
@@ -101,6 +115,10 @@ def stream(task):
     # Without X-Accel-Buffering, nginx keeps the events until the end.
     return flask.Response(generate(), mimetype='text/event-stream',
                           headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
+
+
+# One application for each website: gunicorn flask_app:app
+app = create_app(fmfactlabel.service, WEB / 'fm')
 
 
 if __name__ == '__main__':

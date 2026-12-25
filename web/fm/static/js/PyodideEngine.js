@@ -26,7 +26,8 @@ export class PyodideEngine {
             "flamapy/flamapy_sat-3.0.0.dev3-py3-none-any.whl",
             "flamapy/flamapy_z3-3.0.0.dev3-py3-none-any.whl",
             "flamapy/flamapy_bdd-3.0.0.dev3-py3-none-any.whl",
-            "flamapy/fmfactlabel-1.9.0-py3-none-any.whl"
+            "flamapy/factlabel-1.0.0-py3-none-any.whl",
+            "flamapy/fmfactlabel-2.0.0-py3-none-any.whl"
         ];
         for (let i = 0; i < packages.length; i++) {
             const wheelUrl = packages[i];

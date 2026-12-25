@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - Unreleased
+
+### Added
+
+- Statistics of the feature models of a ZIP file (`factlabel.DatasetLabel`, and in the command line).
+- Command `fmfactlabel`, instead of `main_characterization.py`.
+- The JSON file has the version of its format and the kind of model.
+
+### Changed
+
+- The generic code is now in the package `factlabel`, and each metric is declared in a single place. The results are the same.
+- `FMCharacterization`: the light label is `light` instead of `light_fact_label`, and the metadata are changed with `set_metadata(author=...)`.
+- Errors are `factlabel.FactLabelError` instead of `FlamaException`.
+
+### Removed
+
+- The classes `FMMetadata`, `FMMetrics`, `FMAnalysis`, `FMProperty`, `FMPropertyMeasure` and `FMProperties`. The metrics are in `feature_models.properties`.
+
 ## [1.9.0] - 2026-12-25
 
 ### Added

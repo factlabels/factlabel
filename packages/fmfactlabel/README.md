@@ -73,7 +73,7 @@ The main use case of the tool is uploading an FM and automatically generates a v
    
 5. Install the dependencies: 
    
-   `pip install -e "packages/fmfactlabel[web]"`
+   `pip install -e packages/factlabel -e "packages/fmfactlabel[web]"`
 
    
 
@@ -98,7 +98,7 @@ The server is configured with environment variables:
 In production use gunicorn: see [deployment](../../server/README.md).
 
 ### Command line
-`python packages/fmfactlabel/main_characterization.py model.uvl` prints the characterization and stores it in a JSON file. Use `-light` to skip the BDD analysis and `-h` to see the other options.
+`fmfactlabel model.uvl` prints the fact label. Use `-o label.json` to store it, `--light` to skip the BDD and Z3, and `-h` to see the other options. The model may also be a URL, or a ZIP file to obtain the statistics of its models.
 
 ## Video
 
@@ -112,15 +112,17 @@ Here is a description of the architecture of the tool and the folders' structure
 
 ![Software architecture](../../docs/fm/architecture.png "Software architecture")
 
-The tool offers a web service to upload the feature model and its metadata via an online form (`Web Service` component). It supports feature models in UVL, FeatureIDE, JSON and AFM formats (only UVL models in the form). The `FM Characterization` module in the server-side gathers and manages all the feature model information. We distinguish three kinds of information: metadata (`FM Metadata`), structural metrics (`FM Metrics`), and analysis results (`FM Analysis`), treating all of them as an `FM property`. Each `FM Property` includes a name, a description, and a parent property for hierarchical organization in the fact label. Properties are associated with an `FM Property Measure` that provides the specific values of the property. For instance, the list of abstract features, their size, and ratio for the `ABSTRACT FEATURES` property. Analysis tasks are delegated to external tools, with the current implementation relying on [flama](https://www.flamapy.org/) (dark component).
+The tool offers a web service to upload the feature model and its metadata via an online form. The analysis is delegated to [Flamapy](https://www.flamapy.org/), that uses SAT, BDD and Z3. The figure is about the first version: now each metric is declared as a function, and the generic part is in the package [factlabel](../factlabel/). See [how to add metrics](../../docs/extending.md).
 
 ### Repository's structure and contents
-- [server/flask_app.py](../../server/flask_app.py): It is the entry point of the application that consists on a [Flask](https://flask.palletsprojects.com/en/3.0.x/) server to expose the tool's functionality.
-- [fmfactlabel](src/fmfactlabel/): Contains the code related to the server-side of the architecture in charge of gathering all the information of the feature model that is needed to build the fact label. Concretely, it contains the `FM Characterization`, `FM Metadata`, `FM Metrics`, `FM Analysis`, `FM property`, and `FM Property Measure` modules, among other utils. The dependency with the [flama](https://www.flamapy.org/) library is on the `FM Analysis` module.
-- [web/fm](../../web/fm/): Contains the code related with the client-side of the architecture in charge of building the visualization of the fact label from the JSON information provided by the server-side. Concretely, it contains the HTML, CSS, and JavaScript files, where the most important is the [FMFactLabel.ts](../../web/fm/src/FMFactLabel.ts) script which contains the main code in [D3.js](https://d3js.org/) to build the visualization of the fact label.
-- [tests](tests/): Contains the tests, with the feature models they use.
-- [docs/fm](../../docs/fm/): Contains the images and videos used in this README.md file.
-
+- [src/fmfactlabel](src/fmfactlabel/): the metrics of the feature models.
+  - `fm_metadata.py`, `fm_metrics.py` and `fm_analysis.py` declare them, in the order of the label.
+  - `fm_structure.py` traverses the model and `fm_solvers.py` calls the solvers, once for all the metrics.
+  - `fm_reader.py` reads the formats.
+- [tests](tests/): the tests, with the feature models that they use and their reference results.
+- [web/fm](../../web/fm/): the client side. [FMFactLabel.ts](../../web/fm/src/FMFactLabel.ts) builds the visualization with [D3.js](https://d3js.org/).
+- [server/flask_app.py](../../server/flask_app.py): the [Flask](https://flask.palletsprojects.com/) server.
+- [docs/fm](../../docs/fm/): the images and videos of this file.
 
 ## Development
 See the [README](../../README.md) of the repository.

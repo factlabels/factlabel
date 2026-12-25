@@ -1,4 +1,6 @@
 {
+ "schema": 1,
+ "kind": "feature model",
  "metadata": [
   {
    "name": "Name",
@@ -8474,7 +8476,7 @@
    "description": "Average number of children per feature.",
    "parent": "Branching factor",
    "level": 1,
-   "value": 1.0,
+   "value": 1,
    "size": null,
    "ratio": null
   },

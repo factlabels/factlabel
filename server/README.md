@@ -26,7 +26,7 @@
    
 7. Install the dependencies: 
    
-   `pip install "./packages/fmfactlabel[web]"`
+   `pip install ./packages/factlabel "./packages/fmfactlabel[web]"`
 
    `sudo apt install build-essential`
    
@@ -76,7 +76,7 @@ WantedBy=multi-user.target
 ```
 
 ### Update from version 1.8 or older
-1. Update the code and the dependencies: `git pull` and `pip install --upgrade "./packages/fmfactlabel[web]"`
+1. Update the code and the dependencies: `git pull` and `pip install --upgrade ./packages/factlabel "./packages/fmfactlabel[web]"`
 2. The application is now `flask_app:app`, in the `server` folder: replace the `ExecStart` line of the service with the one above.
 3. Load the new service: `sudo systemctl daemon-reload` and `sudo systemctl restart fmfactlabel`
 

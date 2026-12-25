@@ -5,11 +5,16 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).parent.parent
 WEB = ROOT / 'web' / 'fm'
-PACKAGE = ROOT / 'packages' / 'fmfactlabel'
+PACKAGES = ROOT / 'packages'
 WHEELS = WEB / 'flamapy'
-VERSION = tomllib.loads((PACKAGE / 'pyproject.toml').read_text())['project']['version']
+
+
+def version(package):
+    return tomllib.loads((PACKAGES / package / 'pyproject.toml').read_text())['project']['version']
 
 
 def test_the_page_installs_exactly_the_bundled_wheels():
@@ -19,18 +24,20 @@ def test_the_page_installs_exactly_the_bundled_wheels():
         assert set(re.findall(r'"flamapy/([^"]+\.whl)"', code)) == bundled, script
 
 
-def test_the_bundled_fmfactlabel_is_the_current_code():
-    """If it fails: python -m build --wheel --outdir web/fm/flamapy packages/fmfactlabel"""
-    with zipfile.ZipFile(WHEELS / f'fmfactlabel-{VERSION}-py3-none-any.whl') as wheel:
+@pytest.mark.parametrize('package', ['factlabel', 'fmfactlabel'])
+def test_the_bundled_packages_are_the_current_code(package):
+    """If it fails: python -m build --wheel --outdir web/fm/flamapy packages/<package>"""
+    wheel_path = WHEELS / f'{package}-{version(package)}-py3-none-any.whl'
+    with zipfile.ZipFile(wheel_path) as wheel:
         bundled = {name: wheel.read(name) for name in wheel.namelist() if name.endswith('.py')}
-    source = {f'fmfactlabel/{path.name}': path.read_bytes()
-              for path in (PACKAGE / 'src' / 'fmfactlabel').glob('*.py')}
+    source = {f'{package}/{path.name}': path.read_bytes()
+              for path in (PACKAGES / package / 'src' / package).glob('*.py')}
     assert bundled == source
 
 
 def test_the_web_shows_the_version_of_the_package():
     for name in ('config.json', 'package.json'):
-        assert json.loads((WEB / name).read_text())['version'] == VERSION, name
+        assert json.loads((WEB / name).read_text())['version'] == version('fmfactlabel'), name
 
 
 def test_the_pages_included_by_the_index_exist():

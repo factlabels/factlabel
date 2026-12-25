@@ -85,7 +85,7 @@ def test_from_url(client, models_url):
     received = events(client.post('/fromURL', json={'url': f'{models_url}/Pizzas.uvl?token=x'}))
     assert received[-1]['type'] == 'final'
     assert received[-1]['data']['FM_NAME'] == 'Pizzas'
-    assert FMCharacterization.from_url(f'{models_url}/Truck.uvl').metadata.name == 'Truck'
+    assert FMCharacterization.from_url(f'{models_url}/Truck.uvl').name == 'Truck'
 
 
 def test_local_files_cannot_be_read_by_url(client):

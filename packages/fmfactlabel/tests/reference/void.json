@@ -1,4 +1,6 @@
 {
+ "schema": 1,
+ "kind": "feature model",
  "metadata": [
   {
    "name": "Name",
@@ -373,7 +375,7 @@
    "description": "Average number of children per non-leaf feature (aka 'Ratio of Variability').",
    "parent": null,
    "level": 0,
-   "value": 2.0,
+   "value": 2,
    "size": null,
    "ratio": null
   },

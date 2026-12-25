@@ -4,9 +4,8 @@ import time
 
 import pytest
 
-from flamapy.core.exceptions import FlamaException
-from fmfactlabel import FMProperties, FMCharacterization, fm_analysis
-from fmfactlabel.fm_utils import get_nof_configuration_as_str
+from factlabel import FactLabelError
+from fmfactlabel import FMCharacterization, feature_models, fm_solvers
 
 MODELS = pathlib.Path(__file__).parent / 'models'
 
@@ -66,7 +65,7 @@ def test_large_model_is_complete_or_falls_back(label):
 
 def test_the_label_is_completed_without_the_bdd(monkeypatch):
     monkeypatch.setenv('FMFACTLABEL_TIMEOUT', '0.2')
-    monkeypatch.setattr(fm_analysis, 'bdd_metrics', lambda model: time.sleep(60))
+    monkeypatch.setattr(fm_solvers, 'bdd_metrics', lambda model: time.sleep(60))
     start = time.monotonic()
     data = FMCharacterization.from_path(str(MODELS / 'Truck.uvl')).to_json()
     assert time.monotonic() - start < 10
@@ -128,7 +127,7 @@ def test_estimated_configurations_do_not_exceed_the_variant_combinations(tmp_pat
     path.write_text('features\n    Root\n        optional\n'
                     + ''.join(f'            {n}\n' for n in names)
                     + 'constraints\n' + ''.join(f'    !{n}\n' for n in names[1:]))
-    data = FMCharacterization.from_path(str(path), light_fact_label=True).to_json()
+    data = FMCharacterization.from_path(str(path), light=True).to_json()
     p = {entry['name']: entry['value'] for entry in data['analysis']}
     assert (p['Configurations'], p['Partial variability']) == ('≤ 2', '100.0%')
 
@@ -136,24 +135,21 @@ def test_estimated_configurations_do_not_exceed_the_variant_combinations(tmp_pat
 def test_text_without_quotes_is_explained(tmp_path):
     path = tmp_path / 'unquoted.uvl'
     path.write_text((MODELS / 'Pizza_z3.uvl').read_text().replace("'Margherita'", 'Margherita'))
-    with pytest.raises(FlamaException) as error:
+    with pytest.raises(FactLabelError) as error:
         FMCharacterization.from_path(str(path))
     message = str(error.value)
     assert "(line 26)" in message and "between single quotes in the model: 'Margherita'" in message
     assert 'allow_malformed_model' not in message
 
 
-def test_huge_numbers_have_no_digit_limit():
-    assert get_nof_configuration_as_str(123 * 10 ** 9998) == '1.23e10000'
-
-
 @pytest.mark.parametrize('model', BOOLEAN + TYPED + ['void'])
 def test_the_result_is_strict_json(model):
     data = FMCharacterization.from_path(str(MODELS / f'{model}.uvl')).to_json()
     json.dumps(data, allow_nan=False)
-    names = [p['name'] for section in data.values() for p in section]
+    names = [p['name'] for section in ('metadata', 'metrics', 'analysis')
+             for p in data[section]]
     assert len(names) == len(set(names))
-    assert set(names) <= {p.value.name for p in FMProperties}
+    assert set(names) <= {p.name for p in feature_models.properties}
 
 
 def test_an_attribute_in_a_constraint_involves_its_feature(label):

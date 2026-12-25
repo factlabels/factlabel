@@ -30,7 +30,8 @@ def test_results_are_the_reference(name):
     expected = json.loads((REFERENCE / f'{name}.json').read_text(encoding='utf-8'))
     actual = characterize(name)
     assert actual.keys() == expected.keys()
-    for section in expected:
+    assert (actual['schema'], actual['kind']) == (expected['schema'], expected['kind'])
+    for section in ('metadata', 'metrics', 'analysis'):
         assert [p['name'] for p in actual[section]] == [p['name'] for p in expected[section]]
         for new, old in zip(actual[section], expected[section]):
             assert new == old, old['name']

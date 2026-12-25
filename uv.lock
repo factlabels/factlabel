@@ -252,9 +252,10 @@ wheels = [
 
 [[package]]
 name = "fmfactlabel"
-version = "1.9.0"
+version = "2.0.0"
 source = { editable = "packages/fmfactlabel" }
 dependencies = [
+    { name = "factlabel" },
     { name = "flamapy-bdd" },
     { name = "flamapy-fm" },
     { name = "flamapy-fw" },
@@ -275,6 +276,7 @@ web = [
 
 [package.metadata]
 requires-dist = [
+    { name = "factlabel", editable = "packages/factlabel" },
     { name = "flamapy-bdd", specifier = "~=3.0.0.dev3" },
     { name = "flamapy-bdd", extras = ["fast"], marker = "extra == 'web'", specifier = "~=3.0.0.dev3" },
     { name = "flamapy-fm", specifier = "~=3.0.0.dev3" },
