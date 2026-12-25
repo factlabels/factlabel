@@ -10,7 +10,7 @@ from typing import Any, Iterator, Optional, Type
 
 from . import files, processes
 from .exceptions import ModelReadError
-from .kind import ModelKind, Progress
+from .kind import DEFAULT_TIME_LIMIT, ModelKind, Progress
 from .label import FactLabel, header, json_to_text
 from .properties import Measure, Property, Section
 from .values import (DECIMALS, LARGEST_PLAIN_COUNT, Percentage, display, scientific_notation)
@@ -152,7 +152,7 @@ def default_workers(light: bool) -> int:
     if not processes.available():
         return 1
     cores = os.cpu_count() or 1
-    return max(1, min(8, cores - 1) if light else min(4, cores // 3))
+    return max(1, min(8, cores - 1) if light else min(4, cores // 4))
 
 
 class DatasetLabel:
@@ -177,7 +177,9 @@ class DatasetLabel:
 
     @classmethod
     async def from_zip_async(cls, label_class: Type[FactLabel], path: str, light: bool = False,
-                             on_progress: Optional[Progress] = None) -> 'DatasetLabel':
+                             on_progress: Optional[Progress] = None,
+                             time_limit: float = DEFAULT_TIME_LIMIT) -> 'DatasetLabel':
+        """The time limit is that of each model."""
         kind = label_class.kind
         labels: dict[str, FactLabel] = {}
         failures: dict[str, str] = {}
@@ -201,7 +203,7 @@ class DatasetLabel:
                     labels[model] = await (
                         processes.run(label_class.from_path, model_path, light)
                         if in_processes and started > 1
-                        else label_class.from_path_async(model_path, light))
+                        else label_class.from_path_async(model_path, light, None, time_limit))
                 except Exception as error:  # the others are still useful, and it is reported
                     failures[model] = str(error)
 
@@ -219,12 +221,13 @@ class DatasetLabel:
 
     @classmethod
     def from_zip(cls, label_class: Type[FactLabel], path: str,
-                 light: bool = False) -> 'DatasetLabel':
-        return asyncio.run(cls.from_zip_async(label_class, path, light))
+                 light: bool = False, time_limit: float = DEFAULT_TIME_LIMIT) -> 'DatasetLabel':
+        return asyncio.run(cls.from_zip_async(label_class, path, light, None, time_limit))
 
     def to_json(self) -> dict[str, Any]:
         """As that of a label, so whatever shows a label can also show this one."""
-        return header(self.kind) | {
+        out_of_time = any(label.out_of_time for label in self.labels.values())
+        return header(self.kind, out_of_time) | {
             'dataset': {'name': self.name, 'models': list(self.labels),
                         'failures': self.failures},
         } | {section.value: list(self._entries(section)) for section in Section}

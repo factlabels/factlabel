@@ -1,6 +1,8 @@
 import asyncio
 import contextlib
 import gc
+import math
+import time
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Iterable, Iterator, Optional
 
@@ -9,6 +11,10 @@ from .properties import Property, Section
 
 # on_progress(percentage, message, detail)
 Progress = Callable[..., None]
+
+# Seconds for the analysis of a model: what is not ready then is left out of its label. The user
+# may choose another limit, or math.inf.
+DEFAULT_TIME_LIMIT = 30.0
 
 
 class _Unavailable:
@@ -31,17 +37,30 @@ class Resource:
 class Context:
     """The computation of the label of one model. The resources receive it."""
 
-    def __init__(self, model: Any, on_progress: Optional[Progress] = None) -> None:
+    def __init__(self, model: Any, on_progress: Optional[Progress] = None,
+                 time_limit: float = DEFAULT_TIME_LIMIT) -> None:
         self.model = model
+        self.time_limit = time_limit
+        self.out_of_time = False  # a resource sets it when it lacks something for that reason
+        self._start = time.monotonic()
+        self._percentage = 0
         self._on_progress = on_progress
         self._message = ''
-        self._results: dict[Resource, Any] = {}
+        self._results: dict[Resource, asyncio.Future] = {}
 
     async def get(self, resource: Resource) -> Any:
-        """The result of the resource, computed the first time."""
+        """The result of the resource, computed the first time. Several can be asked for at the
+        same time, with `asyncio.gather`."""
         if resource not in self._results:
-            self._results[resource] = await resource.compute(self)
-        return self._results[resource]
+            self._results[resource] = asyncio.ensure_future(resource.compute(self))
+        return await self._results[resource]
+
+    @property
+    def time_left(self) -> float:
+        """Seconds until the time limit, maybe negative or infinite."""
+        if math.isinf(self.time_limit):
+            return math.inf
+        return self._start + self.time_limit - time.monotonic()
 
     async def start(self, percentage: int, message: str) -> None:
         self._message = message
@@ -52,8 +71,9 @@ class Context:
         await self._report(percentage, detail)
 
     async def _report(self, percentage: int, *detail: str) -> None:
+        self._percentage = max(self._percentage, percentage)  # what goes at the same time
         if self._on_progress:
-            self._on_progress(percentage, self._message, *detail)
+            self._on_progress(self._percentage, self._message, *detail)
             await asyncio.sleep(0)  # lets the browser repaint
 
 

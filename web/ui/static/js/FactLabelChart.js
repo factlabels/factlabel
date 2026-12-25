@@ -266,9 +266,11 @@ export class FactLabelChart {
         this.updateProperties(visibleMetrics, "metrics");
         // 5. Posicionar Regla 2 y Análisis
         const yRule2 = this.yMetrics + (this.propertyHeight * visibleMetrics.length);
-        this.drawRule("rule2", yRule2);
+        const hasAnalysis = this.allData.analysis.length > 0; // the light label has none
+        if (hasAnalysis)
+            this.drawRule("rule2", yRule2);
         const visibleAnalysis = this.allData.analysis.filter(d => this.visibleProperties[d.name]);
-        const yAnalysis = yRule2 + this.MAIN_RULE_HEIGHT;
+        const yAnalysis = yRule2 + (hasAnalysis ? this.MAIN_RULE_HEIGHT : 0);
         this.chart.select("#analysis").attr("transform", `translate(0,${yAnalysis})`);
         this.updateProperties(visibleAnalysis, "analysis");
         // 6. Ajuste Final de Bordes y Altura del SVG

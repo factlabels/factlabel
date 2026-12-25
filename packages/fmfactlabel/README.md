@@ -92,13 +92,12 @@ The server is configured with environment variables:
 |---|---|---|
 | `HOST` | `127.0.0.1` | `0.0.0.0` makes the server reachable from other machines. |
 | `PORT` | `5000` | Port of the server. |
-| `FMFACTLABEL_TIMEOUT` | `30` | Seconds before stopping the BDD, and the count of configurations with Z3. The fact label is completed without them. |
 | `FLASK_DEBUG` | | `1` enables the debugger, only for the local machine. |
 
 In production use gunicorn: see [deployment](../../server/README.md).
 
 ### Command line
-`fmfactlabel model.uvl` prints the fact label. Use `-o label.json` to store it, `--light` to only obtain the structural metrics, the fastest, and `-h` to see the other options. The model may also be a URL, or a ZIP file to obtain the statistics of its models.
+`fmfactlabel model.uvl` prints the fact label. Use `-o label.json` to store it, `--light` to only obtain the structural metrics, the fastest, `--time-limit 300` to give 300 seconds to the analysis of each model instead of 30 (or `none`), and `-h` to see the other options. The model may also be a URL, or a ZIP file to obtain the statistics of its models.
 
 ## Video
 

@@ -20,6 +20,8 @@ from typing import Any, Iterator, Optional
 
 import jinja2
 
+from factlabel import DEFAULT_TIME_LIMIT
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'web' / 'ui'
 CACHE = ROOT / 'dist' / 'wheels'  # downloaded and built packages, to export faster
@@ -35,7 +37,8 @@ class Website:
 
     def index(self, browser: Optional[dict[str, Any]] = None) -> str:
         config = {'title': self.site['title'], 'version': version(self.site['service']),
-                  'rules_before': self.site['rules_before'], 'browser': browser}
+                  'rules_before': self.site['rules_before'], 'browser': browser,
+                  'time_limit': round(DEFAULT_TIME_LIMIT)}
         return self._pages.get_template('index.html').render(site=self.site, config=config)
 
     def static_folder(self, path: str) -> pathlib.Path:

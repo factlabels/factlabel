@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Fact label of a dataset: a ZIP file with several feature models, in the web, in a URL, in the command line and with `factlabel.DatasetLabel`. Each property shows its median and its range, and its dialog the rest of the statistics. The models that could not be read are listed with their error.
+- Menu to change the time limit of the analysis: 30 seconds, some minutes, or none. In the command line, `--time-limit`; in Python, `time_limit`.
 - Button to cancel the analysis, that also stops in the server. It stops too when the page is closed.
 - Command `fmfactlabel`, instead of `main_characterization.py`.
 - The JSON file has the version of its format and the kind of model.
@@ -20,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The light fact label only has the metadata and the structural metrics, without any solver.
 - Models are read twice as fast, and the light analysis of a dataset uses several cores.
 - The analysis of the browser version no longer freezes the page.
-- Everything that Z3 computes has the time limit of `FMFACTLABEL_TIMEOUT`, and what does not depend on each other is computed at the same time. What is not ready in time is left out of the label.
+- The time limit is for the whole analysis of a model, also what Z3 computes, and the BDD and Z3 work at the same time. What is not ready in time is left out of the label or estimated, and the page says it.
 - The errors stay in the page until they are closed.
 - `FMCharacterization`: the light label is `light` instead of `light_fact_label`, and the metadata are changed with `set_metadata(author=...)`.
 - Errors are `factlabel.FactLabelError` instead of `FlamaException`.
@@ -40,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The environment variable `FMFACTLABEL_TIMEOUT`: the time limit is chosen in each analysis.
 - The classes `FMMetadata`, `FMMetrics`, `FMAnalysis`, `FMProperty`, `FMPropertyMeasure` and `FMProperties`. The metrics are in `feature_models.properties`.
 
 ## [1.9.0] - 2026-12-25

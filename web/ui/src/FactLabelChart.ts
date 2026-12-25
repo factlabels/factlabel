@@ -28,6 +28,7 @@ export interface LabelData {
     metadata: Property[];
     metrics: Property[];
     analysis: Property[];
+    out_of_time?: boolean;  // something is missing or estimated due to the time limit
     dataset?: { name: string; models: string[]; failures: Record<string, string> };
 }
 
@@ -342,10 +343,11 @@ export class FactLabelChart {
 
         // 5. Posicionar Regla 2 y Análisis
         const yRule2 = this.yMetrics + (this.propertyHeight * visibleMetrics.length);
-        this.drawRule("rule2", yRule2);
+        const hasAnalysis = this.allData.analysis.length > 0;  // the light label has none
+        if (hasAnalysis) this.drawRule("rule2", yRule2);
 
         const visibleAnalysis = this.allData.analysis.filter(d => this.visibleProperties[d.name]);
-        const yAnalysis = yRule2 + this.MAIN_RULE_HEIGHT;
+        const yAnalysis = yRule2 + (hasAnalysis ? this.MAIN_RULE_HEIGHT : 0);
         this.chart.select("#analysis").attr("transform", `translate(0,${yAnalysis})`);
         this.updateProperties(visibleAnalysis, "analysis");
 

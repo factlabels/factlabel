@@ -46,6 +46,28 @@
         <label class="form-check-label" for="lightFactLabel">Light fact label (only the structure, the fastest)</label>
     </div>
 
+    <div class="dropdown mb-4" id="timeLimitMenu">
+        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+            <i class="fa-solid fa-stopwatch me-1"></i> Time limit: <span id="timeLimitText">{{ config.time_limit }} seconds</span>
+        </button>
+        <div class="dropdown-menu p-3 shadow" style="width: 320px; max-width: 90vw;">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="timeLimit" id="timeLimitDefault" value="default" checked>
+                <label class="form-check-label" for="timeLimitDefault">{{ config.time_limit }} seconds</label>
+            </div>
+            <div class="form-check mb-2 d-flex align-items-center gap-2">
+                <input class="form-check-input mt-0" type="radio" name="timeLimit" id="timeLimitMinutes" value="minutes" aria-label="A number of minutes">
+                <input type="number" class="form-control form-control-sm" style="width: 5rem;" name="timeLimitMinutes" id="inputMinutes" value="5" min="1" step="1">
+                <label class="form-check-label" for="inputMinutes">minutes</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="timeLimit" id="timeLimitNone" value="none">
+                <label class="form-check-label" for="timeLimitNone">No limit</label>
+            </div>
+            <p class="small text-muted m-0">For the analysis of each model. What is not ready in time is left out of the label or estimated. You can always cancel.{% if config.browser %} An analysis that has started in the browser cannot be cut short: the limit decides which ones are worth starting.{% endif %}</p>
+        </div>
+    </div>
+
     <button type="submit" class="btn btn-primary w-100 py-3 shadow-sm">
         <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Generate Label
     </button>

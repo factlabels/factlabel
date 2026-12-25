@@ -4,9 +4,7 @@ If a change is intended: python packages/fmfactlabel/tests/test_reference.py
 and review the differences with git before committing them.
 """
 import json
-import os
 import pathlib
-from unittest import mock
 
 import pytest
 
@@ -18,8 +16,8 @@ NAMES = sorted(path.stem for path in MODELS.glob('*.uvl'))
 
 
 def characterize(name):
-    with mock.patch.dict(os.environ, FMFACTLABEL_TIMEOUT='300'):  # for busy computers
-        data = FMCharacterization.from_path(str(MODELS / f'{name}.uvl')).to_json()
+    data = FMCharacterization.from_path(  # with time enough for busy computers
+        str(MODELS / f'{name}.uvl'), time_limit=300).to_json()
     return json.loads(json.dumps(data))
 
 

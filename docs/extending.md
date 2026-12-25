@@ -43,7 +43,7 @@ async def bdd(context: Context) -> Any:
     ...
 ```
 
-The percentages go from 40 to 95 in `analysis`. What may take long has to run with `run_limited`: in a process with a time limit, that is also stopped when the user cancels. It returns `UNAVAILABLE` if there is no result. Several can run at the same time with `asyncio.gather`, as those of Z3 do.
+The percentages go from 40 to 95 in `analysis`. What may take long has to run with `run_limited`: in a process with a time limit, that is also stopped when the user cancels. The time limit is that of the whole analysis (`context.time_left`). It returns `UNAVAILABLE` if there is no result, and `context.out_of_time` tells the user why something is missing. Several can run at the same time with `asyncio.gather`, as those of Z3 do.
 
 ## Datasets
 There is nothing to do: the label of a ZIP file has the statistics of every property whose values are numbers, lists, yes or no, `Count` or `Percentage`, and how many models have each text of the metadata. See [dataset.py](../packages/factlabel/src/factlabel/dataset.py).

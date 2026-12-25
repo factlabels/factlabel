@@ -14,6 +14,7 @@ setupForm("modelForm", "Analysis completed!", (form, onProgress, signal) => back
 setupForm("jsonForm", "Characterization reconstructed!", (form, onProgress, signal) => backend.fromJSON(form, onProgress, signal));
 setupCopyButtons();
 setupYears();
+setupTimeLimit();
 start();
 
 async function start(): Promise<void> {
@@ -98,6 +99,7 @@ function showLabel(result: FactLabelResult): void {
         rulesBefore: config.rules_before,
     });
     container.dataset.model = result.name;
+    document.getElementById("outOfTime")!.classList.toggle("d-none", !result.label.out_of_time);
     showUnread(result.label.dataset?.failures ?? {});
     onExport("saveSVG", () => chart.export("svg"));
     onExport("savePNG", () => chart.export("png"));
@@ -136,6 +138,26 @@ function setupCopyButtons(): void {
             setTimeout(() => { button.innerHTML = content; }, 1500);
         });
     });
+}
+
+/** The menu with the time limit, whose button shows the chosen one. */
+function setupTimeLimit(): void {
+    const menu = document.getElementById("timeLimitMenu")!;
+    const minutes = document.getElementById("inputMinutes") as HTMLInputElement;
+    const update = () => {
+        // A wrong number would be rejected by the form without showing why: the menu is closed.
+        minutes.value = String(Math.max(1, Math.round(Number(minutes.value)) || 1));
+        const chosen = menu.querySelector<HTMLInputElement>("input[type=radio]:checked")!.value;
+        document.getElementById("timeLimitText")!.textContent = chosen === "none" ? "none"
+            : chosen === "default" ? `${config.time_limit} seconds`
+            : `${minutes.value} ${minutes.value === "1" ? "minute" : "minutes"}`;
+    };
+    minutes.addEventListener("focus", () => {
+        (document.getElementById("timeLimitMinutes") as HTMLInputElement).checked = true;
+    });
+    menu.addEventListener("change", update);
+    minutes.addEventListener("blur", update);
+    update();  // Firefox keeps the choices when the page is reloaded
 }
 
 function setupYears(): void {

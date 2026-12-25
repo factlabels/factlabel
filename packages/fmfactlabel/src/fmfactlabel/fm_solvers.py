@@ -9,13 +9,13 @@ only used for models beyond the Boolean level, and has the same limit.
 import asyncio
 import logging
 import math
-import os
 import time
 import warnings
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
 from factlabel import UNAVAILABLE, Context, Count
+from flamapy.core.exceptions import OperationTimeout
 from flamapy.core.isolation import IsolatedCall, processes_available, shares_memory
 from flamapy.core.models.language_level import MajorLevel
 from flamapy.metamodels.bdd_metamodel import MANIFEST as BDD_MANIFEST
@@ -33,9 +33,6 @@ from .fm_structure import language, structure
 
 LOGGER = logging.getLogger(__name__)
 
-# Seconds that each expensive step (the BDD, those of Z3) may take before the label is
-# completed without it.
-DEFAULT_TIMEOUT = 30.0
 # Configurations are only enumerated one by one when there are at most this many.
 MAX_SAT_ENUMERATION = 1_000
 MAX_Z3_ENUMERATION = 100_000  # stopped at the time limit
@@ -108,7 +105,8 @@ async def bdd(context: Context) -> Any:
     if not processes_available():
         # Nothing can stop the compilation in a browser: do not start one that may not end.
         n_features = len((await context.get(structure)).features)
-        if BDD_MANIFEST.transformation_cost_at(n_features) > time_limit() * 1000:
+        if BDD_MANIFEST.transformation_cost_at(n_features) > context.time_limit * 1000:
+            context.out_of_time = True
             LOGGER.warning('The feature model is too large to build its BDD in the browser.')
             return UNAVAILABLE
     return await run_limited(context, 50, 'BDD analysis', bdd_metrics, context.model)
@@ -147,12 +145,12 @@ async def smt(context: Context) -> Any:
     """The TypedAnswers of the whole model, with its types and arithmetic constraints."""
     if await context.get(is_boolean):
         return UNAVAILABLE
-    await context.get(bdd)  # first, only for the order of the progress
-    await context.report(80, 'SMT transformation')
+    await context.report(45, 'SMT transformation')
     features = [f.name for f in (await context.get(structure)).features]
     source = await context.get(z3_source)
-    fixed, false_optional, bounds = await asyncio.gather(*(
-        run_limited(context, 85, 'SMT analysis', task, source)
+    # At the same time as the BDD: all of them have the same time limit.
+    _, fixed, false_optional, bounds = await asyncio.gather(context.get(bdd), *(
+        run_limited(context, 50, 'SMT analysis', task, source)
         for task in (z3_validity, z3_false_optional, z3_bounds)))
     return TypedAnswers(
         UNAVAILABLE if fixed is UNAVAILABLE else _answers(features, *fixed, false_optional), bounds)
@@ -199,7 +197,8 @@ async def _count_configurations(context: Context, boolean: int,
     a model with a single Boolean configuration may have millions of values to enumerate.
     """
     estimation = Count(estimate_configurations(boolean, bounds), '≈')
-    in_browser = not processes_available()
+    # Without a time limit, the user accepts to wait: the page can always cancel.
+    in_browser = not processes_available() and not math.isinf(context.time_limit)
     if estimation.value > (MAX_Z3_ENUMERATION_IN_BROWSER if in_browser else MAX_Z3_ENUMERATION):
         return estimation
     if in_browser and any(b['feature_type'] != FeatureType.INTEGER.name for b in bounds.values()):
@@ -257,15 +256,10 @@ def bdd_metrics(model: FeatureModel) -> dict[str, Any]:
     }
 
 
-def time_limit() -> float:
-    """The FMFACTLABEL_TIMEOUT environment variable, in seconds, or DEFAULT_TIMEOUT."""
-    return float(os.environ.get('FMFACTLABEL_TIMEOUT', DEFAULT_TIMEOUT))
-
-
 async def run_limited(context: Context, percentage: int, detail: str,
                       task: Callable[..., Any], *args: Any) -> Any:
     """The result of the task, or UNAVAILABLE if it fails or reaches the time limit: the label
-    is completed without it.
+    is completed without it. The time limit is for the whole analysis of the model.
 
     The task runs in another process, that also stops when this coroutine is cancelled, while
     this one reports that it goes on and can do other things. In a browser there are no
@@ -277,14 +271,18 @@ async def run_limited(context: Context, percentage: int, detail: str,
             return task(*args)
         return await _run_in_process(context, percentage, detail, task, *args)
     except Exception as error:
+        context.out_of_time |= isinstance(error, OperationTimeout)
         LOGGER.warning('%s: %s: %s', detail, type(error).__name__, error)
         return UNAVAILABLE
 
 
 async def _run_in_process(context: Context, percentage: int, detail: str,
                           task: Callable[..., Any], *args: Any) -> Any:
-    limit = time_limit()
-    call = IsolatedCall(task, *args, timeout=limit, label=detail)
+    left = context.time_left
+    if left <= 0:
+        raise OperationTimeout('there was no time left.')
+    call = IsolatedCall(task, *args, timeout=None if math.isinf(left) else left, label=detail)
+    limit = '' if math.isinf(left) else f', at most {left:.0f} s'
     start = time.monotonic()
     reported = 0
     pause = 0.001  # it grows, not to delay the small models nor to waste time with the others
@@ -295,7 +293,7 @@ async def _run_in_process(context: Context, percentage: int, detail: str,
             elapsed = int(time.monotonic() - start)
             if elapsed > reported:
                 reported = elapsed
-                await context.report(percentage, f'{detail} ({elapsed} s, at most {limit:g} s)')
+                await context.report(percentage, f'{detail} ({elapsed} s{limit})')
         return call.result()
     finally:
         call.kill()

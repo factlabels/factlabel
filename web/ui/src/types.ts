@@ -27,6 +27,7 @@ export interface SiteConfig {
     title: string;
     version: string;
     rules_before: string[];
+    time_limit: number;             // seconds, that by default
     browser: BrowserConfig | null;  // null: the analysis runs in the server
 }
 

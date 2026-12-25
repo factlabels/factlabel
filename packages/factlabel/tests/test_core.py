@@ -239,13 +239,13 @@ def test_dataset_is_shown_as_a_label(lists_zip):
 def test_models_of_a_dataset_are_analysed_at_the_same_time(lists_zip, monkeypatch):
     active, most = 0, 0
 
-    async def slow(path, light):
+    async def slow(path, *options):
         nonlocal active, most
         active += 1
         most = max(most, active)
         await asyncio.sleep(0.01 if path.endswith('c.tasks') else 0.03)
         active -= 1
-        return await original(path, light)
+        return await original(path, *options)
 
     original = TaskLabel.from_path_async
     monkeypatch.setattr(TaskLabel, 'from_path_async', slow)
@@ -258,14 +258,13 @@ def test_models_of_a_dataset_are_analysed_at_the_same_time(lists_zip, monkeypatc
 def test_a_dataset_can_be_cancelled(lists_zip, monkeypatch):
     started = []
 
-    async def endless(path, light):
+    async def endless(path, *_):
         started.append(path)
         await asyncio.sleep(3600)
 
     async def cancel():
         task = asyncio.ensure_future(DatasetLabel.from_zip_async(TaskLabel, lists_zip))
-        while not started:
-            await asyncio.sleep(0)
+        await asyncio.sleep(0.2)
         task.cancel()
         await task
 
@@ -274,6 +273,44 @@ def test_a_dataset_can_be_cancelled(lists_zip, monkeypatch):
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(cancel())
     assert len(started) == 1
+
+
+@pytest.mark.parametrize('form, seconds', [
+    ({}, 30), ({'timeLimit': 'default', 'timeLimitMinutes': '9'}, 30),
+    ({'timeLimit': 'minutes', 'timeLimitMinutes': '2.5'}, 150), ({'timeLimit': 'none'}, math.inf)])
+def test_time_limit_of_the_form(tmp_path, monkeypatch, form, seconds):
+    received = []
+
+    async def read(path, light, on_progress, time_limit):
+        received.append(time_limit)
+        return await TaskLabel.from_model_async(['a'], 'one')
+
+    monkeypatch.setattr(TaskLabel, 'from_path_async', read)
+    asyncio.run(Service(TaskLabel).characterize_file('a.tasks', form))
+    assert received == [seconds]
+
+
+@pytest.mark.parametrize('minutes', ['', '0', '-1', 'x', 'nan', 'inf'])
+def test_wrong_time_limits(minutes):
+    with pytest.raises(ValueError, match='number of minutes'):
+        asyncio.run(Service(TaskLabel).characterize_file(
+            'a.tasks', {'timeLimit': 'minutes', 'timeLimitMinutes': minutes}))
+
+
+def test_what_ran_out_of_time_is_told(lists_zip, capsys):
+    @tasks.resource
+    async def out_of_time(context):
+        context.out_of_time = context.time_left < 0
+        return UNAVAILABLE
+
+    object.__setattr__(orders, 'needs', (out_of_time,))  # it is frozen
+    try:
+        assert 'out_of_time' not in TaskLabel.from_model(['a'], 'one', time_limit=math.inf).to_json()
+        assert TaskLabel.from_model(['a'], 'one', time_limit=1e-9).to_json()['out_of_time']
+        assert cli.main(TaskLabel, [lists_zip, '--time-limit', '1e-9']) == 0
+        assert 'time limit was reached' in capsys.readouterr().err
+    finally:
+        object.__setattr__(orders, 'needs', (plan,))
 
 
 def test_command_line(lists_zip, tmp_path, capsys):

@@ -4,7 +4,7 @@ import tempfile
 from typing import Any, ClassVar, Optional
 
 from . import files
-from .kind import UNAVAILABLE, Context, ModelKind, Progress
+from .kind import DEFAULT_TIME_LIMIT, UNAVAILABLE, Context, ModelKind, Progress
 from .properties import Measure, Property, Section
 
 SCHEMA_VERSION = 1
@@ -21,15 +21,14 @@ class FactLabel:
 
     kind: ClassVar[ModelKind]
 
-    def __init__(self, measures: list[Measure]) -> None:
+    def __init__(self, measures: list[Measure], out_of_time: bool = False) -> None:
         self.measures = {measure.property.name: measure for measure in measures}
+        self.out_of_time = out_of_time  # something is missing or estimated due to the time limit
 
-    def __getstate__(self) -> dict[str, Any]:
+    def __reduce__(self) -> tuple[Any, ...]:
         """Only the values, to send the label to another process."""
-        return {name: (measure.value, measure.ratio) for name, measure in self.measures.items()}
-
-    def __setstate__(self, state: dict[str, Any]) -> None:
-        self.measures = {name: Measure(self.kind[name], *values) for name, values in state.items()}
+        values = [(m.property.name, m.value, m.ratio) for m in self.measures.values()]
+        return _restore, (type(self), values, self.out_of_time)
 
     def __getitem__(self, name: str) -> Measure:
         return self.measures[name]
@@ -49,10 +48,11 @@ class FactLabel:
 
     @classmethod
     async def from_model_async(cls, model: Any, name: str, light: bool = False,
-                               on_progress: Optional[Progress] = None) -> 'FactLabel':
+                               on_progress: Optional[Progress] = None,
+                               time_limit: float = DEFAULT_TIME_LIMIT) -> 'FactLabel':
         """The light label is immediate: it only has the structure of the model, without any
         analysis of its semantics."""
-        context = Context(model, on_progress)
+        context = Context(model, on_progress, time_limit)
         values: dict[Property, Any] = {}
         for section, (percentage, message) in _STEPS.items():
             if light and section is Section.ANALYSIS:
@@ -64,42 +64,49 @@ class FactLabel:
                     values[prop] = value
         await context.report(95, 'Finishing')
         label = cls([Measure(prop, value, _ratio(prop, values))
-                     for prop, value in values.items()])
+                     for prop, value in values.items()], context.out_of_time)
         label.set_metadata(name=name)
         return label
 
     @classmethod
     async def from_path_async(cls, path: str, light: bool = False,
-                              on_progress: Optional[Progress] = None) -> 'FactLabel':
+                              on_progress: Optional[Progress] = None,
+                              time_limit: float = DEFAULT_TIME_LIMIT) -> 'FactLabel':
         if on_progress:
             on_progress(10, f'Reading {cls.kind.name}...')
             await asyncio.sleep(0)
         model = cls.kind.read(path)
-        return await cls.from_model_async(model, files.model_name(path), light, on_progress)
+        return await cls.from_model_async(model, files.model_name(path), light, on_progress,
+                                          time_limit)
 
     @classmethod
     async def from_url_async(cls, url: str, light: bool = False,
-                             on_progress: Optional[Progress] = None) -> 'FactLabel':
+                             on_progress: Optional[Progress] = None,
+                             time_limit: float = DEFAULT_TIME_LIMIT) -> 'FactLabel':
         if on_progress:
             on_progress(5, f'Downloading {cls.kind.name}...')
             await asyncio.sleep(0)
         with tempfile.TemporaryDirectory() as folder:
-            return await cls.from_path_async(files.download(url, folder), light, on_progress)
+            return await cls.from_path_async(files.download(url, folder), light, on_progress,
+                                             time_limit)
 
     @classmethod
-    def from_model(cls, model: Any, name: str, light: bool = False) -> 'FactLabel':
-        return asyncio.run(cls.from_model_async(model, name, light))
+    def from_model(cls, model: Any, name: str, light: bool = False,
+                   time_limit: float = DEFAULT_TIME_LIMIT) -> 'FactLabel':
+        return asyncio.run(cls.from_model_async(model, name, light, None, time_limit))
 
     @classmethod
-    def from_path(cls, path: str, light: bool = False) -> 'FactLabel':
-        return asyncio.run(cls.from_path_async(path, light))
+    def from_path(cls, path: str, light: bool = False,
+                  time_limit: float = DEFAULT_TIME_LIMIT) -> 'FactLabel':
+        return asyncio.run(cls.from_path_async(path, light, None, time_limit))
 
     @classmethod
-    def from_url(cls, url: str, light: bool = False) -> 'FactLabel':
-        return asyncio.run(cls.from_url_async(url, light))
+    def from_url(cls, url: str, light: bool = False,
+                 time_limit: float = DEFAULT_TIME_LIMIT) -> 'FactLabel':
+        return asyncio.run(cls.from_url_async(url, light, None, time_limit))
 
     def to_json(self) -> dict[str, Any]:
-        return header(self.kind) | {
+        return header(self.kind, self.out_of_time) | {
             section.value: [measure.to_json() for measure in self.measures.values()
                             if measure.property.section is section]
             for section in Section}
@@ -115,9 +122,16 @@ class FactLabel:
         return json_to_text(self.to_json())
 
 
-def header(kind: ModelKind) -> dict[str, Any]:
+def _restore(label_class: type[FactLabel], values: list[tuple[str, Any, Any]],
+             out_of_time: bool) -> FactLabel:
+    return label_class([Measure(label_class.kind[name], value, ratio)
+                        for name, value, ratio in values], out_of_time)
+
+
+def header(kind: ModelKind, out_of_time: bool) -> dict[str, Any]:
     """What identifies a saved label, for the versions to come."""
-    return {'schema': SCHEMA_VERSION, 'kind': kind.name}
+    return ({'schema': SCHEMA_VERSION, 'kind': kind.name}
+            | ({'out_of_time': True} if out_of_time else {}))
 
 
 async def _compute(prop: Property, context: Context) -> Any:

@@ -66,11 +66,10 @@ def test_large_model_is_complete_or_falls_back(label):
 
 
 def test_the_label_is_completed_without_the_bdd(monkeypatch):
-    monkeypatch.setenv('FMFACTLABEL_TIMEOUT', '0.2')
     monkeypatch.setattr(fm_solvers, 'bdd_metrics', lambda model: time.sleep(60))
     start = time.monotonic()
-    data = FMCharacterization.from_path(str(MODELS / 'Truck.uvl')).to_json()
-    assert time.monotonic() - start < 10
+    data = FMCharacterization.from_path(str(MODELS / 'Truck.uvl'), time_limit=1).to_json()
+    assert data['out_of_time'] and time.monotonic() - start < 10
     p = {entry['name']: entry for entry in data['analysis']}
     assert p['Satisfiable (valid)']['value'] == 'Yes'
     assert p['Core features']['size'] > 0
@@ -167,10 +166,9 @@ def test_an_attribute_in_a_constraint_involves_its_feature(label):
 def test_what_z3_cannot_answer_in_time_is_left_out(monkeypatch):
     monkeypatch.setattr(fm_solvers, 'z3_validity', lambda model: time.sleep(60))
     monkeypatch.setattr(fm_solvers, 'z3_bounds', lambda model: time.sleep(60))
-    monkeypatch.setenv('FMFACTLABEL_TIMEOUT', '1')
     start = time.monotonic()
-    label = FMCharacterization.from_path(str(MODELS / 'Pizza_z3.uvl'))
-    assert time.monotonic() - start < 10
+    label = FMCharacterization.from_path(str(MODELS / 'Pizza_z3.uvl'), time_limit=2)
+    assert label.out_of_time and time.monotonic() - start < 10
     # The Boolean part is not an answer about the whole model, that could even be void.
     for name in ('Satisfiable (valid)', 'Core features', 'Unbounded features'):
         assert name not in label

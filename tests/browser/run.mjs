@@ -11,10 +11,10 @@ const site = path.resolve(process.argv[2]);
 const tests = path.resolve(import.meta.dirname, '../../packages/fmfactlabel/tests');
 const ESTIMATED = {  // model -> the properties that are not those of the reference
     Pizza_z3: ['Configurations'],
+    Pizzas_z3_groupcardinality: ['Configurations'],
     busybox_simple: ['Configurations', 'Total variability', 'Partial variability'],
 };
 const WITHOUT_BDD = ['busybox_simple'];
-const SKIPPED = ['Pizzas_z3_groupcardinality'];  // its reference is of the light label
 
 const server = http.createServer((request, response) => {
     const file = path.join(site, decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
@@ -34,7 +34,7 @@ await engine.initialize(() => {});
 
 for (const file of fs.readdirSync(path.join(tests, 'models'))) {
     const model = path.parse(file).name;
-    if (SKIPPED.includes(model)) continue;
+
     engine.writeFile(file, fs.readFileSync(path.join(tests, 'models', file)));
     const start = Date.now(), percentages = [];
     const { name, label } = await engine.fromFile(file, { inputAuthor: `O'Hara """ \\` }, false, p => percentages.push(p));
