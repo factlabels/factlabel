@@ -34,7 +34,7 @@ umlfactlabel = "umlfactlabel.__main__:main"
 
 [project.urls]
 "Homepage" = "https://umlfactlabel.github.io/"
-"GitHub" = "https://github.com/fmfactlabel/factlabel"
+"GitHub" = "https://github.com/factlabels/factlabel"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

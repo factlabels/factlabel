@@ -14,7 +14,7 @@
 3. Create a folder `/var/www/fmfactlabel/`
 4. Clone this repository and enter into the main directory:
 
-    `git clone https://github.com/fmfactlabel/factlabel`
+    `git clone https://github.com/factlabels/factlabel`
 
 5. Create a virtual environment: 
    

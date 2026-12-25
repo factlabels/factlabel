@@ -59,7 +59,7 @@ The main use case of the tool is uploading an FM and automatically generates a v
 1. Install [Python 3.11+](https://www.python.org/)
 2. Clone this repository and enter into the main directory:
 
-    `git clone https://github.com/fmfactlabel/factlabel`
+    `git clone https://github.com/factlabels/factlabel`
 
     `cd factlabel` 
 3. Create a virtual environment: 

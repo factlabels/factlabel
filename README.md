@@ -14,7 +14,7 @@ Fact labels of software models: a summary of their metrics, similar to the [nutr
 ```
                               ┌─ workflow, publish=fm ──> fmfactlabel.github.io/app/
 this repository               ├─ workflow, publish=uml ─> umlfactlabel.github.io
-(fmfactlabel/factlabel) ──────┤
+(factlabels/factlabel) ───────┤
                               ├─ uv publish ────────────> PyPI: factlabel, fmfactlabel, umlfactlabel
                               └─ git pull in the server > fmfactlabel.adabyron.uma.es
 ```
@@ -39,8 +39,12 @@ this repository               ├─ workflow, publish=uml ─> umlfactlabel.git
 | https://umlfactlabel.github.io/ | UML Fact Label, in the browser | Here. The repository [umlfactlabel.github.io](https://github.com/umlfactlabel/umlfactlabel.github.io) is generated, except its `README.md` |
 | https://fmfactlabel.adabyron.uma.es/ | FM Fact Label, in our server | Here. See [server/README.md](server/README.md) |
 
+### Organizations of GitHub
+- [factlabels](https://github.com/factlabels): the code.
+- [fmfactlabel](https://github.com/fmfactlabel) and [umlfactlabel](https://github.com/umlfactlabel): only the website of each application, because its address is the name of the organization. **Do not rename nor delete them**, or the website stops working. Do not create in `fmfactlabel` other repositories called `factlabel`, `fm_characterization` or `umlfactlabel` either: the old links to them are redirected to `factlabels`.
+
 ### Previous repositories
-They are not used any more: [fm_characterization](https://github.com/fmfactlabel/fm_characterization) is now `packages/fmfactlabel`, `server` and `web`, and the prototype `fmfactlabel/umlfactlabel` is now `packages/umlfactlabel`.
+They are not used any more: [fm_characterization](https://github.com/factlabels/fm_characterization) is now `packages/fmfactlabel`, `server` and `web`, and the prototype `factlabels/umlfactlabel` is now `packages/umlfactlabel`.
 
 ### What to edit
 | To change | Edit |
@@ -108,7 +112,7 @@ In the server, as explained in [server/README.md](server/README.md#update).
 ```
 gh auth login -h github.com -p https -w -s workflow
 gh auth setup-git
-gh repo set-default fmfactlabel/factlabel
+gh repo set-default factlabels/factlabel
 npm ci --prefix web/ui
 ```
 
@@ -126,7 +130,7 @@ The workflow writes in the repository of the website with a deploy key, that is 
 ```
 ssh-keygen -t ed25519 -N "" -C "factlabel workflow" -f ~/fm_website_key
 gh repo deploy-key add ~/fm_website_key.pub -R fmfactlabel/fmfactlabel.github.io --allow-write --title "factlabel workflow"
-gh secret set FM_WEBSITE_DEPLOY_KEY -R fmfactlabel/factlabel < ~/fm_website_key
+gh secret set FM_WEBSITE_DEPLOY_KEY -R factlabels/factlabel < ~/fm_website_key
 rm ~/fm_website_key ~/fm_website_key.pub
 ```
 If the access of GitHub CLI is revoked, GitHub also removes the key, and this has to be repeated.

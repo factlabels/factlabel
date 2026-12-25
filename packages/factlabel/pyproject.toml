@@ -20,7 +20,7 @@ classifiers = [
 
 [project.urls]
 "Homepage" = "https://fmfactlabel.github.io/"
-"GitHub" = "https://github.com/fmfactlabel/factlabel"
+"GitHub" = "https://github.com/factlabels/factlabel"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
