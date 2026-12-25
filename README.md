@@ -45,11 +45,18 @@ The same website, but the analysis runs in the browser, in a Web Worker, and onl
 The packages have the versions of [uv.lock](uv.lock), those of this repository are built from the current code, and those that need WebAssembly are in [web/fm/site.json](web/fm/site.json). To test it in Node with the reference models: `npm install` in `tests/browser` and `node tests/browser/run.mjs dist/fm`.
 
 ### Publishing the website
-The workflow [Website](.github/workflows/website.yml) exports and tests the browser version on every push. It only publishes that of FM Fact Label, in the `app` folder of [fmfactlabel.github.io](https://github.com/fmfactlabel/fmfactlabel.github.io), when it is run by hand with the option *publish*. Once, before the first time:
+The workflow [Website](.github/workflows/website.yml) exports and tests the browser version on every push. When it is run by hand, the option *publish* chooses a website to publish:
+
+| *publish* | Website | Repository | Secret |
+|---|---|---|---|
+| `fm` | https://fmfactlabel.github.io/app/ | `fmfactlabel/fmfactlabel.github.io`, only the `app` folder | `FM_WEBSITE_DEPLOY_KEY` |
+| `uml` | https://umlfactlabel.github.io/ | `umlfactlabel/umlfactlabel.github.io`, all but its `README.md` | `UML_WEBSITE_DEPLOY_KEY` |
+
+For instance, `gh workflow run website.yml -f publish=uml`. Once per website, before the first time:
 
 1. `ssh-keygen -t ed25519 -N "" -f website_key`
-2. In fmfactlabel.github.io, *Settings > Deploy keys*: add `website_key.pub` with write access.
-3. In this repository, *Settings > Secrets and variables > Actions*: add `website_key` as `WEBSITE_DEPLOY_KEY`.
+2. In the repository of the website, *Settings > Deploy keys*: add `website_key.pub` with write access.
+3. In this repository, *Settings > Secrets and variables > Actions*: add `website_key` as the secret of the table.
 4. Remove both files.
 
 ### New version of a package

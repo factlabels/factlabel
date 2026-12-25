@@ -1,5 +1,6 @@
-# Builds and tests the versions that run in the browser. To publish that of FM Fact Label in
-# https://fmfactlabel.github.io/app/, run it by hand with the option "publish".
+# Builds and tests the versions that run in the browser. To publish one of them, run it
+# by hand and choose it in "publish": https://fmfactlabel.github.io/app/ (fm) or
+# https://umlfactlabel.github.io/ (uml).
 name: Website
 
 on:
@@ -8,9 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish FM Fact Label in fmfactlabel.github.io
-        type: boolean
-        default: false
+        description: Website to publish
+        type: choice
+        options: [none, fm, uml]
+        default: none
 
 permissions:
   contents: read
@@ -44,22 +46,28 @@ jobs:
           path: dist/${{ matrix.kind }}
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    if: github.event_name == 'workflow_dispatch' && inputs.publish != 'none'
     needs: build
     runs-on: ubuntu-latest
+    env:
+      KIND: ${{ inputs.publish }}
+      # FM Fact Label is a folder of its website. UML Fact Label is the whole website.
+      FOLDER: ${{ inputs.publish == 'fm' && 'app' || '.' }}
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: fmfactlabel/fmfactlabel.github.io
-          ssh-key: ${{ secrets.WEBSITE_DEPLOY_KEY }}
-      - run: git rm -rq --ignore-unmatch app
+          repository: ${{ inputs.publish }}factlabel/${{ inputs.publish }}factlabel.github.io
+          ssh-key: ${{ inputs.publish == 'fm' && secrets.FM_WEBSITE_DEPLOY_KEY || secrets.UML_WEBSITE_DEPLOY_KEY }}
+      - name: Remove the previous version
+        run: git rm -rq --ignore-unmatch -- "$FOLDER" ':!README.md'
       - uses: actions/download-artifact@v4
         with:
-          name: fm
-          path: app
+          name: ${{ inputs.publish }}
+          path: ${{ env.FOLDER }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app
-          git diff --cached --quiet || git commit -m "Publish FM Fact Label from factlabel@${GITHUB_SHA::7}"
+          if [ "$FOLDER" = . ]; then touch .nojekyll; fi
+          git add -A -- "$FOLDER"
+          git diff --cached --quiet || git commit -m "Publish ${KIND^^} Fact Label from factlabel@${GITHUB_SHA::7}"
           git push

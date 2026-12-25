@@ -33,6 +33,7 @@ test = ["pytest"]
 umlfactlabel = "umlfactlabel.__main__:main"
 
 [project.urls]
+"Homepage" = "https://umlfactlabel.github.io/"
 "GitHub" = "https://github.com/fmfactlabel/factlabel"
 
 [tool.setuptools]
