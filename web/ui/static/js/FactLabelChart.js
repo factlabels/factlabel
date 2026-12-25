@@ -194,7 +194,7 @@ export class FactLabelChart {
             .attr("font-family", this.DESCRIPTION_FONT_FAMILY)
             .attr("font-size", this.DESCRIPTION_FONT_SIZE)
             .attr("font-weight", "bold");
-        const keyWidth = this.textSize(key, this.DESCRIPTION_FONT_FAMILY, this.DESCRIPTION_FONT_SIZE).width;
+        const keyWidth = this.textSize(key, this.DESCRIPTION_FONT_FAMILY, this.DESCRIPTION_FONT_SIZE, "bold").width;
         element.append("text")
             .text(value)
             .attr("x", this.x(6 * this.PROPERTY_INDENTATION + keyWidth))
@@ -274,7 +274,7 @@ export class FactLabelChart {
         // 6. Ajuste Final de Bordes y Altura del SVG
         const maxHeight = yAnalysis + (this.propertyHeight * visibleAnalysis.length) + 10;
         this.drawBorders(this.maxWidth, maxHeight);
-        this.chart.attr("height", maxHeight);
+        this.setHeight(maxHeight);
         this.syncMetricsSelector();
     }
     updateProperties(data, containerId) {
@@ -498,8 +498,8 @@ export class FactLabelChart {
         });
     }
     calculateMaxNameWidth(d) { return d.length ? Math.max(...d.map(i => this.textSize(i.name, this.PROPERTY_FONT_FAMILY, this.PROPERTY_FONT_SIZE).width)) : 0; }
-    calculateMaxValueWidth(d) { return d.length ? Math.max(...d.map(i => this.textSize(this.getValue(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE).width)) : 0; }
-    calculateMaxRatioWidth(d) { return d.length ? Math.max(...d.map(i => this.textSize(this.getRatio(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE).width)) : 0; }
+    calculateMaxValueWidth(d) { return d.length ? Math.max(...d.map(i => this.textSize(this.getValue(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE, "bold").width)) : 0; }
+    calculateMaxRatioWidth(d) { return d.length ? Math.max(...d.map(i => this.textSize(this.getRatio(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE, "bold").width)) : 0; }
     calculateMaxIndentationWidth(d) { return d.length ? Math.max(...d.map(i => this.getIndentation(i))) : 0; }
     showMetricModal(metric) {
         const modalTitle = document.getElementById("metricModalLabel");
@@ -532,14 +532,15 @@ export class FactLabelChart {
             `;
         }
         if (modalBody) {
-            if (metric.stats) {
+            if (metric.summary) {
                 modalBody.innerHTML = `
-                    <div class="row g-2">
-                        <div class="col-6"><strong>Mean:</strong> ${metric.stats.mean ?? "N/A"}</div>
-                        <div class="col-6"><strong>Median:</strong> ${metric.stats.median ?? "N/A"}</div>
-                        <div class="col-6"><strong>Min:</strong> ${metric.stats.min ?? "N/A"}</div>
-                        <div class="col-6"><strong>Max:</strong> ${metric.stats.max ?? "N/A"}</div>
-                    </div>`;
+                    <table class="table table-sm m-0">
+                        <tbody>
+                            ${metric.summary.map(row => `
+                                <tr><th scope="row">${escapeHTML(row.name)}</th><td>${escapeHTML(row.value)}</td></tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
             }
             else {
                 let values = [];
@@ -582,7 +583,10 @@ export class FactLabelChart {
             newCopyBtn.onclick = () => {
                 // Decidimos qué copiar: si es array, lo unimos con saltos de línea
                 let textToCopy = "";
-                if (Array.isArray(metric.value)) {
+                if (metric.summary) {
+                    textToCopy = metric.summary.map(row => `${row.name}: ${row.value}`).join("\n");
+                }
+                else if (Array.isArray(metric.value)) {
                     textToCopy = metric.value.join("\n");
                 }
                 else if (typeof metric.value === 'string' && metric.value.includes(',')) {
@@ -732,7 +736,7 @@ export class FactLabelChart {
         finally {
             // 2. Restaurar estado visual
             if (originalHeight)
-                this.restoreSVGSize(svgElement, originalHeight);
+                this.setHeight(Number(originalHeight));
             this.chart.selectAll(".collapse-icon").attr("visibility", "visible");
         }
     }
@@ -769,10 +773,10 @@ export class FactLabelChart {
             const image = new Image();
             image.onerror = (e) => reject(e);
             image.onload = () => {
-                const rect = svg.getBoundingClientRect();
-                const context = this.context2d(rect.width, rect.height);
+                const width = this.maxWidth, height = Number(svg.getAttribute("height"));
+                const context = this.context2d(width, height);
                 if (context) {
-                    context.drawImage(image, 0, 0, rect.width, rect.height);
+                    context.drawImage(image, 0, 0, width, height);
                     context.canvas.toBlob((blob) => {
                         if (blob)
                             resolve(blob);
@@ -808,14 +812,14 @@ export class FactLabelChart {
         // Ocultamos iconos de colapso específicos si existen
         this.chart.selectAll("#collapseIcon").attr("visibility", "hidden");
         const bbox = svgElement.getBBox();
-        svgElement.setAttribute("height", bbox.height.toString());
+        this.setHeight(bbox.height);
         return originalHeight;
     }
-    /**
-     * Restaura el tamaño original del SVG tras la exportación.
-     */
-    restoreSVGSize(svgElement, originalHeight) {
-        svgElement.setAttribute("height", originalHeight);
+    /** The label is never larger than its natural size, and smaller if the page has no room. */
+    setHeight(height) {
+        this.chart.attr("height", height)
+            .attr("viewBox", `0 0 ${this.maxWidth} ${height}`)
+            .style("max-width", `${this.maxWidth}px`);
     }
     /**
      * Convierte un Blob a DataURL de forma asíncrona.

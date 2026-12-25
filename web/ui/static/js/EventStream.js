@@ -2,6 +2,7 @@
  * Reads the server-sent events of a response and returns the data of the final one.
  *
  * A network chunk may end anywhere, even inside a character, so only whole events are parsed.
+ * Those that are not data are only to keep the connection open.
  * Throws the error that the server reports, or one if the connection ends without a result.
  */
 export async function readEventStream(response, onProgress) {

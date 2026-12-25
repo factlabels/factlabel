@@ -3,6 +3,7 @@ export class ProgressBar {
     container;
     options; // Required asegura que los valores por defecto existan
     el = null;
+    hiding;
     constructor(containerId, options = {}) {
         this.isModal = options.isModal || false;
         // Buscamos el contenedor
@@ -34,7 +35,8 @@ export class ProgressBar {
                 <div class="pg-bar-bg">
                     <div class="pg-bar-fill" style="width: 0%; background-color: ${this.options.color}"></div>
                 </div>
-                <p class="pg-detail"></p> 
+                <p class="pg-detail"></p>
+                <button type="button" class="btn btn-outline-secondary btn-sm pg-button" hidden></button>
             </div>
         `;
         if (!document.getElementById("pg-module-styles")) {
@@ -52,7 +54,7 @@ export class ProgressBar {
         const msgEl = this.el.querySelector(".pg-msg");
         const detailEl = this.el.querySelector(".pg-detail");
         const titleEl = this.el.querySelector(".pg-title");
-        if (fill)
+        if (fill && percent !== undefined)
             fill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
         if (message && msgEl)
             msgEl.innerText = message;
@@ -84,8 +86,17 @@ export class ProgressBar {
             iconContainer.innerHTML = '<div class="pg-spinner"></div>';
         }
     }
+    /** The button of the bar, or none without a text. */
+    setButton(text, onClick) {
+        const button = this.el?.querySelector(".pg-button");
+        if (!button)
+            return;
+        button.hidden = !text;
+        button.textContent = text ?? "";
+        button.onclick = onClick ?? null;
+    }
     show() {
-        //if (this.el) this.el.style.display = "flex";
+        window.clearTimeout(this.hiding); // that of the previous request
         if (this.el) {
             this.el.style.setProperty('display', 'flex', 'important');
             this.el.style.setProperty('visibility', 'visible', 'important');
@@ -96,7 +107,8 @@ export class ProgressBar {
     hide(delay = 0) {
         if (!this.el)
             return;
-        setTimeout(() => {
+        window.clearTimeout(this.hiding);
+        this.hiding = window.setTimeout(() => {
             if (this.el)
                 this.el.style.display = "none";
         }, delay);
@@ -123,12 +135,13 @@ export class ProgressBar {
             }
 
             .pg-title { color: #0e1117; font-size: 1.5rem; font-weight: 700; margin: 0 0 8px 0; }
-            .pg-msg { color: #555e6d; font-size: 1.1rem; margin: 0 0 25px 0; }
+            .pg-msg { overflow-wrap: anywhere; color: #555e6d; font-size: 1.1rem; margin: 0 0 25px 0; }
             
             .pg-bar-bg { background: #f0f2f6; border-radius: 100px; height: 8px; overflow: hidden; margin: 10px 0; }
             .pg-bar-fill { height: 100%; border-radius: 100px; transition: width 0.3s ease; }
             
-            .pg-detail { color: #808495; font-size: 0.85rem; margin-top: 12px; font-variant-numeric: tabular-nums; }
+            .pg-button { margin-top: 12px; }
+            .pg-detail { overflow-wrap: anywhere; color: #808495; font-size: 0.85rem; margin-top: 12px; font-variant-numeric: tabular-nums; }
 
             @keyframes pg-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
             @keyframes pg-bounce {

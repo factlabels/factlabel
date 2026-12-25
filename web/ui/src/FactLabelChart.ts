@@ -21,18 +21,14 @@ export interface Property {
     parent?: string;
     size?: any;
     ratio?: number;
-    stats?: {
-        mean: number | null;
-        median: number | null;
-        min: number | null;
-        max: number | null;
-    };
+    summary?: { name: string; value: string }[];  // the statistics of a dataset, already formatted
 }
 
 export interface LabelData {
     metadata: Property[];
     metrics: Property[];
     analysis: Property[];
+    dataset?: { name: string; models: string[]; failures: Record<string, string> };
 }
 
 interface ChartOptions {
@@ -264,7 +260,7 @@ export class FactLabelChart {
             .attr("font-size", this.DESCRIPTION_FONT_SIZE)
             .attr("font-weight", "bold");
 
-        const keyWidth = this.textSize(key, this.DESCRIPTION_FONT_FAMILY, this.DESCRIPTION_FONT_SIZE).width;
+        const keyWidth = this.textSize(key, this.DESCRIPTION_FONT_FAMILY, this.DESCRIPTION_FONT_SIZE, "bold").width;
         element.append("text")
             .text(value)
             .attr("x", this.x(6 * this.PROPERTY_INDENTATION + keyWidth))
@@ -356,7 +352,7 @@ export class FactLabelChart {
         // 6. Ajuste Final de Bordes y Altura del SVG
         const maxHeight = yAnalysis + (this.propertyHeight * visibleAnalysis.length) + 10;
         this.drawBorders(this.maxWidth, maxHeight);
-        this.chart.attr("height", maxHeight);
+        this.setHeight(maxHeight);
         
         this.syncMetricsSelector();
     }
@@ -621,8 +617,8 @@ export class FactLabelChart {
     }
 
     private calculateMaxNameWidth(d: Property[]): number { return d.length ? Math.max(...d.map(i => this.textSize(i.name, this.PROPERTY_FONT_FAMILY, this.PROPERTY_FONT_SIZE).width)) : 0; }
-    private calculateMaxValueWidth(d: Property[]): number { return d.length ? Math.max(...d.map(i => this.textSize(this.getValue(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE).width)) : 0; }
-    private calculateMaxRatioWidth(d: Property[]): number { return d.length ? Math.max(...d.map(i => this.textSize(this.getRatio(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE).width)) : 0; }
+    private calculateMaxValueWidth(d: Property[]): number { return d.length ? Math.max(...d.map(i => this.textSize(this.getValue(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE, "bold").width)) : 0; }
+    private calculateMaxRatioWidth(d: Property[]): number { return d.length ? Math.max(...d.map(i => this.textSize(this.getRatio(i), this.VALUES_FONT_FAMILY, this.VALUES_FONT_SIZE, "bold").width)) : 0; }
     private calculateMaxIndentationWidth(d: Property[]): number { return d.length ? Math.max(...d.map(i => this.getIndentation(i))) : 0; }
 
     private showMetricModal(metric: Property): void {
@@ -661,14 +657,15 @@ export class FactLabelChart {
         }
 
         if (modalBody) {
-            if (metric.stats) {
+            if (metric.summary) {
                 modalBody.innerHTML = `
-                    <div class="row g-2">
-                        <div class="col-6"><strong>Mean:</strong> ${metric.stats.mean ?? "N/A"}</div>
-                        <div class="col-6"><strong>Median:</strong> ${metric.stats.median ?? "N/A"}</div>
-                        <div class="col-6"><strong>Min:</strong> ${metric.stats.min ?? "N/A"}</div>
-                        <div class="col-6"><strong>Max:</strong> ${metric.stats.max ?? "N/A"}</div>
-                    </div>`;
+                    <table class="table table-sm m-0">
+                        <tbody>
+                            ${metric.summary.map(row => `
+                                <tr><th scope="row">${escapeHTML(row.name)}</th><td>${escapeHTML(row.value)}</td></tr>
+                            `).join('')}
+                        </tbody>
+                    </table>`;
             } else {
                 let values: string[] = [];
                 if (Array.isArray(metric.value)) {
@@ -709,7 +706,9 @@ export class FactLabelChart {
             newCopyBtn.onclick = () => {
                 // Decidimos qué copiar: si es array, lo unimos con saltos de línea
                 let textToCopy = "";
-                if (Array.isArray(metric.value)) {
+                if (metric.summary) {
+                    textToCopy = metric.summary.map(row => `${row.name}: ${row.value}`).join("\n");
+                } else if (Array.isArray(metric.value)) {
                     textToCopy = metric.value.join("\n");
                 } else if (typeof metric.value === 'string' && metric.value.includes(',')) {
                     textToCopy = metric.value.split(',').map(v => v.trim()).join("\n");
@@ -873,7 +872,7 @@ export class FactLabelChart {
             console.error(`Error exporting to ${format}:`, error);
         } finally {
             // 2. Restaurar estado visual
-            if (originalHeight) this.restoreSVGSize(svgElement, originalHeight);
+            if (originalHeight) this.setHeight(Number(originalHeight));
             this.chart.selectAll(".collapse-icon").attr("visibility", "visible");
         }
     }
@@ -913,10 +912,10 @@ export class FactLabelChart {
             const image = new Image();
             image.onerror = (e) => reject(e);
             image.onload = () => {
-                const rect = svg.getBoundingClientRect();
-                const context = this.context2d(rect.width, rect.height);
+                const width = this.maxWidth, height = Number(svg.getAttribute("height"));
+                const context = this.context2d(width, height);
                 if (context) {
-                    context.drawImage(image, 0, 0, rect.width, rect.height);
+                    context.drawImage(image, 0, 0, width, height);
                     context.canvas.toBlob((blob) => {
                         if (blob) resolve(blob);
                         else reject(new Error("Canvas toBlob failed"));
@@ -951,15 +950,15 @@ export class FactLabelChart {
         this.chart.selectAll("#collapseIcon").attr("visibility", "hidden");
         
         const bbox = svgElement.getBBox();
-        svgElement.setAttribute("height", bbox.height.toString());
+        this.setHeight(bbox.height);
         return originalHeight;
     }
 
-    /**
-     * Restaura el tamaño original del SVG tras la exportación.
-     */
-    private restoreSVGSize(svgElement: SVGSVGElement, originalHeight: string): void {
-        svgElement.setAttribute("height", originalHeight);
+    /** The label is never larger than its natural size, and smaller if the page has no room. */
+    private setHeight(height: number): void {
+        this.chart.attr("height", height)
+            .attr("viewBox", `0 0 ${this.maxWidth} ${height}`)
+            .style("max-width", `${this.maxWidth}px`);
     }
 
     /**

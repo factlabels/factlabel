@@ -9,16 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Statistics of the feature models of a ZIP file (`factlabel.DatasetLabel`, and in the command line).
+- Fact label of a dataset: a ZIP file with several feature models, in the web, in a URL, in the command line and with `factlabel.DatasetLabel`. Each property shows its median and its range, and its dialog the rest of the statistics. The models that could not be read are listed with their error.
+- Button to cancel the analysis, that also stops in the server. It stops too when the page is closed.
 - Command `fmfactlabel`, instead of `main_characterization.py`.
 - The JSON file has the version of its format and the kind of model.
 
 ### Changed
 
 - The generic code is now in the package `factlabel`, and each metric is declared in a single place. The results are the same.
+- The analysis of the browser version no longer freezes the page.
+- Everything that Z3 computes has the time limit of `FMFACTLABEL_TIMEOUT`, and what does not depend on each other is computed at the same time. What is not ready in time is left out of the label.
+- The errors stay in the page until they are closed.
 - `FMCharacterization`: the light label is `light` instead of `light_fact_label`, and the metadata are changed with `set_metadata(author=...)`.
 - Errors are `factlabel.FactLabelError` instead of `FlamaException`.
-
 - The browser version uses Python 3.14 (Pyodide 314) and Z3 5.3, and downloads 8 MB of packages instead of 20. It is generated with a command, and no longer kept in the repository.
 
 ### Fixed
@@ -26,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The button to copy the BibTeX reference.
 - The browser version showed the internal trace of the errors, instead of their message.
 - The link of a reference that is only a DOI.
+- Some models with typed features or aggregate constraints never finished.
+- A label wider than the page was cut.
 
 ### Security
 

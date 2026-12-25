@@ -25,7 +25,7 @@ A tool to generate visualizations of feature model characterizations as a fact l
 ## Artifact description
 *FM Fact Label* is an online web-based application that builds an FM characterization and generates its visualization as a fact label.
 
-It offers a web service providing an online form to upload the FM and its metadata. The form has two tabs: one to upload a UVL model, and another to upload the JSON file of a characterization already generated, only to show its fact label. The Python package and the command line also read the FeatureIDE, JSON and AFM formats.
+It offers a web service providing an online form to upload the FM and its metadata. The form has two tabs: one to upload a UVL model, or a ZIP file with several to obtain their statistics, and another to upload the JSON file of a characterization already generated, only to show its fact label. The Python package and the command line also read the FeatureIDE, JSON and AFM formats.
 At this date, the FM characterization provides up to 79 measures, including metrics and analysis results, and it is open to extension with further metrics from the SPL literature.
 The fact label visualization is automatically generated using [D3](https://d3js.org/). D3 relies on web standards (HTML, CSS, JavaScript, SVG, and JSON) to combine visualization components and a data-driven approach that allows binding arbitrary data to a Document Object Model (DOM), and then applying data-driven transformations to the DOM. The tool benefits from D3 to provide an interactive and configurable visualization of the FM characterization.
 

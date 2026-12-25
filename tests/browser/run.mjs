@@ -22,14 +22,14 @@ const server = http.createServer((request, response) => {
     response.writeHead(200, { 'content-length': fs.statSync(file).size }).end(fs.readFileSync(file));
 }).listen(0, '127.0.0.1');
 await new Promise(ready => server.on('listening', ready));
-globalThis.document = { baseURI: `http://127.0.0.1:${server.address().port}/` };
 
 const page = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
 const config = JSON.parse(/id="config">(.*?)<\/script>/.exec(page)[1]);
 assert.equal(config.browser.pyodide, version, 'package.json has another version of Pyodide');
-globalThis.loadPyodide = loadPyodide;
+const wheels = config.browser.wheels.map(wheel => `http://127.0.0.1:${server.address().port}/${wheel}`);
 const { PyodideEngine } = await import(path.join(site, 'static/js/PyodideEngine.js'));
-const engine = new PyodideEngine(config.browser);
+let python;
+const engine = new PyodideEngine({ ...config.browser, wheels }, async () => python = await loadPyodide());
 await engine.initialize(() => {});
 
 for (const file of fs.readdirSync(path.join(tests, 'models'))) {
@@ -54,6 +54,18 @@ for (const file of fs.readdirSync(path.join(tests, 'models'))) {
     assert.deepEqual((await engine.fromJSON('saved.json', () => {})).label, label);
     console.log(`${model}: ${Date.now() - start} ms`);
 }
+await python.runPythonAsync(`
+import zipfile
+with zipfile.ZipFile('several.zip', 'w') as file:
+    for name in ('Pizzas.uvl', 'Truck.uvl'):
+        file.write(name)
+    file.writestr('broken.uvl', 'this is not a model')
+`);
+const { label: dataset } = await engine.fromFile('several.zip', { inputName: 'Several' }, false, () => {});
+assert.deepEqual(dataset.dataset.models, ['Pizzas.uvl', 'Truck.uvl']);
+assert.deepEqual(Object.keys(dataset.dataset.failures), ['broken.uvl']);
+assert.equal(dataset.metadata.find(p => p.name === 'Name').value, 'Several');
+assert.ok(dataset.analysis.find(p => p.name === 'Homogeneity').summary.length);
 await assert.rejects(engine.fromFile('missing.uvl', {}, false, () => {}), { message: /^Error reading feature model from missing.uvl/ });
 console.log('The browser version gives the reference results.');
 process.exit(0);

@@ -36,7 +36,7 @@ The compiled version, in [web/ui/static/js](web/ui/static/js/), is also in the r
 - `npm run build`, or `npm run watch` to compile on every change.
 
 ### Browser version (Pyodide)
-The same website, but the analysis runs in the browser and only a server of static files is needed:
+The same website, but the analysis runs in the browser, in a Web Worker, and only a server of static files is needed:
 
 - `uv run python server/website.py fm dist/fm` exports it. The folder must not exist.
 - `python -m http.server -d dist/fm 8000` to try it in http://127.0.0.1:8000

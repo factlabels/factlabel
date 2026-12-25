@@ -43,7 +43,10 @@ async def bdd(context: Context) -> Any:
     ...
 ```
 
-The percentages go from 40 to 95 in `analysis`. What may take long has to run with a time limit, as `run_limited` does.
+The percentages go from 40 to 95 in `analysis`. What may take long has to run with `run_limited`: in a process with a time limit, that is also stopped when the user cancels. It returns `UNAVAILABLE` if there is no result. Several can run at the same time with `asyncio.gather`, as those of Z3 do.
+
+## Datasets
+There is nothing to do: the label of a ZIP file has the statistics of every property whose values are numbers, lists, yes or no, `Count` or `Percentage`, and how many models have each text of the metadata. See [dataset.py](../packages/factlabel/src/factlabel/dataset.py).
 
 ## Adding a kind of model
 1. Create `packages/<name>` with its `pyproject.toml`, that depends on `factlabel`.
@@ -67,4 +70,4 @@ The percentages go from 40 to 95 in `analysis`. What may take long has to run wi
 [The tests of the core](../packages/factlabel/tests/test_core.py) have a complete kind in a few lines.
 
 ## JSON
-`schema` is the version of the format and `kind` the kind of model. The labels saved by the versions without them can still be opened. Increase `SCHEMA_VERSION` if a change prevents the previous readers from using the file.
+`schema` is the version of the format and `kind` the kind of model. The labels saved by the versions without them can still be opened. The label of a dataset has the same sections, with a text as `value`, the rows of its dialog in `summary` and the numbers in `stats`; and `dataset` has its models and those that failed. Increase `SCHEMA_VERSION` if a change prevents the previous readers from using the file.

@@ -6,10 +6,12 @@ import type { FactLabelResult, ProgressCallback, SiteConfig } from './types.js';
 // The modules run when the page is complete, so every element exists.
 const config: SiteConfig = JSON.parse(document.getElementById("config")!.textContent!);
 const backend = createBackend(config);
+// Seconds without news after which the light label is suggested.
+const LONG_SILENCE = 20;
 const progress = new ProgressBar(null, { isModal: true, title: "Generating Fact Label", color: "#007bff" });
 
-setupForm("modelForm", "Analysis completed!", (form, onProgress) => backend.fromModel(form, onProgress));
-setupForm("jsonForm", "Characterization reconstructed!", (form, onProgress) => backend.fromJSON(form, onProgress));
+setupForm("modelForm", "Analysis completed!", (form, onProgress, signal) => backend.fromModel(form, onProgress, signal));
+setupForm("jsonForm", "Characterization reconstructed!", (form, onProgress, signal) => backend.fromJSON(form, onProgress, signal));
 setupCopyButtons();
 setupYears();
 start();
@@ -17,7 +19,7 @@ start();
 async function start(): Promise<void> {
     if (config.browser && !await initialize()) return;
     const url = new URLSearchParams(window.location.search).get('file');
-    if (url) await generate("Analysis completed!", onProgress => backend.fromURL(url, onProgress));
+    if (url) await generate("Analysis completed!", (onProgress, signal) => backend.fromURL(url, onProgress, signal));
 }
 
 async function initialize(): Promise<boolean> {
@@ -37,32 +39,47 @@ async function initialize(): Promise<boolean> {
     }
 }
 
-function setupForm(id: string, doneMessage: string, request: (form: HTMLFormElement, onProgress: ProgressCallback) => Promise<FactLabelResult>): void {
+function setupForm(id: string, doneMessage: string, request: (form: HTMLFormElement, onProgress: ProgressCallback, signal: AbortSignal) => Promise<FactLabelResult>): void {
     const form = document.getElementById(id) as HTMLFormElement;
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
         button.disabled = true;
-        await generate(doneMessage, onProgress => request(form, onProgress));
+        await generate(doneMessage, (onProgress, signal) => request(form, onProgress, signal));
         button.disabled = false;
     });
 }
 
-/** Runs a request showing its progress, and its result or its error. */
-async function generate(doneMessage: string, request: (onProgress: ProgressCallback) => Promise<FactLabelResult>): Promise<void> {
+/** Runs a request showing its progress, and its result or its error. The user may cancel it. */
+async function generate(doneMessage: string, request: (onProgress: ProgressCallback, signal: AbortSignal) => Promise<FactLabelResult>): Promise<void> {
+    const controller = new AbortController();
+    let silence: number | undefined;
+    // The server always has news, but the browser may not have any for minutes.
+    const waitForNews = () => {
+        window.clearTimeout(silence);
+        silence = window.setTimeout(() => progress.update(undefined, undefined, "This is taking long. You can cancel it and generate the light fact label."), LONG_SILENCE * 1000);
+    };
     progress.show();
     progress.setState("loading");
+    progress.setButton("Cancel", () => controller.abort());
     progress.update(0, "Preparing request...", "");
     try {
-        showLabel(await request((p, msg, detail) => progress.update(p, msg, detail ?? "")));
+        showLabel(await request((p, msg, detail) => {
+            progress.update(p, msg, detail ?? "");
+            waitForNews();
+        }, controller.signal));
+        progress.setButton();
         progress.update(100, "Fact Label generated!", doneMessage);
         progress.setState("success");
         progress.hide(1500);
     } catch (error: any) {
+        if (controller.signal.aborted) return progress.hide();
         console.error("Error generating the fact label:", error);
         progress.setState("error");
         progress.update(100, "Error", error.message);
-        progress.hide(5000);
+        progress.setButton("Close", () => progress.hide());
+    } finally {
+        window.clearTimeout(silence);
     }
 }
 
@@ -81,11 +98,25 @@ function showLabel(result: FactLabelResult): void {
         rulesBefore: config.rules_before,
     });
     container.dataset.model = result.name;
+    showUnread(result.label.dataset?.failures ?? {});
     onExport("saveSVG", () => chart.export("svg"));
     onExport("savePNG", () => chart.export("png"));
     onExport("savePDF", () => chart.export("pdf"));
     onExport("saveJSON", () => chart.downloadSource("json"));
     onExport("saveTXT", () => chart.downloadSource("txt"));
+}
+
+/** The models of a dataset that are not in its label, and why. */
+function showUnread(failures: Record<string, string>): void {
+    const models = Object.entries(failures);
+    const unread = document.getElementById("unreadModels")!;
+    unread.classList.toggle("d-none", !models.length);
+    unread.querySelector("summary")!.textContent = `Models that could not be read (${models.length})`;
+    unread.querySelector("ul")!.replaceChildren(...models.map(([model, error]) => {
+        const item = document.createElement("li");
+        item.append(Object.assign(document.createElement("strong"), { textContent: model }), `: ${error}`);
+        return item;
+    }));
 }
 
 function onExport(id: string, save: () => void): void {

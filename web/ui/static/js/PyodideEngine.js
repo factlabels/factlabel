@@ -15,22 +15,24 @@ except Exception as error:  # the user needs its message, not the traceback of P
     _answer = {"error": str(error)}
 json.dumps(_answer, ensure_ascii=False)
 `;
-/** Runs the Python service of a kind of model in the browser. */
+/** Runs the Python service of a kind of model in the browser. It needs nothing of the page. */
 export class PyodideEngine {
     config;
+    loadPyodide;
     instance = null;
-    constructor(config) {
+    constructor(config, loadPyodide) {
         this.config = config;
+        this.loadPyodide = loadPyodide;
     }
     async initialize(onProgress) {
         onProgress(5, "Loading Python...");
-        const instance = await loadPyodide();
+        const instance = await this.loadPyodide();
         onProgress(15, "Preparing environment...");
         await instance.loadPackage(["micropip", ...this.config.pyodide_packages]);
         for (const [i, wheel] of this.config.wheels.entries()) {
             const name = wheel.split('/').pop().split('-').slice(0, 2).join(' ');
             onProgress(15 + 80 * i / this.config.wheels.length, "Installing dependencies...", `(${i + 1}/${this.config.wheels.length}) ${name}`);
-            instance.globals.set("wheel_url", new URL(wheel, document.baseURI).href);
+            instance.globals.set("wheel_url", wheel);
             try {
                 // Without dependencies: the list is complete, and some only exist for servers.
                 await instance.runPythonAsync("import micropip\nawait micropip.install(wheel_url, deps=False)");
@@ -46,7 +48,7 @@ export class PyodideEngine {
     writeFile(name, data) {
         this.ready().FS.writeFile(name, data);
     }
-    /** The label of a model already written with writeFile. */
+    /** The label of a file already written with writeFile. */
     async fromFile(file, form, light, onProgress) {
         return this.run(`await service.characterize_file(_request["file"], _request["form"], _request["light"], on_progress)`, { file, form, light }, onProgress);
     }
@@ -54,7 +56,7 @@ export class PyodideEngine {
     async fromJSON(file, onProgress) {
         return this.run(`service.load_characterization(json.load(open(_request["file"], encoding="utf-8")))`, { file }, onProgress);
     }
-    /** The label of the model in a URL, downloaded by the browser. */
+    /** The label of the file in a URL, downloaded by the browser. */
     async fromURL(url, onProgress) {
         await this.ready().runPythonAsync("import pyodide_http\npyodide_http.patch_all()  # urllib uses the fetch of the browser");
         return this.run(`await service.characterize_url(_request["url"], on_progress)`, { url }, onProgress);
