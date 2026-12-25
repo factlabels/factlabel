@@ -4,13 +4,12 @@ Fact labels of software models: a summary of their metrics, similar to the [nutr
 
 | Folder | Content |
 |---|---|
-| [packages/factlabel](packages/factlabel/) | Generic core, independent of the kind of model (in progress). |
+| [packages/factlabel](packages/factlabel/) | Generic core, independent of the kind of model. |
 | [packages/fmfactlabel](packages/fmfactlabel/) | FM Fact Label: metrics and analysis of feature models with [Flamapy](https://www.flamapy.org/). Published in PyPI. |
 | [server](server/) | Flask server and deployment guide. |
 | [web/fm](web/fm/) | Web application of FM Fact Label, for the server and for the browser alone (Pyodide). |
 | [tests](tests/) | Tests that involve several parts. |
-| [docs](docs/) | Images, video and diagrams. |
-| [prototypes](prototypes/) | Code that will be merged or removed. |
+| [docs](docs/) | [How to add metrics and kinds of models](docs/extending.md), images and video. |
 
 ## Development
 With [uv](https://docs.astral.sh/uv/):
@@ -36,11 +35,11 @@ The compiled version, in [web/fm/static/js](web/fm/static/js/), is also in the r
 - `npm run build`, or `npm run watch` to compile on every change.
 
 ### Browser version (Pyodide)
-With `"is_flask": false` in [web/fm/config.json](web/fm/config.json), the `web/fm` folder is a static website that runs the analysis in the browser with the wheels of [web/fm/flamapy](web/fm/flamapy/). After changing the code of `fmfactlabel`, build its wheel again (the tests check it):
+With `"is_flask": false` in [web/fm/config.json](web/fm/config.json), the `web/fm` folder is a static website that runs the analysis in the browser with the wheels of [web/fm/flamapy](web/fm/flamapy/). After changing the code of `factlabel` or `fmfactlabel`, build its wheel again (the tests check it):
 
 `uv run python -m build --wheel --outdir web/fm/flamapy packages/fmfactlabel`
 
 ### New version of FM Fact Label
 1. Update the version in `packages/fmfactlabel/pyproject.toml` and, in `web/fm`, in `config.json`, `package.json` and `src/PyodideEngine.ts`. Describe the changes in its [changelog](packages/fmfactlabel/CHANGELOG.md).
 2. Remove the old wheel, build the new one and compile the client side.
-3. Publish the package: `uv build --package fmfactlabel` and `uv publish`.
+3. Publish the packages, first `factlabel` if it has changed: `uv build --package fmfactlabel` and `uv publish`.

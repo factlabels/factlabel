@@ -1,4 +1,6 @@
 {
+    "schema": 1,
+    "kind": "feature model",
     "metadata": [
         {
             "name": "Name",

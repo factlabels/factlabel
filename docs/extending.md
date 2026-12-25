@@ -1,0 +1,70 @@
+# Adding metrics and kinds of models
+
+The core ([packages/factlabel](../packages/factlabel/)) knows nothing about any kind of model. Each kind is a package that declares how its models are read and which metrics they have. Everything else is shared: the label, its JSON and text, the statistics of several models, the command line, the server and the progress.
+
+```
+fmfactlabel ─┐
+umlfactlabel ┼─> factlabel        server ─> the kind that it serves
+...         ─┘
+```
+
+A kind never uses another one, and the core uses none ([a test](../tests/test_architecture.py) checks it).
+
+## Adding a metric
+Write a function that returns its value, with its texts next to it. For example, in [fm_metrics.py](../packages/fmfactlabel/src/fmfactlabel/fm_metrics.py):
+
+```python
+@feature_models.metric(
+    'Features with long names',
+    'Features whose name has more than 30 characters.',
+    parent=features, needs=[structure])
+def features_with_long_names(s: Structure) -> list[str]:
+    return [f.name for f in s.features if len(f.name) > 30]
+```
+
+- Use `metric` for the structure of the model, `analysis` for its semantics, and `metadata` for the data about the model.
+- The label shows the metrics in the order of the code. `parent` is the metric under which it is shown.
+- **Value:** a list, a number, a `bool`, a text or `None`. Do not format nor round it: use `Count` for numbers that may be huge or estimated, and `Percentage` for shares.
+- **Ratio:** a list has the ratio over its parent, when the parent is also a list. If the whole is another metric, say it with `ratio_of`.
+- **`needs`:** what the function receives. By default, the model.
+
+Then generate the reference results again, review the differences and build the wheel of the browser version (see the [README](../README.md)). The web needs no change.
+
+## Sharing an expensive computation
+A resource is computed once per label, only if some metric needs it. See [fm_solvers.py](../packages/fmfactlabel/src/fmfactlabel/fm_solvers.py):
+
+```python
+@feature_models.resource
+async def bdd(context: Context) -> Any:
+    answers = await context.get(sat)        # another resource
+    if context.light or not answers.valid:
+        return UNAVAILABLE                  # its metrics are left out of the label
+    await context.report(50, 'BDD analysis')  # before starting, for the progress bar
+    ...
+```
+
+The percentages go from 40 to 95 in `analysis`. What may take long has to run with a time limit, as `run_limited` does.
+
+## Adding a kind of model
+1. Create `packages/<name>` with its `pyproject.toml`, that depends on `factlabel`.
+2. Declare the kind, its metrics, its label and its service:
+
+   ```python
+   petri_nets = ModelKind('Petri net', {'.pnml': read_pnml})
+
+   @petri_nets.metric('Places', 'Places of the net.')
+   def places(net):
+       return [place.name for place in net.places]
+
+   class PetriNetLabel(FactLabel):
+       kind = petri_nets
+
+   service = Service(PetriNetLabel)
+   ```
+
+3. Its website: `create_app(service, folder_of_its_pages)`, in [server/flask_app.py](../server/flask_app.py).
+
+[The tests of the core](../packages/factlabel/tests/test_core.py) have a complete kind in a few lines.
+
+## JSON
+`schema` is the version of the format and `kind` the kind of model. The labels saved by the versions without them can still be opened. Increase `SCHEMA_VERSION` if a change prevents the previous readers from using the file.
