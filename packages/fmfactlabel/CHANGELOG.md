@@ -37,13 +37,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The JSON file is written in UTF-8, without escaping special characters.
 - D3.js and Bootstrap are updated.
 - The dependencies of the server are the extra `web` of the package: `pip install ".[web]"`.
-- The server runs with gunicorn and the application is `flask_app:app`, in the `web` folder. Existing deployments must update their service (see [deployment](deployment/README.md)).
+- The server runs with gunicorn and the application is `flask_app:app`, in the `web` folder. Existing deployments must update their service (see [deployment](../../server/README.md)).
 
 ### Fixed
 
 - _Mandatory features_ and _Optional features_ listed the parents instead of the features.
 - _Solitary features_ missed the features whose parent also has a feature group.
 - _Median absolute deviation_ was the mean of the deviations.
+- _Features in constraints_ counted the attributes as features. Now an attribute involves its feature.
+- _Features in constraints_ and _Attributes_ were listed in a different order each time.
 - Models with few Boolean configurations but large numerical domains never finished.
 - Fact labels from a URL.
 - Results lost when the server sent them in several chunks, and server errors that were not shown.

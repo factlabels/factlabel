@@ -43,10 +43,9 @@ test = ["pytest"]
 
 [project.urls]
 "Homepage" = "https://fmfactlabel.github.io/"
-"GitHub" = "https://github.com/fmfactlabel/fm_characterization"
+"GitHub" = "https://github.com/fmfactlabel/factlabel"
 
 [tool.setuptools]
+package-dir = { "" = "src" }
 packages = ["fmfactlabel"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]

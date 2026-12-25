@@ -14,7 +14,7 @@ from werkzeug.utils import secure_filename
 from fmfactlabel import service
 
 
-STATIC_DIR = '../web'
+STATIC_DIR = '../web/fm'
 MAX_UPLOAD_BYTES = 50 * 2**20
 
 

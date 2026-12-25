@@ -2,10 +2,10 @@
 .github
 **/__pycache__
 **/node_modules
-env
+**/tests
+**/*.egg-info
 .venv
 dist
 build
-*.egg-info
-resources
-tests
+docs
+prototypes

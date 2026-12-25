@@ -1,4 +1,5 @@
 import json
+import pathlib
 import time
 
 import pytest
@@ -6,7 +7,8 @@ import pytest
 from flamapy.core.exceptions import FlamaException
 from fmfactlabel import FMProperties, FMCharacterization, fm_analysis
 from fmfactlabel.fm_utils import get_nof_configuration_as_str
-from conftest import MODELS
+
+MODELS = pathlib.Path(__file__).parent / 'models'
 
 BOOLEAN = ['JHipster', 'MobilePhone', 'Pizzas', 'Truck', 'mixed_relations']
 TYPED = ['Electricity', 'Pizza_z3']
@@ -152,3 +154,11 @@ def test_the_result_is_strict_json(model):
     names = [p['name'] for section in data.values() for p in section]
     assert len(names) == len(set(names))
     assert set(names) <= {p.value.name for p in FMProperties}
+
+
+def test_an_attribute_in_a_constraint_involves_its_feature(label):
+    involved = label('Pizza_z3')['Features in constraints']
+    assert involved['value'] == ['Big', 'CheesyCrust', 'Ham', 'Name', 'Neapolitan', 'Salami',
+                                 'Sicilian', 'SpicyLvl']
+    assert involved['ratio'] <= 1
+    assert label('Pizza_z3')['Max features per constraint']['value'] == 3

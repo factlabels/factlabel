@@ -1,0 +1,19 @@
+# The workspace of the Fact Label projects. Each package has its own pyproject.toml.
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+factlabel = { workspace = true }
+fmfactlabel = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "factlabel",
+    "fmfactlabel[web]",
+    "build",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "server", "tests"]
+addopts = "--import-mode=importlib"

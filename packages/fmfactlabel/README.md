@@ -42,7 +42,7 @@ The main use case of the tool is uploading an FM and automatically generates a v
 - Export the FM fact label and the FM characterization.
 
 <video width="320" height="240" controls>
-  <source src="resources/video_demo.mp4" type="video/mp4">
+  <source src="../../docs/fm/video_demo.mp4" type="video/mp4">
 </video>
 
 
@@ -59,9 +59,9 @@ The main use case of the tool is uploading an FM and automatically generates a v
 1. Install [Python 3.11+](https://www.python.org/)
 2. Clone this repository and enter into the main directory:
 
-    `git clone https://github.com/fmfactlabel/fm_characterization`
+    `git clone https://github.com/fmfactlabel/factlabel`
 
-    `cd fm_characterization` 
+    `cd factlabel` 
 3. Create a virtual environment: 
    
    `python -m venv env`
@@ -73,14 +73,14 @@ The main use case of the tool is uploading an FM and automatically generates a v
    
 5. Install the dependencies: 
    
-   `pip install -r requirements.txt`
+   `pip install -e "packages/fmfactlabel[web]"`
 
    
 
 ### Execution
 To run the server locally execute the following command:
 
-   `python web/flask_app.py`
+   `python server/flask_app.py`
 
 Access to the web service in the localhost:
 
@@ -95,10 +95,10 @@ The server is configured with environment variables:
 | `FMFACTLABEL_TIMEOUT` | `30` | Seconds before stopping the BDD, and the count of configurations with Z3. The fact label is completed without them. |
 | `FLASK_DEBUG` | | `1` enables the debugger, only for the local machine. |
 
-In production use gunicorn, as [docker_init.sh](docker_init.sh) does. See [deployment](deployment/README.md).
+In production use gunicorn, as [docker_init.sh](../../server/docker_init.sh) does. See [deployment](../../server/README.md).
 
 ### Command line
-`python main_characterization.py model.uvl` prints the characterization and stores it in a JSON file. Use `-light` to skip the BDD analysis and `-h` to see the other options.
+`python packages/fmfactlabel/main_characterization.py model.uvl` prints the characterization and stores it in a JSON file. Use `-light` to skip the BDD analysis and `-h` to see the other options.
 
 ## Video
 
@@ -110,42 +110,20 @@ Here is a description of the architecture of the tool and the folders' structure
 
 ### Software architecture
 
-![Software architecture](resources/architecture.png "Software architecture")
+![Software architecture](../../docs/fm/architecture.png "Software architecture")
 
 The tool offers a web service to upload the feature model and its metadata via an online form (`Web Service` component). It supports feature models in UVL, FeatureIDE, JSON and AFM formats (only UVL models in the form). The `FM Characterization` module in the server-side gathers and manages all the feature model information. We distinguish three kinds of information: metadata (`FM Metadata`), structural metrics (`FM Metrics`), and analysis results (`FM Analysis`), treating all of them as an `FM property`. Each `FM Property` includes a name, a description, and a parent property for hierarchical organization in the fact label. Properties are associated with an `FM Property Measure` that provides the specific values of the property. For instance, the list of abstract features, their size, and ratio for the `ABSTRACT FEATURES` property. Analysis tasks are delegated to external tools, with the current implementation relying on [flama](https://www.flamapy.org/) (dark component).
 
 ### Repository's structure and contents
-- [web/flask_app.py](web/flask_app.py): It is the entry point of the application that consists on a [Flask](https://flask.palletsprojects.com/en/3.0.x/) server to expose the tool's functionality.
-- [fmfactlabel](fmfactlabel/): Contains the code related to the server-side of the architecture in charge of gathering all the information of the feature model that is needed to build the fact label. Concretely, it contains the `FM Characterization`, `FM Metadata`, `FM Metrics`, `FM Analysis`, `FM property`, and `FM Property Measure` modules, among other utils. The dependency with the [flama](https://www.flamapy.org/) library is on the `FM Analysis` module.
-- [web](web/): Contains the code related with the client-side of the architecture in charge of building the visualization of the fact label from the JSON information provided by the server-side. Concretely, it contains the HTML, CSS, and JavaScript files, where the most important is the [FMFactLabel.ts](web/src/FMFactLabel.ts) script which contains the main code in [D3.js](https://d3js.org/) to build the visualization of the fact label.
+- [server/flask_app.py](../../server/flask_app.py): It is the entry point of the application that consists on a [Flask](https://flask.palletsprojects.com/en/3.0.x/) server to expose the tool's functionality.
+- [fmfactlabel](src/fmfactlabel/): Contains the code related to the server-side of the architecture in charge of gathering all the information of the feature model that is needed to build the fact label. Concretely, it contains the `FM Characterization`, `FM Metadata`, `FM Metrics`, `FM Analysis`, `FM property`, and `FM Property Measure` modules, among other utils. The dependency with the [flama](https://www.flamapy.org/) library is on the `FM Analysis` module.
+- [web/fm](../../web/fm/): Contains the code related with the client-side of the architecture in charge of building the visualization of the fact label from the JSON information provided by the server-side. Concretely, it contains the HTML, CSS, and JavaScript files, where the most important is the [FMFactLabel.ts](../../web/fm/src/FMFactLabel.ts) script which contains the main code in [D3.js](https://d3js.org/) to build the visualization of the fact label.
 - [tests](tests/): Contains the tests, with the feature models they use.
-- [resources](resources/): Contains the images and videos used in this README.md file.
+- [docs/fm](../../docs/fm/): Contains the images and videos used in this README.md file.
 
 
 ## Development
-
-### Tests
-- `pip install -e ".[web,test]"`
-- `pytest`
-
-### Client side (TypeScript)
-The code is in [web/src](web/src/) and its compiled version, in [web/static/js](web/static/js/), is also in the repository. In the `web` folder:
-- `npm install`
-- `npm run build`, or `npm run watch` to compile on every change.
-
-### Browser version (Pyodide)
-With `"is_flask": false` in [web/config.json](web/config.json), the `web` folder is a static website that runs the analysis in the browser with the wheels of [web/flamapy](web/flamapy/). After changing the code of [fmfactlabel](fmfactlabel/), build its wheel again (the tests check it):
-
-`python -m build --wheel --outdir web/flamapy`
-
-### New version
-1. Update the version in [pyproject.toml](pyproject.toml), [web/config.json](web/config.json), [web/package.json](web/package.json) and [web/src/PyodideEngine.ts](web/src/PyodideEngine.ts), and describe the changes in [CHANGELOG.md](CHANGELOG.md).
-2. Remove the old wheel, build the new one and compile the client side.
-3. Publish the package in PyPI:
-   - `pip install --upgrade build twine`
-   - `python -m build`
-   - `python -m twine upload --repository testpypi dist/*`, to try it in TestPyPI.
-   - `python -m twine upload dist/*`
+See the [README](../../README.md) of the repository.
 
 ## References and third-party software
 - [D3: Data-Driven Documents](https://d3js.org/)

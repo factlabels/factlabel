@@ -7,10 +7,12 @@ import threading
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / 'web'))
+ROOT = pathlib.Path(__file__).parents[2]
+MODELS = ROOT / 'packages' / 'fmfactlabel' / 'tests' / 'models'
+
+sys.path.insert(0, str(ROOT / 'server'))
 
 from fmfactlabel import FMCharacterization, service  # noqa: E402
-from conftest import MODELS  # noqa: E402
 
 flask_app = pytest.importorskip('flask_app')
 

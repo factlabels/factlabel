@@ -12,13 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.13"]
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[web,test]"
+          cache-dependency-path: "packages/*/pyproject.toml"
+      - run: pip install -e packages/factlabel -e "packages/fmfactlabel[web]" pytest
       - run: pytest

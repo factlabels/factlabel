@@ -14,7 +14,7 @@
 3. Create a folder `/var/www/fmfactlabel/`
 4. Clone this repository and enter into the main directory:
 
-    `git clone https://github.com/fmfactlabel/fm_characterization`
+    `git clone https://github.com/fmfactlabel/factlabel`
 
 5. Create a virtual environment: 
    
@@ -26,7 +26,7 @@
    
 7. Install the dependencies: 
    
-   `pip install -r requirements.txt`
+   `pip install "./packages/fmfactlabel[web]"`
 
    `sudo apt install build-essential`
    
@@ -46,7 +46,7 @@ server {
 
         location / {
                 include proxy_params;
-                proxy_pass http://unix:/var/www/fmfactlabel/fm_characterization/fmfactlabel.sock;
+                proxy_pass http://unix:/var/www/fmfactlabel/factlabel/fmfactlabel.sock;
         }
 }
 ```
@@ -68,16 +68,16 @@ After=network.target
 User=usuario
 Group=usuario
 Environment="PATH=/var/www/fmfactlabel/env/bin"
-WorkingDirectory=/var/www/fmfactlabel/fm_characterization/
-ExecStart=/var/www/fmfactlabel/env/bin/gunicorn --chdir web --workers 3 --threads 8 --timeout 0 --bind unix:/var/www/fmfactlabel/fm_characterization/fmfactlabel.sock flask_app:app --error-logfile /home/usuario/fmfactlabel/gunicorn.error.log --capture-output --log-level debug
+WorkingDirectory=/var/www/fmfactlabel/factlabel/
+ExecStart=/var/www/fmfactlabel/env/bin/gunicorn --chdir server --workers 3 --threads 8 --timeout 0 --bind unix:/var/www/fmfactlabel/factlabel/fmfactlabel.sock flask_app:app --error-logfile /home/usuario/fmfactlabel/gunicorn.error.log --capture-output --log-level debug
 
 [Install]
 WantedBy=multi-user.target
 ```
 
 ### Update from version 1.8 or older
-1. Update the code and the dependencies: `git pull` and `pip install --upgrade -r requirements.txt`
-2. The application is now `flask_app:app`, in the `web` folder: replace the `ExecStart` line of the service with the one above.
+1. Update the code and the dependencies: `git pull` and `pip install --upgrade "./packages/fmfactlabel[web]"`
+2. The application is now `flask_app:app`, in the `server` folder: replace the `ExecStart` line of the service with the one above.
 3. Load the new service: `sudo systemctl daemon-reload` and `sudo systemctl restart fmfactlabel`
 
 ### Execution
