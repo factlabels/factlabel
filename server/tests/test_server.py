@@ -1,9 +1,11 @@
+import asyncio
 import functools
 import http.server
 import json
 import pathlib
 import sys
 import threading
+import zipfile
 
 import pytest
 
@@ -79,6 +81,46 @@ def test_saved_label_can_be_loaded_again(client, tmp_path):
     assert received[-1]['data']['label'] == data
     with pytest.raises(ValueError):
         service.load_characterization([1, 2])
+
+
+@pytest.fixture
+def models_zip(tmp_path):
+    path = tmp_path / 'models.zip'
+    with zipfile.ZipFile(path, 'w') as file:
+        file.write(MODELS / 'Pizzas.uvl', 'Pizzas.uvl')
+        file.write(MODELS / 'Truck.uvl', 'trucks/Truck.uvl')
+        file.writestr('broken.uvl', 'this is not a model')
+    return path
+
+
+def test_dataset(client, models_zip):
+    received = events(client.post('/', data={'inputModel': (models_zip.open('rb'), 'models.zip'),
+                                             'inputAuthor': 'Ada'}))
+    label = received[-1]['data']['label']
+    assert received[-1]['data']['name'] == label['dataset']['name'] == 'models'
+    assert label['dataset']['models'] == ['Pizzas.uvl', 'trucks/Truck.uvl']
+    assert list(label['dataset']['failures']) == ['broken.uvl']
+    assert any('model 3 of 3' in e.get('m', '') for e in received)
+
+
+def test_analysis_stops_when_the_client_leaves(client, monkeypatch):
+    started, stopped = threading.Event(), threading.Event()
+
+    async def endless(*_):
+        started.set()
+        try:
+            await asyncio.sleep(3600)
+        finally:
+            stopped.set()
+
+    monkeypatch.setattr(service, 'characterize_file', endless)
+    monkeypatch.setattr(flask_app, 'KEEP_ALIVE_SECONDS', 0.01)
+    with open(MODELS / 'Pizzas.uvl', 'rb') as file:
+        response = client.post('/', data={'inputModel': (file, 'Pizzas.uvl')}, buffered=False)
+    assert next(response.response).startswith(b':')  # nothing to say, but it is sent
+    assert started.wait(5) and not stopped.is_set()
+    response.close()
+    assert stopped.wait(5)
 
 
 def test_from_url(client, models_url):

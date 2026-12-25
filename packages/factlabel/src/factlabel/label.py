@@ -36,11 +36,9 @@ class FactLabel:
 
     def set_metadata(self, **fields: Optional[str]) -> None:
         """set_metadata(author='Ada', year='2026')"""
-        properties = {p.name.lower(): p for p in self.kind.properties if p.compute is None}
         for field, value in fields.items():
-            if field not in properties:
-                raise ValueError(f'{field} is not one of {", ".join(properties)}.')
-            self.measures[properties[field].name] = Measure(properties[field], value)
+            prop = self.kind.user_property(field)
+            self.measures[prop.name] = Measure(prop, value)
 
     @classmethod
     async def from_model_async(cls, model: Any, name: str, light: bool = False,

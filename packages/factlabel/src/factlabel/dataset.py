@@ -1,17 +1,22 @@
 """The statistics of the labels of several models."""
 import asyncio
 import math
+import os
+import sys
 import tempfile
+from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
-from typing import Any, Optional, Type
+from typing import Any, Iterator, Optional, Type
 
 from . import files
 from .exceptions import ModelReadError
 from .kind import ModelKind, Progress
-from .label import FactLabel, header
-from .properties import Property, Section
-from .values import DECIMALS, scientific_notation
+from .label import FactLabel, header, json_to_text
+from .properties import Measure, Property, Section
+from .values import (DECIMALS, LARGEST_PLAIN_COUNT, Percentage, display, scientific_notation)
+
+MAX_TEXTS = 5  # different texts of a metadata that are shown
 
 
 @dataclass(frozen=True)
@@ -39,8 +44,8 @@ class Statistics:
                 for name, value in vars(self).items()}
 
 
-def summarize(prop: Property, labels: dict[str, FactLabel]) -> Optional[Statistics]:
-    measures = {model: label[prop.name] for model, label in labels.items() if prop.name in label}
+def summarize(measures: dict[str, Measure]) -> Optional[Statistics]:
+    """The statistics of the measures of a property: model -> measure."""
     numbers = {model: m.number for model, m in measures.items() if m.number is not None}
     if not numbers:
         return None
@@ -84,39 +89,125 @@ def _json_number(value: Decimal) -> int | float | str:
     return int(value) if value == value.to_integral_value() else float(value)
 
 
+def _show(value: Decimal, percentage: bool) -> str:
+    if percentage:
+        return str(Percentage(float(value)))
+    if abs(value) > LARGEST_PLAIN_COUNT:
+        return scientific_notation(int(value))
+    return str(display(float(value)))
+
+
+def _describe(measures: dict[str, Measure], total: int) -> Optional[dict[str, Any]]:
+    """What the label of a dataset shows of a property. The main value is the median with the
+    range, '15 [10 – 20]', and `summary` has the rows with the details."""
+    values = [measure.value for measure in measures.values()]
+    models = [('Models', f'{len(values)} of {total}')]
+    if values and all(isinstance(value, bool) for value in values):
+        shown, rows = f'Yes in {sum(values)} of {len(values)}', []
+        statistics = summarize(measures)
+    elif (statistics := summarize(measures)) is not None:
+        shown, rows = _describe_numbers(statistics, any(isinstance(v, Percentage) for v in values))
+        models = [('Models', f'{statistics.count} of {total}')]
+    else:
+        texts = Counter(value for value in values if isinstance(value, str)).most_common()
+        if not texts:
+            return None
+        rows = [(display(text), f'{times} of {total}') for text, times in texts]
+        shown = '; '.join(f'{display(text)} ({times})' for text, times in texts[:MAX_TEXTS])
+        shown += f'; {len(texts) - MAX_TEXTS} more' if len(texts) > MAX_TEXTS else ''
+    return {'value': shown, 'size': None, 'ratio': statistics.ratio if statistics else None,
+            'summary': [{'name': name, 'value': value} for name, value in models + rows],
+            'stats': statistics.to_json() if statistics else None}
+
+
+def _describe_numbers(statistics: Statistics,
+                      percentage: bool) -> tuple[str, list[tuple[str, str]]]:
+    rows = []
+    shown = '∞'
+    if statistics.median is not None:
+        text = {name: _show(value, percentage) for name, value in vars(statistics).items()
+                if isinstance(value, Decimal)}
+        shown = text['median']
+        if text['min'] != text['max']:
+            shown += f" [{text['min']} – {text['max']}]"
+        rows = [('Median', text['median']),
+                ('Minimum', f"{text['min']} ({statistics.min_model})"),
+                ('Maximum', f"{text['max']} ({statistics.max_model})"),
+                ('Quartiles', f"{text['q1']} – {text['q3']}"),
+                ('Mean', text['mean']),
+                ('Standard deviation', text['std'])]
+        if statistics.infinite:
+            shown += f', ∞ in {statistics.infinite}'
+    if statistics.ratio is not None:
+        rows.append(('Mean ratio', str(Percentage(statistics.ratio))))
+    for name, models in (('Infinite', statistics.infinite),
+                         ('Estimated', statistics.approximated)):
+        if models:
+            rows.append((name, f"in {models} {'model' if models == 1 else 'models'}"))
+    return shown, rows
+
+
+def default_workers() -> int:
+    """The models that are analysed at the same time. Each one may use several processes."""
+    if sys.platform == 'emscripten':  # there are no processes in a browser
+        return 1
+    return max(1, min(4, (os.cpu_count() or 1) // 3))
+
+
 class DatasetLabel:
     """The fact label of a set of models."""
 
     def __init__(self, kind: ModelKind, name: str, labels: dict[str, FactLabel],
                  failures: dict[str, str]) -> None:
         self.kind = kind
-        self.name = name
         self.labels = labels      # model -> its label
         self.failures = failures  # model -> why it is not in the statistics
-        self.statistics = {prop: statistics for prop in kind.properties
-                           if (statistics := summarize(prop, labels)) is not None}
+        self.user_metadata: dict[str, Optional[str]] = dict.fromkeys(kind.fields)
+        self.set_metadata(name=name)
+
+    @property
+    def name(self) -> str:
+        return self.user_metadata['Name']
+
+    def set_metadata(self, **fields: Optional[str]) -> None:
+        """As that of a label, about the whole dataset."""
+        for field, value in fields.items():
+            self.user_metadata[self.kind.user_property(field).name] = value
 
     @classmethod
     async def from_zip_async(cls, label_class: Type[FactLabel], path: str, light: bool = False,
                              on_progress: Optional[Progress] = None) -> 'DatasetLabel':
+        kind = label_class.kind
         labels: dict[str, FactLabel] = {}
         failures: dict[str, str] = {}
-        kind = label_class.kind
-        with files.open_zip(path) as file:
-            total = sum(kind.reads(name) for name in file.namelist()) or 1
-        with tempfile.TemporaryDirectory() as folder:
-            for i, (model, model_path) in enumerate(files.unzip(path, folder, kind.reads)):
+        turns = asyncio.Semaphore(default_workers())
+        started = 0
+
+        async def add(model: str, model_path: str) -> None:
+            nonlocal started
+            async with turns:
+                started += 1
                 if on_progress:
-                    on_progress(5 + 90 * i // total, f'Model {i + 1} of {total}', model)
+                    done = len(labels) + len(failures)
+                    on_progress(5 + 90 * done // len(models),
+                                f'Analysing model {started} of {len(models)}...', model)
                     await asyncio.sleep(0)
                 try:
                     labels[model] = await label_class.from_path_async(model_path, light)
                 except Exception as error:  # the others are still useful, and it is reported
                     failures[model] = str(error)
-        if not labels:
+
+        with tempfile.TemporaryDirectory() as folder:
+            models = dict(files.unzip(path, folder, kind.reads))
+            async with asyncio.TaskGroup() as group:  # if it is cancelled, so are all of them
+                for model, model_path in models.items():
+                    group.create_task(add(model, model_path))
+        in_order = [model for model in models if model in labels]
+        if not in_order:
             reason = next(iter(failures.values()), f'there are no files {", ".join(kind.readers)}')
             raise ModelReadError(f'No {kind.name} could be read from the ZIP file: {reason}')
-        return cls(kind, files.model_name(path), labels, failures)
+        return cls(kind, files.model_name(path), {model: labels[model] for model in in_order},
+                   {model: failures[model] for model in models if model in failures})
 
     @classmethod
     def from_zip(cls, label_class: Type[FactLabel], path: str,
@@ -124,10 +215,27 @@ class DatasetLabel:
         return asyncio.run(cls.from_zip_async(label_class, path, light))
 
     def to_json(self) -> dict[str, Any]:
+        """As that of a label, so whatever shows a label can also show this one."""
         return header(self.kind) | {
             'dataset': {'name': self.name, 'models': list(self.labels),
                         'failures': self.failures},
-        } | {section.value: [prop.to_json() | {'stats': statistics.to_json()}
-                             for prop, statistics in self.statistics.items()
-                             if prop.section is section]
-             for section in Section}
+        } | {section.value: list(self._entries(section)) for section in Section}
+
+    def _entries(self, section: Section) -> Iterator[dict[str, Any]]:
+        for prop in self.kind.section(section):
+            if prop.name in self.user_metadata:
+                yield prop.to_json() | {'value': self.user_metadata[prop.name], 'size': None,
+                                        'ratio': None}
+                continue
+            measures = {model: label[prop.name] for model, label in self.labels.items()
+                        if prop.name in label}
+            if (description := _describe(measures, len(self.labels))) is not None:
+                yield prop.to_json() | description
+        if section is Section.METADATA:
+            yield {'name': 'Models', 'description': f'Number of models of the kind {self.kind.name}'
+                                                    ' in the dataset.',
+                   'parent': None, 'level': 0, 'value': len(self.labels), 'size': None,
+                   'ratio': None}
+
+    def __str__(self) -> str:
+        return json_to_text(self.to_json())

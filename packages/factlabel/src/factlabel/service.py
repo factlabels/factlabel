@@ -2,8 +2,12 @@
 
 Both only have to carry the request here and the progress and the result back.
 """
+import asyncio
+import tempfile
 from typing import Any, Optional, Type
 
+from . import files
+from .dataset import DatasetLabel
 from .kind import Progress
 from .label import FactLabel, json_to_text
 from .properties import Section
@@ -27,11 +31,26 @@ class Service:
         self.label_class = label_class
         self.kind = label_class.kind
 
+    async def label_of_file(self, path: str, light: bool = False,
+                            on_progress: Optional[Progress] = None) -> FactLabel | DatasetLabel:
+        """The label of a model, or that of all the models of a ZIP file."""
+        if path.lower().endswith('.zip'):
+            return await DatasetLabel.from_zip_async(self.label_class, path, light, on_progress)
+        return await self.label_class.from_path_async(path, light, on_progress)
+
+    async def label_of_url(self, url: str, light: bool = False,
+                           on_progress: Optional[Progress] = None) -> FactLabel | DatasetLabel:
+        if on_progress:
+            on_progress(5, 'Downloading the file...')
+            await asyncio.sleep(0)
+        with tempfile.TemporaryDirectory() as folder:
+            return await self.label_of_file(files.download(url, folder), light, on_progress)
+
     async def characterize_file(self, path: str, form: Optional[dict[str, str]] = None,
                                 light: bool = False,
                                 on_progress: Optional[Progress] = None) -> dict[str, Any]:
-        """The fact label of a model. The metadata of the form, if any, prevail."""
-        label = await self.label_class.from_path_async(path, light, on_progress)
+        """The answer with the label of a file. The metadata of the form, if any, prevail."""
+        label = await self.label_of_file(path, light, on_progress)
         for form_field, metadata in FORM_FIELDS.items():
             value = ' '.join(((form or {}).get(form_field) or '').split())
             if value:
@@ -40,8 +59,8 @@ class Service:
 
     async def characterize_url(self, url: str,
                                on_progress: Optional[Progress] = None) -> dict[str, Any]:
-        """The fact label of the model in a URL."""
-        return _result((await self.label_class.from_url_async(url, False, on_progress)).to_json())
+        """The answer with the label of the file in a URL."""
+        return _result((await self.label_of_url(url, False, on_progress)).to_json())
 
     def load_characterization(self, data: Any) -> dict[str, Any]:
         """A fact label that was saved as JSON, also by the versions without `kind`."""

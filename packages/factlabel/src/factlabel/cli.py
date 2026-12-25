@@ -1,12 +1,13 @@
 """The command line, the same for every kind of model."""
 import argparse
+import asyncio
 import json
 import sys
 from typing import Optional, Type
 
-from .dataset import DatasetLabel
 from .exceptions import FactLabelError
-from .label import FactLabel
+from .label import FactLabel, json_to_text
+from .service import Service
 
 
 def main(label_class: Type[FactLabel], arguments: Optional[list[str]] = None) -> int:
@@ -19,21 +20,20 @@ def main(label_class: Type[FactLabel], arguments: Optional[list[str]] = None) ->
     for field in kind.fields:
         parser.add_argument(f'--{field.lower()}', help=f'{field.lower()} shown in the label')
     options = parser.parse_args(arguments)
+    service = Service(label_class)
+    get_label = (service.label_of_url if options.model.startswith(('http://', 'https://'))
+                 else service.label_of_file)
     try:
-        if options.model.lower().endswith('.zip'):
-            data = DatasetLabel.from_zip(label_class, options.model, options.light).to_json()
-            print(json.dumps(data, indent=4, ensure_ascii=False))
-        else:
-            read = (label_class.from_url if options.model.startswith(('http://', 'https://'))
-                    else label_class.from_path)
-            label = read(options.model, options.light)
-            label.set_metadata(**{field.lower(): value for field in kind.fields
-                                  if (value := getattr(options, field.lower())) is not None})
-            data = label.to_json()
-            print(label)
+        label = asyncio.run(get_label(options.model, options.light))
     except (FactLabelError, OSError) as error:
         print(error, file=sys.stderr)
         return 1
+    label.set_metadata(**{field.lower(): value for field in kind.fields
+                          if (value := getattr(options, field.lower())) is not None})
+    data = label.to_json()
+    print(json_to_text(data))
+    for model, error in data.get('dataset', {}).get('failures', {}).items():
+        print(f'\n{model} is not included: {error}', file=sys.stderr)
     if options.output:
         with open(options.output, 'w', encoding='utf-8') as file:
             json.dump(data, file, indent=4, ensure_ascii=False)

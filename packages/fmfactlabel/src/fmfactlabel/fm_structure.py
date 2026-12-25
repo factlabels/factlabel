@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 
 from factlabel import Context
+from flamapy.core.models.language_level import LanguageLevel
 from flamapy.metamodels.fm_metamodel.models import Constraint, Feature, FeatureModel, Relation
 
 from .fm_reader import feature_models
@@ -54,6 +55,11 @@ def constraint_kind(constraint: Constraint) -> str:
     if constraint.is_aggregation_constraint():
         return 'aggregation'
     return 'arithmetic' if constraint.is_arithmetic_constraint() else 'other'
+
+
+@feature_models.resource
+async def language(context: Context) -> LanguageLevel:
+    return context.model.language_level()
 
 
 @feature_models.resource

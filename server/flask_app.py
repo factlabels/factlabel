@@ -17,6 +17,7 @@ from website import Website
 
 
 MAX_UPLOAD_BYTES = 50 * 2**20
+KEEP_ALIVE_SECONDS = 1.0
 LOGGER = logging.getLogger(__name__)
 
 routes = flask.Blueprint('routes', __name__)
@@ -97,15 +98,28 @@ def from_url():
 
 def stream(task):
     """Run ``task(on_progress)`` in a thread and send its progress and its result as
-    server-sent events."""
+    server-sent events.
+
+    The task is cancelled when the client closes the connection, because the user cancelled it
+    or left the page. That is only noticed when something is sent, so there is always something."""
     events = queue.Queue()
+    closed = threading.Event()
 
     def on_progress(percentage, message, detail=None):
         events.put({'type': 'progress', 'p': percentage, 'm': str(message), 'd': str(detail or '')})
 
+    async def run():
+        running = asyncio.ensure_future(task(on_progress))
+        while not (await asyncio.wait({running}, timeout=0.25))[0]:
+            if closed.is_set():
+                running.cancel()
+        return running.result()
+
     def work():
         try:
-            events.put({'type': 'final', 'data': asyncio.run(task(on_progress))})
+            events.put({'type': 'final', 'data': asyncio.run(run())})
+        except asyncio.CancelledError:
+            LOGGER.info('The client closed the connection: the analysis is cancelled')
         except Exception as error:
             LOGGER.exception('The fact label could not be generated')
             events.put({'type': 'error', 'msg': str(error)})
@@ -115,12 +129,21 @@ def stream(task):
     threading.Thread(target=work, daemon=True).start()
 
     def generate():
-        while (event := events.get()) is not None:
+        while True:
+            try:
+                event = events.get(timeout=KEEP_ALIVE_SECONDS)
+            except queue.Empty:
+                yield ': working\n\n'  # a comment, that the client ignores
+                continue
+            if event is None:
+                return
             yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
     # Without X-Accel-Buffering, nginx keeps the events until the end.
-    return flask.Response(generate(), mimetype='text/event-stream',
-                          headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
+    response = flask.Response(generate(), mimetype='text/event-stream',
+                              headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
+    response.call_on_close(closed.set)
+    return response
 
 
 # One application for each website: gunicorn flask_app:app

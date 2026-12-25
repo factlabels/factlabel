@@ -100,6 +100,13 @@ class ModelKind:
         """The metadata that the user writes, because it is not in the model."""
         return [p.name for p in self.properties if p.compute is None]
 
+    def user_property(self, field_name: str) -> Property:
+        """The one of the metadata that the user writes: 'author' -> Author"""
+        for name in self.fields:
+            if name.lower() == field_name:
+                return self._properties[name]
+        raise ValueError(f"{field_name} is not one of {', '.join(self.fields).lower()}.")
+
     def section(self, section: Section) -> list[Property]:
         return [p for p in self.properties if p.section is section]
 

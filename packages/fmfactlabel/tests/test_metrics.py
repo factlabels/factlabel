@@ -1,4 +1,6 @@
+import asyncio
 import json
+import multiprocessing
 import pathlib
 import time
 
@@ -158,3 +160,34 @@ def test_an_attribute_in_a_constraint_involves_its_feature(label):
                                  'Sicilian', 'SpicyLvl']
     assert involved['ratio'] <= 1
     assert label('Pizza_z3')['Max features per constraint']['value'] == 3
+
+
+def test_what_z3_cannot_answer_in_time_is_left_out(monkeypatch):
+    monkeypatch.setattr(fm_solvers, 'z3_validity', lambda model: time.sleep(60))
+    monkeypatch.setattr(fm_solvers, 'z3_bounds', lambda model: time.sleep(60))
+    monkeypatch.setenv('FMFACTLABEL_TIMEOUT', '1')
+    start = time.monotonic()
+    label = FMCharacterization.from_path(str(MODELS / 'Pizza_z3.uvl'))
+    assert time.monotonic() - start < 10
+    # The Boolean part is not an answer about the whole model, that could even be void.
+    for name in ('Satisfiable (valid)', 'Core features', 'Unbounded features'):
+        assert name not in label
+    assert label['Configurations'].value.approximation == '≈'
+    assert 'Homogeneity' in label
+
+
+def test_a_cancelled_analysis_leaves_no_process(monkeypatch):
+    monkeypatch.setattr(fm_solvers, 'z3_bounds', lambda model: time.sleep(60))
+
+    async def cancel():
+        task = asyncio.ensure_future(FMCharacterization.from_path_async(
+            str(MODELS / 'Pizza_z3.uvl')))
+        await asyncio.sleep(1)
+        running = len(multiprocessing.active_children())
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        return running
+
+    assert asyncio.run(cancel()) >= 1
+    assert not multiprocessing.active_children()

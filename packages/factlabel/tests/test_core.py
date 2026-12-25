@@ -8,6 +8,8 @@ import pytest
 
 from factlabel import (UNAVAILABLE, Count, DatasetLabel, FactLabel, FactLabelError, ModelKind,
                        ModelReadError, Percentage, Service)
+from factlabel import cli
+from factlabel import dataset as dataset_module
 from factlabel.values import display
 
 
@@ -28,6 +30,11 @@ async def plan(context):
     CALLS.append(len(context.model))
     await context.report(50, 'Planning')
     return UNAVAILABLE if context.light else 10 ** (400 * len(context.model))
+
+
+@tasks.metadata('Colour', 'Red if it is endless.')
+def colour(model):
+    return 'red' if 'forever' in model else 'blue'
 
 
 @tasks.metric('Tasks', 'All the tasks.')
@@ -143,7 +150,8 @@ def test_metadata_of_the_user():
         label.set_metadata(price='1')
 
 
-def test_dataset_statistics_are_exact(tmp_path):
+@pytest.fixture
+def lists_zip(tmp_path):
     path = tmp_path / 'lists.zip'
     with zipfile.ZipFile(path, 'w') as file:
         file.writestr('v3/a.tasks', 'x1\n2')
@@ -151,13 +159,16 @@ def test_dataset_statistics_are_exact(tmp_path):
         file.writestr('c.tasks', '1\n2\n3\n4\n5\n6\n7')
         file.writestr('bad.tasks', '')
         file.writestr('readme.txt', 'x')
-    dataset = DatasetLabel.from_zip(TaskLabel, str(path))
+    return str(path)
+
+
+def test_dataset_statistics_are_exact(lists_zip):
+    dataset = DatasetLabel.from_zip(TaskLabel, lists_zip)
     data = dataset.to_json()
     json.dumps(data, allow_nan=False)
     assert data['dataset']['models'] == ['v3/a.tasks', 'b.tasks', 'c.tasks']
     assert 'is empty' in data['dataset']['failures']['bad.tasks']
-    stats = {p['name']: p['stats'] for s in ('metadata', 'metrics', 'analysis') for p in data[s]}
-    assert 'Name' not in stats  # the 3 of 'v3' is not a number of the model
+    stats = {p['name']: p['stats'] for s in ('metrics', 'analysis') for p in data[s]}
     t = stats['Tasks']
     assert (t['count'], t['min'], t['median'], t['max'], t['mean']) == (3, 2, 3, 7, 4)
     assert (t['q1'], t['q3'], t['min_model'], t['max_model']) == (2.5, 5, 'v3/a.tasks', 'c.tasks')
@@ -166,6 +177,82 @@ def test_dataset_statistics_are_exact(tmp_path):
     assert (stats['Orders']['min'], stats['Orders']['max']) == ('1.00e800', '1.00e2800')
     assert (stats['Orders']['approximated'], stats['Feasible']['mean']) == (3, 1)
     assert (stats['Endless']['infinite'], stats['Endless']['max']) == (1, None)
+
+
+def test_dataset_is_shown_as_a_label(lists_zip):
+    service, received = Service(TaskLabel), []
+    result = asyncio.run(service.characterize_file(
+        lists_zip, {'inputName': 'My lists', 'inputYear': '2026'}, False,
+        lambda *progress: received.append(progress)))
+    data = result['label']
+    metadata = {p['name']: p['value'] for p in data['metadata']}
+    assert (result['name'], data['dataset']['name'], metadata['Year']) == ('My lists',) * 2 + ('2026',)
+    assert (metadata['Models'], metadata['Colour']) == (3, 'blue (2); red (1)')
+    shown = {p['name']: p for s in ('metrics', 'analysis') for p in data[s]}
+    assert shown['Tasks']['value'] == '3 [2 – 7]'
+    assert (shown['Done']['value'], shown['Done']['ratio']) == ('1 [0 – 1]', 0.28)
+    assert shown['Long']['value'] == '0'  # the same in all of them
+    assert shown['Orders']['value'] == '1.00e1200 [1.00e800 – 1.00e2800]'
+    assert (shown['Feasible']['value'], shown['Endless']['value']) == ('Yes in 3 of 3', '∞')
+    rows = {row['name']: row['value'] for row in shown['Tasks']['summary']}
+    assert (rows['Models'], rows['Maximum'], rows['Quartiles']) == ('3 of 3', '7 (c.tasks)', '2.5 – 5')
+    assert {'name': 'Estimated', 'value': 'in 3 models'} in shown['Orders']['summary']
+    assert {'name': 'Models', 'value': '1 of 3'} in shown['Endless']['summary']
+    assert 'Tasks: 3 [2 – 7]' in result['text']
+    assert [p[0] for p in received] == sorted(p[0] for p in received)
+    assert ('Analysing model 4 of 4...', 'bad.tasks') in [p[1:] for p in received]
+    assert service.load_characterization(json.loads(json.dumps(data))) == result
+
+
+def test_models_of_a_dataset_are_analysed_at_the_same_time(lists_zip, monkeypatch):
+    active, most = 0, 0
+
+    async def slow(path, light):
+        nonlocal active, most
+        active += 1
+        most = max(most, active)
+        await asyncio.sleep(0.01 if path.endswith('c.tasks') else 0.03)
+        active -= 1
+        return await original(path, light)
+
+    original = TaskLabel.from_path_async
+    monkeypatch.setattr(TaskLabel, 'from_path_async', slow)
+    monkeypatch.setattr(dataset_module, 'default_workers', lambda: 2)
+    dataset = DatasetLabel.from_zip(TaskLabel, lists_zip)
+    assert most == 2
+    assert list(dataset.labels) == ['v3/a.tasks', 'b.tasks', 'c.tasks']  # in the order of the file
+
+
+def test_a_dataset_can_be_cancelled(lists_zip, monkeypatch):
+    started = []
+
+    async def endless(path, light):
+        started.append(path)
+        await asyncio.sleep(3600)
+
+    async def cancel():
+        task = asyncio.ensure_future(DatasetLabel.from_zip_async(TaskLabel, lists_zip))
+        while not started:
+            await asyncio.sleep(0)
+        task.cancel()
+        await task
+
+    monkeypatch.setattr(TaskLabel, 'from_path_async', endless)
+    monkeypatch.setattr(dataset_module, 'default_workers', lambda: 1)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(cancel())
+    assert len(started) == 1
+
+
+def test_command_line(lists_zip, tmp_path, capsys):
+    output = tmp_path / 'label.json'
+    assert cli.main(TaskLabel, [lists_zip, '--author', 'Ada', '-o', str(output)]) == 0
+    printed = capsys.readouterr()
+    assert 'Author: Ada' in printed.out and 'Tasks: 3 [2 – 7]' in printed.out
+    assert 'bad.tasks is not included' in printed.err
+    assert json.loads(output.read_text(encoding='utf-8'))['dataset']['name'] == 'lists'
+    assert cli.main(TaskLabel, [str(tmp_path / 'missing.tasks')]) == 1
+    assert 'missing.tasks' in capsys.readouterr().err
 
 
 def test_dataset_errors(tmp_path):

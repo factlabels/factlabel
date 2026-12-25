@@ -1,12 +1,11 @@
 from typing import Any
 
 from factlabel import UNAVAILABLE, Count, Percentage
-from flamapy.metamodels.fm_metamodel.models import FeatureModel
 
 from . import fm_solvers as solvers
 from .fm_metrics import features
 from .fm_reader import feature_models
-from .fm_solvers import Answers, Space, answers, bdd, is_boolean, sat, smt, space
+from .fm_solvers import Answers, Space, TypedAnswers, answers, bdd, is_boolean, sat, smt, space
 from .fm_structure import Structure, structure
 
 
@@ -40,7 +39,7 @@ def core_features(x: Answers) -> list[str]:
     'Features included in all possible configurations although not being modelled as '
     'mandatory. The ratio is based on the total number of features.',
     parent=core_features, ratio_of=features, needs=[answers])
-def false_optional_features(x: Answers) -> list[str]:
+def false_optional_features(x: Answers) -> Any:
     return x.false_optional
 
 
@@ -93,9 +92,9 @@ def configurations(x: Space) -> Count:
     'Boolean configurations',
     'Number of configurations represented by the feature model considering all features as '
     'Boolean features. If <= is shown, the number represents an upper estimation bound.',
-    parent=configurations, needs=[feature_models.model, solvers.boolean_configurations])
-def boolean_configurations(model: FeatureModel, configurations: Count) -> Any:
-    return UNAVAILABLE if is_boolean(model) else configurations
+    parent=configurations, needs=[is_boolean, solvers.boolean_configurations])
+def boolean_configurations(boolean_model: bool, configurations: Count) -> Any:
+    return UNAVAILABLE if boolean_model else configurations
 
 
 @feature_models.analysis(
@@ -103,7 +102,7 @@ def boolean_configurations(model: FeatureModel, configurations: Count) -> Any:
     'Features that can take infinite (unbounded) values and lead to infinite configuration '
     'spaces. The ratio is based on the total number of features.',
     parent=configurations, ratio_of=features, needs=[space, smt])
-def unbounded_features(x: Space, _: Answers) -> list[str]:
+def unbounded_features(x: Space, _: TypedAnswers) -> Any:
     return x.unbounded
 
 
