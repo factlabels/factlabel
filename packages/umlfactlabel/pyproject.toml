@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "umlfactlabel"
-version = "0.1.0"
+version = "0.2.0"
 description = "UML Fact Label backend to characterize UML class diagrams."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,7 +27,7 @@ web = [
     "flask-cors~=6.0",
     "gunicorn>=23",
 ]
-test = ["pytest"]
+test = ["pytest", "pyecore"]
 
 [project.scripts]
 umlfactlabel = "umlfactlabel.__main__:main"

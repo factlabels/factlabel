@@ -4,8 +4,8 @@
   "service": "umlfactlabel",
   "model": {
     "tab": "Upload UML",
-    "label": "Class diagram (.uml, .xmi, .mmd), or several in a ZIP file (.zip)",
-    "accept": ".uml,.xmi,.mmd,.mermaid,.zip",
+    "label": "Class diagram (.uml, .xmi, .puml, .pu, .mmd), or several in a ZIP file (.zip)",
+    "accept": ".uml,.xmi,.puml,.pu,.plantuml,.mmd,.mermaid,.zip",
     "missing": "A file with a class diagram is required to generate the label."
   },
   "rules_before": ["Relationships", "Finitely satisfiable"],

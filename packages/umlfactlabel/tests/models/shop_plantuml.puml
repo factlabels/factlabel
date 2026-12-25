@@ -1,0 +1,60 @@
+@startuml
+title Online shop
+left to right direction
+' The same diagram as shop.mmd and shop_xmi.uml
+package sales {
+  class Customer {
+    + name : String
+    - email : String
+    ..
+    + register(email: String, password: String) : bool
+  }
+  class Order {
+    -Date date
+    +OrderStatus status
+    #{static} Integer count
+    +total() : Money
+    +{static} Order create(Customer customer)
+  }
+  class OrderLine {
+    +Integer quantity
+  }
+  enum OrderStatus {
+    PENDING
+    PAID
+    SENT
+  }
+}
+package catalog {
+  abstract class Product {
+    +String name
+    +Money price
+    +{abstract} available() : bool
+  }
+  class Book extends Product
+  class Bundle
+  class Category
+}
+interface Payable {
+  +pay(Money amount) : bool
+}
+class Money <<dataType>> {
+  +Real amount
+}
+class "Log" as L
+
+sales.Customer "1" --> "0..*" Order : places
+Order "1" *-- "1..*" OrderLine
+OrderLine "0..*" -[#blue]-> "1" Product
+Product <|-down- Bundle
+Bundle "0..*" o-- "2..*" Product : contains >
+Category "0..1" --> "0..*" Category : subcategories
+Category "1..*" -- "0..*" Product
+Payable <|.. Order
+Order ..> Money
+note right of Order
+  It is paid once
+end note
+note "Written in every request" as N1
+N1 .. L
+@enduml

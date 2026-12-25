@@ -14,6 +14,7 @@ dev = [
     "umlfactlabel[web]",
     "build",
     "pytest",
+    "pyecore",  # to compare the reader of UML with the official metamodel
     "pyodide-http",  # only for the browser version
 ]
 

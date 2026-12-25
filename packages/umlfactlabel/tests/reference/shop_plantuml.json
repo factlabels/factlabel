@@ -1,0 +1,645 @@
+{
+ "schema": 1,
+ "kind": "UML class diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "shop_plantuml",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML class diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML class diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML class diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the class diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "PlantUML",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Classifiers",
+   "description": "Classes, interfaces, enumerations and data types.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "sales::Customer",
+    "sales::Order",
+    "sales::OrderLine",
+    "sales::OrderStatus",
+    "catalog::Product",
+    "catalog::Book",
+    "catalog::Bundle",
+    "catalog::Category",
+    "Payable",
+    "Money",
+    "Log"
+   ],
+   "size": 11,
+   "ratio": null
+  },
+  {
+   "name": "Classes",
+   "description": "Classes of the diagram, also the abstract ones.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [
+    "sales::Customer",
+    "sales::Order",
+    "sales::OrderLine",
+    "catalog::Product",
+    "catalog::Book",
+    "catalog::Bundle",
+    "catalog::Category",
+    "Log"
+   ],
+   "size": 8,
+   "ratio": 0.73
+  },
+  {
+   "name": "Abstract classes",
+   "description": "Classes that cannot have direct instances.",
+   "parent": "Classes",
+   "level": 2,
+   "value": [
+    "catalog::Product"
+   ],
+   "size": 1,
+   "ratio": 0.12
+  },
+  {
+   "name": "Concrete classes",
+   "description": "Classes that can have direct instances.",
+   "parent": "Classes",
+   "level": 2,
+   "value": [
+    "sales::Customer",
+    "sales::Order",
+    "sales::OrderLine",
+    "catalog::Book",
+    "catalog::Bundle",
+    "catalog::Category",
+    "Log"
+   ],
+   "size": 7,
+   "ratio": 0.88
+  },
+  {
+   "name": "Association classes",
+   "description": "Associations that are also a class.",
+   "parent": "Classes",
+   "level": 2,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Interfaces",
+   "description": "Interfaces of the diagram.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [
+    "Payable"
+   ],
+   "size": 1,
+   "ratio": 0.09
+  },
+  {
+   "name": "Enumerations",
+   "description": "Data types whose values are listed.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [
+    "sales::OrderStatus"
+   ],
+   "size": 1,
+   "ratio": 0.09
+  },
+  {
+   "name": "Data types",
+   "description": "Data types and primitive types that the diagram declares.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [
+    "Money"
+   ],
+   "size": 1,
+   "ratio": 0.09
+  },
+  {
+   "name": "Packages",
+   "description": "Packages (namespaces) inside the model.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "sales",
+    "catalog"
+   ],
+   "size": 2,
+   "ratio": null
+  },
+  {
+   "name": "Depth of packages",
+   "description": "Maximum number of packages, one inside another.",
+   "parent": "Packages",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Attributes",
+   "description": "Attributes of the classifiers. The ends of the associations and the literals of the enumerations are not attributes.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "sales::Customer.name",
+    "sales::Customer.email",
+    "sales::Order.date",
+    "sales::Order.status",
+    "sales::Order.count",
+    "sales::OrderLine.quantity",
+    "catalog::Product.name",
+    "catalog::Product.price",
+    "Money.amount"
+   ],
+   "size": 9,
+   "ratio": null
+  },
+  {
+   "name": "Public attributes",
+   "description": "Attributes with public visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [
+    "sales::Customer.name",
+    "sales::Order.status",
+    "sales::OrderLine.quantity",
+    "catalog::Product.name",
+    "catalog::Product.price",
+    "Money.amount"
+   ],
+   "size": 6,
+   "ratio": 0.67
+  },
+  {
+   "name": "Protected attributes",
+   "description": "Attributes with protected visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [
+    "sales::Order.count"
+   ],
+   "size": 1,
+   "ratio": 0.11
+  },
+  {
+   "name": "Private attributes",
+   "description": "Attributes with private visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [
+    "sales::Customer.email",
+    "sales::Order.date"
+   ],
+   "size": 2,
+   "ratio": 0.22
+  },
+  {
+   "name": "Package attributes",
+   "description": "Attributes with package visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Static attributes",
+   "description": "Attributes of the class, and not of each instance.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [
+    "sales::Order.count"
+   ],
+   "size": 1,
+   "ratio": 0.11
+  },
+  {
+   "name": "Avg attributes per class",
+   "description": "Mean number of attributes of a class.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max attributes per class",
+   "description": "Attributes of the class that has the most.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": 3,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Operations",
+   "description": "Operations (methods) of the classifiers.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "sales::Customer.register",
+    "sales::Order.total",
+    "sales::Order.create",
+    "catalog::Product.available",
+    "Payable.pay"
+   ],
+   "size": 5,
+   "ratio": null
+  },
+  {
+   "name": "Public operations",
+   "description": "Operations with public visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [
+    "sales::Customer.register",
+    "sales::Order.total",
+    "sales::Order.create",
+    "catalog::Product.available",
+    "Payable.pay"
+   ],
+   "size": 5,
+   "ratio": 1.0
+  },
+  {
+   "name": "Protected operations",
+   "description": "Operations with protected visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Private operations",
+   "description": "Operations with private visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Package operations",
+   "description": "Operations with package visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Abstract operations",
+   "description": "Operations without implementation, explicitly abstract.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [
+    "catalog::Product.available"
+   ],
+   "size": 1,
+   "ratio": 0.2
+  },
+  {
+   "name": "Static operations",
+   "description": "Operations of the class, and not of each instance.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [
+    "sales::Order.create"
+   ],
+   "size": 1,
+   "ratio": 0.2
+  },
+  {
+   "name": "Avg operations per class",
+   "description": "Mean number of operations of a class.",
+   "parent": "Operations",
+   "level": 1,
+   "value": 0.5,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max operations per class",
+   "description": "Operations of the class that has the most.",
+   "parent": "Operations",
+   "level": 1,
+   "value": 2,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Avg parameters per operation",
+   "description": "Mean number of parameters, without the result.",
+   "parent": "Operations",
+   "level": 1,
+   "value": 0.8,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Relationships",
+   "description": "Relationships between the classifiers.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "catalog::Book → catalog::Product",
+    "sales::Customer → sales::Order",
+    "sales::Order → sales::OrderLine",
+    "sales::OrderLine → catalog::Product",
+    "catalog::Bundle → catalog::Product",
+    "catalog::Bundle → catalog::Product",
+    "catalog::Category → catalog::Category",
+    "catalog::Category → catalog::Product",
+    "sales::Order → Payable",
+    "sales::Order → Money"
+   ],
+   "size": 10,
+   "ratio": null
+  },
+  {
+   "name": "Associations",
+   "description": "Associations, also the aggregations and the compositions.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "sales::Customer → sales::Order",
+    "sales::Order → sales::OrderLine",
+    "sales::OrderLine → catalog::Product",
+    "catalog::Bundle → catalog::Product",
+    "catalog::Category → catalog::Category",
+    "catalog::Category → catalog::Product"
+   ],
+   "size": 6,
+   "ratio": 0.6
+  },
+  {
+   "name": "Aggregations",
+   "description": "Associations between a whole and its parts, that may be shared.",
+   "parent": "Associations",
+   "level": 2,
+   "value": [
+    "catalog::Bundle → catalog::Product"
+   ],
+   "size": 1,
+   "ratio": 0.17
+  },
+  {
+   "name": "Compositions",
+   "description": "Associations in which each part belongs to a single whole.",
+   "parent": "Associations",
+   "level": 2,
+   "value": [
+    "sales::Order → sales::OrderLine"
+   ],
+   "size": 1,
+   "ratio": 0.17
+  },
+  {
+   "name": "Reflexive associations",
+   "description": "Associations of a classifier with itself.",
+   "parent": "Associations",
+   "level": 2,
+   "value": [
+    "catalog::Category → catalog::Category"
+   ],
+   "size": 1,
+   "ratio": 0.17
+  },
+  {
+   "name": "Generalizations",
+   "description": "Inheritance relationships.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "catalog::Book → catalog::Product",
+    "catalog::Bundle → catalog::Product"
+   ],
+   "size": 2,
+   "ratio": 0.2
+  },
+  {
+   "name": "Realizations",
+   "description": "Relationships between an interface and who implements it.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "sales::Order → Payable"
+   ],
+   "size": 1,
+   "ratio": 0.1
+  },
+  {
+   "name": "Dependencies",
+   "description": "Relationships in which a classifier only uses another one.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "sales::Order → Money"
+   ],
+   "size": 1,
+   "ratio": 0.1
+  },
+  {
+   "name": "Inheritance hierarchies",
+   "description": "Groups of classifiers related by generalizations.",
+   "parent": null,
+   "level": 0,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Depth of inheritance",
+   "description": "Maximum number of generalizations from a classifier to the root of its hierarchy (DIT).",
+   "parent": "Inheritance hierarchies",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max children per classifier",
+   "description": "Direct children of the classifier that has the most (NOC).",
+   "parent": "Inheritance hierarchies",
+   "level": 1,
+   "value": 2,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Multiple inheritance",
+   "description": "Classifiers with more than one parent.",
+   "parent": "Inheritance hierarchies",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Connected components",
+   "description": "Groups of classes and interfaces without relationships between them.",
+   "parent": null,
+   "level": 0,
+   "value": 2,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Isolated classes",
+   "description": "Classes without any relationship.",
+   "parent": "Connected components",
+   "level": 1,
+   "value": [
+    "Log"
+   ],
+   "size": 1,
+   "ratio": 0.12
+  },
+  {
+   "name": "Coupling",
+   "description": "Mean number of other classifiers that a class or an interface is coupled to (CBO), by a relationship or by the type of an attribute or of a parameter.",
+   "parent": null,
+   "level": 0,
+   "value": 2,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max coupling",
+   "description": "Coupling of the class or interface that has the most.",
+   "parent": "Coupling",
+   "level": 1,
+   "value": 5,
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML: there are no cycles of inheritance, repeated names nor wrong multiplicities.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classifiers in inheritance cycles",
+   "description": "Classifiers that inherit from themselves.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Repeated names",
+   "description": "Classifiers of the same kind with the same name in the same package.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Wrong multiplicities",
+   "description": "Associations with a minimum greater than the maximum, or compositions in which a part may belong to several wholes.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Finitely satisfiable",
+   "description": "Every class can have instances in a finite system, according to the multiplicities of the binary associations and to the generalizations.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Unsatisfiable classes",
+   "description": "Classes that can never have instances, because their multiplicities contradict each other.",
+   "parent": "Finitely satisfiable",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  }
+ ]
+}

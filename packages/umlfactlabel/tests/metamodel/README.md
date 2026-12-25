@@ -1,0 +1,1 @@
+`UML.ecore` is the metamodel of UML 2.5 of [Eclipse UML2](https://github.com/eclipse-uml2/uml2) (plugin `org.eclipse.uml2.uml`), under the [Eclipse Public License](https://www.eclipse.org/legal/epl-2.0/). It is only used by [test_metamodel.py](../test_metamodel.py), and it is not part of the package.

@@ -5,6 +5,7 @@ import pytest
 from factlabel import FactLabelError, ModelReadError
 from umlfactlabel import UMLCharacterization, class_diagrams
 from umlfactlabel.mermaid_reader import parse_mermaid
+from umlfactlabel.plantuml_reader import parse_plantuml
 
 MODELS = pathlib.Path(__file__).parent / 'models'
 XMI = '''<xmi:XMI xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:uml="http://schema.omg.org/spec/UML/2.1">
@@ -21,11 +22,12 @@ def relations(diagram):
     return [(r.kind.value, str(r)) for r in diagram.relationships]
 
 
-def test_the_same_diagram_in_both_formats():
-    mermaid, xmi = (UMLCharacterization.from_path(str(MODELS / name)).to_json()
-                    for name in ('shop.mmd', 'shop_xmi.uml'))
+@pytest.mark.parametrize('text', ['shop.mmd', 'shop_plantuml.puml'])
+def test_the_same_diagram_in_every_format(text):
+    written, xmi = (UMLCharacterization.from_path(str(MODELS / name)).to_json()
+                    for name in (text, 'shop_xmi.uml'))
     for section in ('metrics', 'analysis'):
-        for a, b in zip(mermaid[section], xmi[section], strict=True):
+        for a, b in zip(written[section], xmi[section], strict=True):
             if isinstance(a['value'], list):
                 a, b = a | {'value': sorted(a['value'])}, b | {'value': sorted(b['value'])}
             assert a == b
@@ -143,3 +145,85 @@ def test_mermaid_members():
 def test_mermaid_errors(text, message):
     with pytest.raises(FactLabelError, match=message):
         parse_mermaid(text)
+
+
+@pytest.mark.parametrize('line, expected', [
+    ('A <|-- B', ('generalization', 'B → A')),
+    ('A -up-|> B', ('generalization', 'A → B')),
+    ('A ^.. B', ('realization', 'B → A')),
+    ('class A extends B', ('generalization', 'A → B')),
+    ('class A<T extends Number> implements B', ('realization', 'A → B')),
+    ('A "1" *-- "many" B : contains >', ('composition', 'A → B')),
+    ('A --o B', ('aggregation', 'B → A')),
+    ('A -[#red,dashed,thickness=2]-> B\nclass C', ('association', 'A → B')),
+    ('A <-[dotted]- B\nclass C', ('association', 'B → A')),
+    ('A ..> B : <<use>>\nclass C', ('dependency', 'A → B')),
+    ('A::total --> B::name\nclass C', ('association', 'A → B')),
+    ('B ()- A', ('realization', 'A → B')),
+    ('"A" as x -- B' if False else 'class "A" as x\nx -- B', ('association', 'A → B')),
+])
+def test_plantuml_relationships(line, expected):
+    assert relations(parse_plantuml(f'@startuml\n{line}\n@enduml')) == [expected]
+
+
+def test_plantuml_multiplicities():
+    diagram = parse_plantuml('A "1" -- "2..5" B\nA }|--|| B\nA "x" o--o{ B')
+    assert [[(e.lower, e.upper) for e in r.ends] for r in diagram.relationships] == [
+        [(1, 1), (2, 5)], [(1, None), (1, 1)], [(0, None), (0, None)]]
+
+
+def test_plantuml_packages():
+    diagram = parse_plantuml('''
+        A <|-- net.shop.B
+        namespace net.shop {
+            class A
+            class C {
+            }
+            C --> .other.D
+        }
+        package "Some classes" as p #DDDDDD {
+            together {
+                class E
+            }
+        }
+        net +-- p
+        set separator none
+        class x.y.Z
+        (A, E) .. F''')
+    assert [str(c) for c in diagram.classifiers] == [
+        'net::shop::A', 'net::shop::B', 'net::shop::C', 'other::D', 'Some classes::E', 'x.y.Z', 'F']
+    assert diagram.classifiers[-1].is_association
+    assert len(diagram.relationships) == 2
+
+
+def test_plantuml_members():
+    a, b = parse_plantuml('''
+        class A {
+            .. group ..
+            -{static} count: int = 0
+            ~ B[] others
+            {field} strange (field)
+            __
+            + {abstract} List<B> find(Map<String, B> x, int y)
+        }
+        A : +reset()
+        class B
+        {
+        }''').classifiers
+    assert [(x.name, x.visibility, x.static, x.types) for x in a.attributes] == [
+        ('count', 'private', True, []), ('others', 'package', False, [b]),
+        ('field', None, False, [])]
+    assert [(x.name, x.visibility, x.abstract, x.parameters, x.types) for x in a.operations] == [
+        ('find', 'public', True, 2, [b]), ('reset', 'public', False, 0, [])]
+
+
+@pytest.mark.parametrize('text, message', [
+    ('@startuml\nAlice -> Bob: hello\n@enduml', 'sequence'),
+    ('@startuml\nactor Bob\n@enduml', 'not a class diagram: line 2'),
+    ('@startmindmap\n* a\n@endmindmap', 'not a class diagram'),
+    ('@startuml\nclass A\n@enduml\n@startuml\nclass B\n@enduml', '2 diagrams'),
+    ('@startuml\nclass A\nA ??? B\n@enduml', 'line 3 is not understood'),
+])
+def test_plantuml_errors(text, message):
+    with pytest.raises(FactLabelError, match=message):
+        parse_plantuml(text)
