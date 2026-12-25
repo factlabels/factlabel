@@ -1,4 +1,4 @@
-# Builds and tests the version of FM Fact Label that runs in the browser. To publish it in
+# Builds and tests the versions that run in the browser. To publish that of FM Fact Label in
 # https://fmfactlabel.github.io/app/, run it by hand with the option "publish".
 name: Website
 
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish it in fmfactlabel.github.io
+        description: Publish FM Fact Label in fmfactlabel.github.io
         type: boolean
         default: false
 
@@ -18,6 +18,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        kind: [fm, uml]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -30,15 +33,15 @@ jobs:
           npm run build --prefix web/ui
           git diff --exit-code -- web/ui/static/js
       - run: uv sync --locked
-      - run: uv run python server/website.py fm dist/fm
+      - run: uv run python server/website.py ${{ matrix.kind }} dist/${{ matrix.kind }}
       - name: It gives the reference results
         run: |
           npm ci --ignore-scripts --prefix tests/browser
-          node tests/browser/run.mjs dist/fm
+          node tests/browser/run.mjs dist/${{ matrix.kind }}
       - uses: actions/upload-artifact@v4
         with:
-          name: fm
-          path: dist/fm
+          name: ${{ matrix.kind }}
+          path: dist/${{ matrix.kind }}
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish

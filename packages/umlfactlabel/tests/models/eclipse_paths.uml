@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<uml:Model xmlns:xmi="http://www.omg.org/XMI" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="MiSistema" xmi:version="2.0">
+  <packagedElement xsi:type="uml:Class" name="User">
+    <ownedAttribute name="post" type="#//Post" association="#//A_User_Post">
+      <lowerValue xsi:type="uml:LiteralInteger" value="0"/>
+      <upperValue xsi:type="uml:LiteralUnlimitedNatural" value="-1"/>
+    </ownedAttribute>
+  </packagedElement>
+  <packagedElement xsi:type="uml:Class" name="Post">
+    <ownedAttribute name="user" type="#//User" association="#//A_User_Post">
+      <lowerValue xsi:type="uml:LiteralInteger" value="1"/>
+      <upperValue xsi:type="uml:LiteralUnlimitedNatural" value="1"/>
+    </ownedAttribute>
+  </packagedElement>
+  <packagedElement xsi:type="uml:Association" name="A_User_Post" memberEnd="#//Post/user #//User/post"/>
+  <packagedElement xsi:type="uml:Class" name="Admin"/>
+</uml:Model>

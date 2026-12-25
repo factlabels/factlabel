@@ -1,0 +1,14 @@
+classDiagram
+    %% According to "bosses" there are at least twice as many people as departments, and
+    %% according to "members" there are as many: only without any there is no contradiction.
+    Department "1..1" -- "2..*" Person : bosses
+    Department "1..1" -- "1..1" Person : members
+    Person <|-- Employee
+    Company "1" *-- "1..*" Department
+    class City
+    %% Nobody can be their own ancestor.
+    Node <|-- Leaf
+    Leaf <|-- Node
+    %% A part of several wholes, and a minimum greater than the maximum.
+    Car "0..*" *-- "4" Wheel
+    Owner "1" --> "3..2" Car

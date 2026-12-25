@@ -10,6 +10,7 @@ resolution-markers = [
 members = [
     "factlabel",
     "fmfactlabel",
+    "umlfactlabel",
 ]
 
 [manifest.dependency-groups]
@@ -19,6 +20,7 @@ dev = [
     { name = "fmfactlabel", extras = ["web"], editable = "packages/fmfactlabel" },
     { name = "pyodide-http" },
     { name = "pytest" },
+    { name = "umlfactlabel", extras = ["web"], editable = "packages/umlfactlabel" },
 ]
 
 [[package]]
@@ -603,6 +605,34 @@ sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
 ]
+
+[[package]]
+name = "umlfactlabel"
+version = "0.1.0"
+source = { editable = "packages/umlfactlabel" }
+dependencies = [
+    { name = "factlabel" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+]
+web = [
+    { name = "flask" },
+    { name = "flask-cors" },
+    { name = "gunicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "factlabel", editable = "packages/factlabel" },
+    { name = "flask", marker = "extra == 'web'", specifier = "~=3.1" },
+    { name = "flask-cors", marker = "extra == 'web'", specifier = "~=6.0" },
+    { name = "gunicorn", marker = "extra == 'web'", specifier = ">=23" },
+    { name = "pytest", marker = "extra == 'test'" },
+]
+provides-extras = ["web", "test"]
 
 [[package]]
 name = "uvlparser"

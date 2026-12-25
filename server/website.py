@@ -6,6 +6,7 @@ The server uses it to answer, and the command exports the version that runs in t
 """
 import argparse
 import hashlib
+import importlib
 import json
 import pathlib
 import shutil
@@ -20,7 +21,7 @@ from typing import Any, Iterator, Optional
 
 import jinja2
 
-from factlabel import DEFAULT_TIME_LIMIT
+from factlabel import DEFAULT_TIME_LIMIT, Service
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / 'web' / 'ui'
@@ -34,6 +35,10 @@ class Website:
         self.site = json.loads((self.folder / 'site.json').read_text(encoding='utf-8'))
         self._pages = jinja2.Environment(loader=jinja2.FileSystemLoader([self.folder, UI]),
                                          autoescape=True)
+
+    def service(self) -> Service:
+        """That of the Python package of the kind of model."""
+        return importlib.import_module(self.site['service']).service
 
     def index(self, browser: Optional[dict[str, Any]] = None) -> str:
         config = {'title': self.site['title'], 'version': version(self.site['service']),

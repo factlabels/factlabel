@@ -11,7 +11,6 @@ import flask
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
-import fmfactlabel
 from factlabel import Service
 from website import Website
 
@@ -23,11 +22,12 @@ LOGGER = logging.getLogger(__name__)
 routes = flask.Blueprint('routes', __name__)
 
 
-def create_app(service: Service, website: Website) -> flask.Flask:
-    """The web application of a kind of model: its service and its pages."""
+def create_app(kind: str) -> flask.Flask:
+    """The web application of a kind of model, that has its website in web/<kind>."""
+    website = Website(kind)
     application = flask.Flask(__name__, static_folder=None)
     application.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_BYTES
-    application.extensions['service'] = service
+    application.extensions['service'] = website.service()
     application.extensions['website'] = website
     application.register_blueprint(routes)
     CORS(application)
@@ -146,8 +146,8 @@ def stream(task):
     return response
 
 
-# One application for each website: gunicorn flask_app:app
-app = create_app(fmfactlabel.service, Website('fm'))
+# Each website is a different application: FACTLABEL_KIND=uml gunicorn flask_app:app
+app = create_app(os.environ.get('FACTLABEL_KIND', 'fm'))
 
 
 if __name__ == '__main__':

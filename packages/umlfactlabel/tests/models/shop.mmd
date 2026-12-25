@@ -1,0 +1,59 @@
+---
+title: Online shop
+---
+classDiagram
+    direction LR
+    %% The same diagram as shop_xmi.uml
+    namespace sales {
+        class Customer {
+            +String name
+            -String email
+            +register(String email, String password) bool
+        }
+        class Order {
+            -Date date
+            +OrderStatus status
+            #Integer count$
+            +total() Money
+            +create(Customer customer)$ Order
+        }
+        class OrderLine {
+            +Integer quantity
+        }
+        class OrderStatus {
+            <<enumeration>>
+            PENDING
+            PAID
+            SENT
+        }
+    }
+    namespace catalog {
+        class Product {
+            <<abstract>>
+            +String name
+            +Money price
+            +available()* bool
+        }
+        class Book
+        class Bundle
+        class Category
+    }
+    class Payable {
+        <<interface>>
+        +pay(Money amount) bool
+    }
+    class Money {
+        <<dataType>>
+        +Real amount
+    }
+    class Log
+    Customer "1" --> "0..*" Order : places
+    Order "1" *-- "1..*" OrderLine
+    OrderLine "0..*" --> "1" Product
+    Product <|-- Book
+    Product <|-- Bundle
+    Bundle "0..*" o-- "2..*" Product : contains
+    Category "0..1" --> "0..*" Category : subcategories
+    Category "1..*" -- "0..*" Product
+    Payable <|.. Order
+    Order ..> Money

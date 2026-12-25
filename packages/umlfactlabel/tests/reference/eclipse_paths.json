@@ -1,0 +1,550 @@
+{
+ "schema": 1,
+ "kind": "UML class diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "eclipse_paths",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML class diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML class diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML class diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML class diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the class diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "UML 2 (XMI)",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Classifiers",
+   "description": "Classes, interfaces, enumerations and data types.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "User",
+    "Post",
+    "Admin"
+   ],
+   "size": 3,
+   "ratio": null
+  },
+  {
+   "name": "Classes",
+   "description": "Classes of the diagram, also the abstract ones.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [
+    "User",
+    "Post",
+    "Admin"
+   ],
+   "size": 3,
+   "ratio": 1.0
+  },
+  {
+   "name": "Abstract classes",
+   "description": "Classes that cannot have direct instances.",
+   "parent": "Classes",
+   "level": 2,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Concrete classes",
+   "description": "Classes that can have direct instances.",
+   "parent": "Classes",
+   "level": 2,
+   "value": [
+    "User",
+    "Post",
+    "Admin"
+   ],
+   "size": 3,
+   "ratio": 1.0
+  },
+  {
+   "name": "Association classes",
+   "description": "Associations that are also a class.",
+   "parent": "Classes",
+   "level": 2,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Interfaces",
+   "description": "Interfaces of the diagram.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Enumerations",
+   "description": "Data types whose values are listed.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Data types",
+   "description": "Data types and primitive types that the diagram declares.",
+   "parent": "Classifiers",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Packages",
+   "description": "Packages (namespaces) inside the model.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Depth of packages",
+   "description": "Maximum number of packages, one inside another.",
+   "parent": "Packages",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Attributes",
+   "description": "Attributes of the classifiers. The ends of the associations and the literals of the enumerations are not attributes.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Public attributes",
+   "description": "Attributes with public visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Protected attributes",
+   "description": "Attributes with protected visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Private attributes",
+   "description": "Attributes with private visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Package attributes",
+   "description": "Attributes with package visibility.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Static attributes",
+   "description": "Attributes of the class, and not of each instance.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Avg attributes per class",
+   "description": "Mean number of attributes of a class.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max attributes per class",
+   "description": "Attributes of the class that has the most.",
+   "parent": "Attributes",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Operations",
+   "description": "Operations (methods) of the classifiers.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Public operations",
+   "description": "Operations with public visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Protected operations",
+   "description": "Operations with protected visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Private operations",
+   "description": "Operations with private visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Package operations",
+   "description": "Operations with package visibility.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Abstract operations",
+   "description": "Operations without implementation, explicitly abstract.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Static operations",
+   "description": "Operations of the class, and not of each instance.",
+   "parent": "Operations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Avg operations per class",
+   "description": "Mean number of operations of a class.",
+   "parent": "Operations",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max operations per class",
+   "description": "Operations of the class that has the most.",
+   "parent": "Operations",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Avg parameters per operation",
+   "description": "Mean number of parameters, without the result.",
+   "parent": "Operations",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Relationships",
+   "description": "Relationships between the classifiers.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Post → User"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Associations",
+   "description": "Associations, also the aggregations and the compositions.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Post → User"
+   ],
+   "size": 1,
+   "ratio": 1.0
+  },
+  {
+   "name": "Aggregations",
+   "description": "Associations between a whole and its parts, that may be shared.",
+   "parent": "Associations",
+   "level": 2,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Compositions",
+   "description": "Associations in which each part belongs to a single whole.",
+   "parent": "Associations",
+   "level": 2,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Reflexive associations",
+   "description": "Associations of a classifier with itself.",
+   "parent": "Associations",
+   "level": 2,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Generalizations",
+   "description": "Inheritance relationships.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Realizations",
+   "description": "Relationships between an interface and who implements it.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Dependencies",
+   "description": "Relationships in which a classifier only uses another one.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Inheritance hierarchies",
+   "description": "Groups of classifiers related by generalizations.",
+   "parent": null,
+   "level": 0,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Depth of inheritance",
+   "description": "Maximum number of generalizations from a classifier to the root of its hierarchy (DIT).",
+   "parent": "Inheritance hierarchies",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max children per classifier",
+   "description": "Direct children of the classifier that has the most (NOC).",
+   "parent": "Inheritance hierarchies",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Multiple inheritance",
+   "description": "Classifiers with more than one parent.",
+   "parent": "Inheritance hierarchies",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Connected components",
+   "description": "Groups of classes and interfaces without relationships between them.",
+   "parent": null,
+   "level": 0,
+   "value": 2,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Isolated classes",
+   "description": "Classes without any relationship.",
+   "parent": "Connected components",
+   "level": 1,
+   "value": [
+    "Admin"
+   ],
+   "size": 1,
+   "ratio": 0.33
+  },
+  {
+   "name": "Coupling",
+   "description": "Mean number of other classifiers that a class or an interface is coupled to (CBO), by a relationship or by the type of an attribute or of a parameter.",
+   "parent": null,
+   "level": 0,
+   "value": 0.67,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max coupling",
+   "description": "Coupling of the class or interface that has the most.",
+   "parent": "Coupling",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML: there are no cycles of inheritance, repeated names nor wrong multiplicities.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classifiers in inheritance cycles",
+   "description": "Classifiers that inherit from themselves.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Repeated names",
+   "description": "Classifiers of the same kind with the same name in the same package.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Wrong multiplicities",
+   "description": "Associations with a minimum greater than the maximum, or compositions in which a part may belong to several wholes.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Finitely satisfiable",
+   "description": "Every class can have instances in a finite system, according to the multiplicities of the binary associations and to the generalizations.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Unsatisfiable classes",
+   "description": "Classes that can never have instances, because their multiplicities contradict each other.",
+   "parent": "Finitely satisfiable",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  }
+ ]
+}

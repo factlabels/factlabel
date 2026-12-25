@@ -32,11 +32,23 @@ def test_every_file_of_the_page_exists(kind):
     assert config_of(page)['browser'] is None and 'pyodide' not in page
 
 
+@pytest.mark.parametrize('kind', KINDS)
+def test_every_kind_has_its_application(kind):
+    client = flask_app.create_app(kind).test_client()
+    page = client.get('/').get_data(as_text=True)
+    site = website.Website(kind)
+    accepted = site.site['model']['accept'].split(',')
+    assert accepted[-1] == '.zip' and all(site.service().kind.reads(f'x{e}') for e in accepted[:-1])
+    assert site.site['title'] in page and client.get('/static/js/main.js').status_code == 200
+    names = {p.name for p in site.service().kind.properties}
+    assert set(site.site['rules_before']) <= names
+
+
 def test_the_interface_does_not_know_the_kinds():
     code = [path for path in website.UI.rglob('*') if path.suffix in ('.ts', '.html', '.css')
             and 'node_modules' not in path.parts]
     for path in code:
-        assert not re.search(r'uvl|flamapy|feature model|\bFM\b', path.read_text(), re.I), path
+        assert not re.search(r'uvl|flamapy|feature model|class diagram|\b(FM|UML)\b', path.read_text(), re.I), path
 
 
 def test_the_server_only_serves_the_static_files():

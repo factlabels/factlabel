@@ -5,11 +5,13 @@ members = ["packages/*"]
 [tool.uv.sources]
 factlabel = { workspace = true }
 fmfactlabel = { workspace = true }
+umlfactlabel = { workspace = true }
 
 [dependency-groups]
 dev = [
     "factlabel",
     "fmfactlabel[web]",
+    "umlfactlabel[web]",
     "build",
     "pytest",
     "pyodide-http",  # only for the browser version

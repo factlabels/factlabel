@@ -65,9 +65,12 @@ There is nothing to do: the label of a ZIP file has the statistics of every prop
    service = Service(PetriNetLabel)
    ```
 
-3. Its website: `web/<name>` with its `site.json`, its `about.html` and its icon, as [web/fm](../web/fm/), and `create_app(service, Website('<name>'))`, as in [server/flask_app.py](../server/flask_app.py). The forms, the label, the progress and the export are in [web/ui](../web/ui/), shared by all.
+3. Its website: `web/<name>` with its `site.json`, its `about.html` and its icon, as [web/uml](../web/uml/). `FACTLABEL_KIND=<name> python server/flask_app.py` opens it. The forms, the label, the progress and the export are in [web/ui](../web/ui/), shared by all.
 
-[The tests of the core](../packages/factlabel/tests/test_core.py) have a complete kind in a few lines.
+4. Its reference results: put some models in `packages/<name>/tests/models` and run `python tests/test_reference.py <name>`. They are also compared in the browser version.
+5. Add it to the `pyproject.toml` of the repository and to the [workflows](../.github/workflows/).
+
+[packages/umlfactlabel](../packages/umlfactlabel/) is an example without dependencies. [The tests of the core](../packages/factlabel/tests/test_core.py) have a complete kind in a few lines.
 
 ## JSON
 `schema` is the version of the format and `kind` the kind of model. The labels saved by the versions without them can still be opened. The label of a dataset has the same sections, with a text as `value`, the rows of its dialog in `summary` and the numbers in `stats`; and `dataset` has its models and those that failed. Increase `SCHEMA_VERSION` if a change prevents the previous readers from using the file.

@@ -91,3 +91,8 @@ To manage the service use the following commands:
 Access to the web application:
 
 https://fmfactlabel.adabyron.uma.es/
+
+### UML Fact Label
+It is another application, with its own website. Repeat the steps with its own names of the configuration files and of the socket, install `./packages/factlabel "./packages/umlfactlabel[web]"`, and add this line to its service:
+
+`Environment="FACTLABEL_KIND=uml"`
