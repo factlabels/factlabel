@@ -63,6 +63,9 @@ def count_configurations(model: FeatureModel, seconds: float = math.inf) -> int:
     return ExactCounter(model, seconds).count()
 
 
+Settler = Callable[[int], Optional[int]]  # the key once settled, or None if it is not valid
+
+
 @dataclass
 class _Linear:
     """constant + what each selected feature adds: `fixed` + `factor` · its value."""
@@ -118,6 +121,26 @@ class _Table:
     clauses: int = 0  # already applied
 
 
+@dataclass
+class _Join:
+    """How the table of a feature was obtained, to walk it backwards."""
+    parts: list[_Table]    # those of its relations
+    order: Sequence[int]
+    tables: list[_Table]   # the feature alone, and after each part
+
+
+@dataclass
+class _Choice:
+    """The same for a relation."""
+    children: list[tuple[Feature, _Table, Optional[int], list[Groups]]] = field(
+        default_factory=list)  # with their absent key, and what was chosen before each one
+    chosen: list[Groups] = field(default_factory=list)  # at the end, by the number of children
+    lowest: int = 0                                     # the valid ones start here
+    # With one more child, from which numbers each one is reached.
+    sources: list[list[int]] = field(default_factory=list)
+    settler: Optional[Settler] = None
+
+
 class ExactCounter:
     def __init__(self, model: FeatureModel, seconds: float = math.inf) -> None:
         self._deadline = time.monotonic() + seconds
@@ -133,11 +156,28 @@ class ExactCounter:
         self._place = {name: 1 << i for i, name in enumerate(self._features)}
         self._cover: dict[str, int] = {}
         self._plans: dict[int, _Plan] = {}
+        self._joins: dict[str, _Join] = {}
+        self._choices: dict[int, _Choice] = {}  # by the identifier of the relation
         self._place_sums()
         self._read_clauses()
+        self._total: Optional[_Table] = None
 
     def count(self) -> int:
-        return sum(self._table(self._model.root).groups.values())
+        if self._total is None:
+            self._total = self._table(self._model.root)
+        return sum(self._total.groups.values())
+
+    def count_with_each_feature(self) -> dict[str, int]:
+        """The number of configurations that select each feature.
+
+        The count is walked backwards, from the root to the leaves: for each group of each table,
+        in how many ways it can be completed with the rest of the model. It takes about twice as
+        much as the count, for all the features together."""
+        self.count()
+        assert self._total is not None
+        self._found = dict.fromkeys(self._features, 0)
+        self._complete(self._model.root, dict.fromkeys(self._total.groups, 1))
+        return self._found
 
     def _check_time(self) -> None:
         if time.monotonic() > self._deadline:
@@ -481,9 +521,10 @@ class ExactCounter:
         best = None
         while best is None:
             for order in orders:
-                table, work = self._joined(feature, parts, order, most_work)
-                if table is not None:
-                    best, most_work = table, work
+                tables, work = self._joined(feature, parts, order, most_work)
+                if tables is not None:
+                    best, most_work = tables[-1], work
+                    self._joins[feature.name] = _Join(parts, order, tables)
             if best is None and most_work is not None:
                 most_work *= 3
         return best
@@ -505,21 +546,21 @@ class ExactCounter:
         return order
 
     def _joined(self, feature: Feature, parts: list[_Table], order: Iterable[int],
-                most_work: Optional[int]) -> tuple[Optional[_Table], int]:
-        """Join a feature and its parts, and count the products that it takes. There is no table
+                most_work: Optional[int]) -> tuple[Optional[list[_Table]], int]:
+        """Join a feature and its parts, and count the products that it takes. There are no tables
         if they would be `most_work` or more."""
         is_root = feature is self._model.root
-        table = self._settle(self._own_groups(feature), self._place[feature.name], 0, 0)
+        tables = [self._settle(self._own_groups(feature), self._place[feature.name], 0, 0)]
         work = 0
         for i in order:
-            other = parts[i]
+            table, other = tables[-1], parts[i]
             work += len(table.groups) * len(other.groups)
             if most_work is not None and work >= most_work:
                 return None, work
-            table = self._settle(self._product(table.groups, other.groups),
-                                 table.covered | other.covered, table.sums | other.sums,
-                                 table.clauses | other.clauses, is_root)
-        return table, work
+            tables.append(self._settle(self._product(table.groups, other.groups),
+                                       table.covered | other.covered, table.sums | other.sums,
+                                       table.clauses | other.clauses, is_root))
+        return tables, work
 
     def _own_groups(self, feature: Feature) -> Groups:
         name = feature.name
@@ -542,24 +583,25 @@ class ExactCounter:
             highest = min(relation.card_max, highest)
         chosen: list[Groups] = [{0: 1}] + [{} for _ in range(highest)]
         covered = sums = clauses = 0
+        choice = self._choices[id(relation)] = _Choice()
         # Any number above the minimum is the same when there is no maximum.
         lowest = relation.card_min
         together = lowest if highest == len(children) and lowest <= highest else None
+        choice.sources = [([amount - 1] if amount else []) + [amount] * (amount == together)
+                          for amount in range((highest if together is None else together) + 1)]
         for child in children:
             table = self._table(child)
             absent = self._absent(child)
             covered |= table.covered
             sums |= table.sums
             clauses |= table.clauses
-            for amount in range(highest if together is None else together, -1, -1):
+            choice.children.append((child, table, absent, list(chosen)))
+            for amount in reversed(range(len(choice.sources))):
                 result: Groups = {}
                 if absent is not None and chosen[amount]:
                     result = (dict(chosen[amount]) if absent == 0
                               else dict(self._product(chosen[amount], {absent: 1})))
-                sources = [amount - 1] if amount else []
-                if amount == together:
-                    sources.append(amount)
-                for source in sources:
+                for source in choice.sources[amount]:
                     for key, n in self._product(chosen[source], table.groups).items():
                         result[key] = result.get(key, 0) + n
                 chosen[amount] = result
@@ -567,6 +609,8 @@ class ExactCounter:
         for groups in chosen[lowest:]:
             for key, n in groups.items():
                 joined[key] += n
+        choice.chosen, choice.lowest = chosen, lowest
+        choice.settler = self._settler(covered, sums, clauses)
         return self._settle(joined, covered, sums, clauses)
 
     def _absent(self, feature: Feature) -> Optional[int]:
@@ -599,13 +643,27 @@ class ExactCounter:
         the two tables of a join, so it is limited to the one of the root, where all the others,
         which are never reduced, are joined one by one."""
         plan = self._plan(covered)
+        settled = self._settler(covered, sums, clauses, reduce)
+        if settled is None:
+            return _Table(groups, covered, plan.sums, plan.clauses)
+        found: Groups = defaultdict(int)
+        for key, n in groups.items():
+            end = settled(key)
+            if end is not None:
+                found[end] += n
+        return _Table(found, covered, plan.sums, plan.clauses)
+
+    def _settler(self, covered: int, sums: int, clauses: int,
+                 reduce: bool = False) -> Optional[Settler]:
+        """What `_settle` does with each key, or None if they do not change."""
+        plan = self._plan(covered)
         ready = [i for i in self._used if plan.sums & ~sums & 1 << i]
         decided = plan.clauses & ~clauses
         alikes, implied = (plan.alike, plan.implied) if reduce else ([], [])
         if not ready and not decided and not alikes and not implied:
-            return _Table(groups, covered, plan.sums, plan.clauses)
-        found: Groups = defaultdict(int)
-        for key, n in groups.items():
+            return None
+
+        def settled(key: int) -> Optional[int]:
             if ready:
                 values = self._read_sums(key)
                 for index in ready:
@@ -615,7 +673,7 @@ class ExactCounter:
                         holds = COMPARISONS[operation](value, constant)
                         key |= self._satisfied.get(((index, operation, constant), holds), 0)
             if decided & ~key:
-                continue  # it violates a constraint
+                return None  # it violates a constraint
             key &= ~decided
             for alike in alikes:
                 if alike & ~key:
@@ -623,8 +681,87 @@ class ExactCounter:
             for one, other in implied:
                 if one & ~key:
                     key |= other   # what is missing for one satisfies the other
-            found[key] += n
-        return _Table(found, covered, plan.sums, plan.clauses)
+            return key
+
+        return settled
+
+    # -- backwards -------------------------------------------------------------------------------
+
+    # Here a Groups has, for each group, the number of ways to complete it.
+
+    def _complete(self, feature: Feature, ways: Groups) -> None:
+        """Given those of the table of the feature, count its subtree."""
+        join = self._joins[feature.name]
+        self._found[feature.name] = sum(
+            n * ways.get(key, 0) for key, n in join.tables[-1].groups.items())
+        if not self._found[feature.name]:
+            return  # neither are there any with the features below
+        relations = feature.get_relations()
+        is_root = feature is self._model.root
+        for i, table in zip(reversed(join.order), reversed(join.tables[:-1])):
+            part = join.parts[i]
+            settler = self._settler(table.covered | part.covered, table.sums | part.sums,
+                                    table.clauses | part.clauses, is_root)
+            ways, of_part = self._divide(table.groups, part.groups, ways, settler)
+            self._complete_relation(relations[i], of_part)
+
+    def _complete_relation(self, relation: Relation, ways: Groups) -> None:
+        choice = self._choices[id(relation)]
+        after: list[Groups] = [
+            self._before(groups, 0, ways, choice.settler) if amount >= choice.lowest else {}
+            for amount, groups in enumerate(choice.chosen)]
+        for child, table, absent, chosen in reversed(choice.children):
+            of_child: Groups = defaultdict(int)
+            before: list[Groups] = [defaultdict(int) for _ in chosen]
+            for amount, sources in enumerate(choice.sources):
+                if not after[amount]:
+                    continue
+                if absent is not None:
+                    _add(before[amount], self._before(chosen[amount], absent, after[amount], None))
+                for source in sources:
+                    left, right = self._divide(chosen[source], table.groups, after[amount], None)
+                    _add(before[source], left)
+                    _add(of_child, right)
+            after = before
+            self._complete(child, of_child)
+
+    def _before(self, groups: Groups, other: int, ways: Groups,
+                settler: Optional[Settler]) -> Groups:
+        """The ways of the groups, given those of joining them with the other key."""
+        return {key: n for key in groups if (n := self._ways_of(key, other, ways, settler))}
+
+    def _divide(self, left: Groups, right: Groups, ways: Groups,
+                settler: Optional[Settler]) -> tuple[Groups, Groups]:
+        """The ways of the groups of each side, given those of their product once settled."""
+        of_left: Groups = defaultdict(int)
+        of_right: Groups = defaultdict(int)
+        bits = self._bits
+        known: Groups = {}
+        split = [(b, b & bits, b & ~bits, m) for b, m in right.items()]
+        for a, n in left.items():
+            self._check_time()
+            satisfied, sums = a & bits, a & ~bits
+            for b, more, others, m in split:
+                key = (satisfied | more) + sums + others
+                if key not in known:
+                    known[key] = self._ways_of(key, 0, ways, settler)
+                if found := known[key]:
+                    of_left[a] += m * found
+                    of_right[b] += n * found
+        return of_left, of_right
+
+    def _ways_of(self, key: int, other: int, ways: Groups, settler: Optional[Settler]) -> int:
+        bits = self._bits
+        key = (key & bits | other & bits) + (key & ~bits) + (other & ~bits)
+        if any(key >> shift & mask > limit for shift, mask, limit in self._limits):
+            return 0
+        end = key if settler is None else settler(key)
+        return 0 if end is None else ways.get(end, 0)
+
+
+def _add(groups: Groups, others: Groups) -> None:
+    for key, n in others.items():
+        groups[key] += n
 
 
 def _number(value: Any) -> Fraction:

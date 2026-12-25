@@ -3,13 +3,13 @@ import random
 import time
 
 import pytest
-from flamapy.core.exceptions import OperationTimeout
+from flamapy.core.exceptions import FlamaException, OperationTimeout
 from flamapy.metamodels.fm_metamodel.transformations import UVLReader
-from flamapy.metamodels.z3_metamodel.operations import Z3ConfigurationsNumber
+from flamapy.metamodels.z3_metamodel.operations import Z3Configurations
 from flamapy.metamodels.z3_metamodel.transformations import FmToZ3
 
 from fmfactlabel import fm_solvers
-from fmfactlabel.fm_counting import CannotCount, count_configurations
+from fmfactlabel.fm_counting import CannotCount, ExactCounter, count_configurations
 
 
 @pytest.fixture
@@ -22,7 +22,11 @@ def read(tmp_path):
 
 
 def with_z3(model):
-    return Z3ConfigurationsNumber().execute(FmToZ3(model).transform()).get_result()
+    return len(enumerate_with_z3(model))
+
+
+def enumerate_with_z3(model):
+    return Z3Configurations().execute(FmToZ3(model).transform()).get_result()
 
 
 def numbers(*constraints, features=('Integer X', 'Integer Y', 'A {w 1, c 0.5}', 'B {w 2}')):
@@ -141,7 +145,19 @@ def random_model(rng):
 def test_random_models(read, seed):
     text = random_model(random.Random(seed))
     model = read(text)
-    count = count_configurations(model)
-    if count > 400:
+    counter = ExactCounter(model)
+    if counter.count() > 400:
         pytest.skip('too many configurations to enumerate them in a test')
-    assert count == with_z3(model), text
+    configurations = enumerate_with_z3(model)
+    assert counter.count() == len(configurations), text
+    assert counter.count_with_each_feature() == {
+        f.name: sum(c.elements[f.name] is not False for c in configurations)
+        for f in model.get_features()}, text
+    assert fm_solvers.z3_count(model, 60) == len(configurations), text
+
+
+def test_real_values_are_infinite_unless_they_are_fixed(read):
+    text = numbers('X => (X == 0.5 | X == 1.5)', features=('Real X', 'A'))
+    assert fm_solvers.z3_count(read(text), 60) == 6
+    with pytest.raises(FlamaException, match='infinite'):
+        fm_solvers.z3_count(read(numbers('X => (X > 0 & X < 1)', features=('Real X', 'A'))), 60)

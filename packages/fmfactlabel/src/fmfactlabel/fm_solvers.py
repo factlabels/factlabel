@@ -5,7 +5,8 @@ and false-optional features in well under a second even on models with thousands
 Compiling a BDD, needed for counting and for the distribution of the configurations, may never
 end, so it is done once for all the metrics that need it, in a process with a time limit. Z3 is
 only used for models beyond the Boolean level, and has the same limit. The configurations of those
-models are counted without a solver when `fm_counting` can, and enumerated when they are few.
+models are counted without a solver when `fm_counting` can, which also gives the core, dead, variant
+and false-optional features: then Z3 is not needed. Z3 enumerates them when they are few.
 """
 import asyncio
 import logging
@@ -13,7 +14,7 @@ import math
 import time
 import warnings
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 
 import z3
 from factlabel import UNAVAILABLE, Context, Count
@@ -32,7 +33,7 @@ from flamapy.metamodels.z3_metamodel.operations.solving import has_solution
 from flamapy.metamodels.z3_metamodel.operations.unlimited_values import UnlimitedValues
 from flamapy.metamodels.z3_metamodel.transformations import FmToZ3
 
-from .fm_counting import CannotCount, count_configurations
+from .fm_counting import CannotCount, ExactCounter
 from .fm_reader import feature_models
 from .fm_structure import language, structure
 
@@ -48,6 +49,8 @@ MAX_Z3_RESOURCES = 50_000_000
 COUNTING_SHARE_IN_BROWSER = 1 / 3
 # There, for the Boolean models that are too large for a BDD: it seldom counts them if it takes more.
 MAX_BOOLEAN_COUNTING_IN_BROWSER = 2.0  # seconds
+# The count without solver starts before Z3, that is not needed if it ends by then.
+HEAD_START = 0.5  # seconds
 
 
 @dataclass(frozen=True)
@@ -65,6 +68,13 @@ class TypedAnswers:
     """What Z3 says about the whole model. Each part is UNAVAILABLE if it took too long."""
     answers: Any  # Answers
     bounds: Any   # the values that each typed feature may take: dict[str, dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class Exact:
+    """The number of configurations of the whole model, without a solver."""
+    configurations: int
+    of_feature: Any  # those that select each one: dict[str, int], or None if it took too long
 
 
 @dataclass(frozen=True)
@@ -140,7 +150,7 @@ async def boolean_configurations(context: Context) -> Count:
     if await context.get(is_boolean):
         exact = await context.get(exact_configurations)
         if exact is not UNAVAILABLE:
-            return Count(exact)
+            return Count(exact.configurations)
     # The estimation ignores the constraints, but not even without them there are more
     # configurations than combinations of the variant features.
     return Count(min(estimation, 2 ** len(answers.variant)), '≤')
@@ -148,15 +158,17 @@ async def boolean_configurations(context: Context) -> Count:
 
 @feature_models.resource
 async def exact_configurations(context: Context) -> Any:
-    """The number of configurations of the whole model without a solver, or UNAVAILABLE."""
-    seconds = context.time_left
+    """The Exact of the whole model, or UNAVAILABLE."""
+    boolean = await context.get(is_boolean)
+    seconds = context.time_left * 0.95  # what it has when they end is still useful
     if not processes_available():
         seconds *= COUNTING_SHARE_IN_BROWSER
-        if await context.get(is_boolean):
+        if boolean:
             seconds = min(seconds, MAX_BOOLEAN_COUNTING_IN_BROWSER)
+    # For a Boolean model, SAT has already said what the features are.
     exact = await run_limited(context, 50, 'Counting configurations', exact_count, context.model,
-                              seconds)
-    return UNAVAILABLE if exact is None else exact
+                              seconds, not boolean)
+    return exact or UNAVAILABLE
 
 
 @feature_models.resource
@@ -173,12 +185,44 @@ async def smt(context: Context) -> Any:
     """The TypedAnswers of the whole model, with its types and arithmetic constraints."""
     if await context.get(is_boolean):
         return UNAVAILABLE
+    # At the same time: all of them have the same time limit.
+    others = [asyncio.ensure_future(context.get(bdd))]
+    counting = asyncio.ensure_future(context.get(exact_configurations))
+    try:
+        await asyncio.wait({counting}, timeout=HEAD_START if processes_available() else None)
+        if not counting.done():
+            others.append(asyncio.ensure_future(_typed_answers(context)))
+        exact = await counting
+        if exact is not UNAVAILABLE and exact.of_feature is not None:
+            return TypedAnswers(_answers_of(context.model, exact), {})
+        return await (others[1] if len(others) > 1 else _typed_answers(context))
+    finally:
+        # Z3, if it is not needed; and everything, if the analysis is cancelled.
+        unneeded = others[1:]
+        if asyncio.current_task().cancelling():
+            unneeded = [*others, counting]
+        for task in unneeded:
+            task.cancel()
+        await asyncio.gather(*unneeded, return_exceptions=True)
+
+
+def _answers_of(model: FeatureModel, exact: Exact) -> Answers:
+    total, of_feature = exact.configurations, exact.of_feature
+    return _answers(
+        list(of_feature), total > 0,
+        {'core': [f for f, n in of_feature.items() if n == total and total],
+         'dead': [f for f, n in of_feature.items() if not n]},
+        # Those that are in all the configurations of their parent.
+        [f.name for f in model.get_features() if not f.is_root() and not f.is_mandatory()
+         and of_feature[f.name] == of_feature[f.get_parent().name]])
+
+
+async def _typed_answers(context: Context) -> TypedAnswers:
+    """Those of Z3."""
     await context.report(45, 'SMT transformation')
     features = [f.name for f in (await context.get(structure)).features]
     source = await context.get(z3_source)
-    # At the same time as the BDD and the count: all of them have the same time limit.
-    _, _, fixed, false_optional, bounds = await asyncio.gather(
-        context.get(bdd), context.get(exact_configurations), *(
+    fixed, false_optional, bounds = await asyncio.gather(*(
         run_limited(context, 50, 'SMT analysis', task, source)
         for task in (z3_validity, z3_false_optional, z3_bounds)))
     return TypedAnswers(
@@ -206,7 +250,8 @@ async def space(context: Context) -> Space:
                  if f.is_multifeature() and -1 in (f.feature_cardinality.min,
                                                    f.feature_cardinality.max)]
     if exact is not UNAVAILABLE:  # then all the types have limits
-        return Space(Count(math.inf if unbounded and exact else exact), unbounded)
+        infinite = unbounded and exact.configurations
+        return Space(Count(math.inf if infinite else exact.configurations), unbounded)
     bounds = UNAVAILABLE
     if typed is not UNAVAILABLE:
         if typed.answers is not UNAVAILABLE and not typed.answers.valid:
@@ -265,35 +310,95 @@ def z3_bounds(source: Any) -> dict[str, dict[str, Any]]:
 
 
 def z3_count(source: Any, seconds: float) -> int:
-    """As Z3ConfigurationsNumber, but it stops at the time limit also without processes."""
+    """As Z3ConfigurationsNumber, but it stops at the time limit also without processes, and the
+    time for each configuration does not grow with those already found: instead of forbidding them
+    one by one, the values of each variable are tried in turn."""
     deadline = time.monotonic() + seconds
     model = FmToZ3(source).transform() if isinstance(source, FeatureModel) else source
-    solver = z3.Solver(ctx=model.ctx)
-    if not processes_available():
-        solver.set('rlimit', MAX_Z3_RESOURCES)
-    solver.add(model.constraints)
     unlimited = UnlimitedValues(model.constraints, list(model.features.values()), model.ctx)
     unlimited.check()  # it raises an error if there are infinite configurations
+
+    def new_solver(constraints: list[Any]) -> z3.Solver:
+        solver = z3.Solver(ctx=model.ctx)
+        if not processes_available():
+            solver.set('rlimit', MAX_Z3_RESOURCES)
+        solver.add(constraints)
+        return solver
+
+    solver = new_solver(model.constraints)
+    if not has_solution(solver):
+        return 0
     # The variables that make two configurations different.
     variables = [v for f in model.features.values() for v in (f.sel, f.val) if v is not None]
+    # To look for infinite values in the solutions, they must have all the variables.
+    has_reals = any(f.ftype == FeatureType.REAL for f in model.features.values())
+    if not has_reals:
+        fixed = _fixed_values(solver, variables)
+        variables = [v for v in variables if v.get_id() not in fixed]
+        solver = new_solver([z3.simplify(z3.substitute(c, *fixed.values()))
+                             for c in model.constraints])
+        has_solution(solver)
     count = 0
-    while has_solution(solver):
+
+    def explore(depth: int, solution: Any) -> None:
+        """Count the configurations with the values already decided. That is one of them."""
+        nonlocal count
         if time.monotonic() > deadline:
             raise OperationTimeout(f'there are more than {count} configurations.')
-        count += 1
-        solution = solver.model()
-        unlimited.check_solution(solution)
-        solver.add(z3.Or([v != solution.evaluate(v, model_completion=True) for v in variables]))
+        if depth == len(variables):
+            if has_reals:
+                unlimited.check_solution(solution)
+            count += 1
+            return
+        variable = variables[depth]
+        solver.push()
+        while True:
+            value = solution.evaluate(variable, model_completion=True)
+            solver.push()
+            solver.add(variable == value)
+            explore(depth + 1, solution)
+            solver.pop()
+            solver.add(variable != value)
+            if not has_solution(solver):
+                break
+            solution = solver.model()
+        solver.pop()
+
+    explore(0, solver.model())
     return count
 
 
-def exact_count(model: FeatureModel, seconds: float) -> Any:
+def _fixed_values(solver: Any, variables: list[Any]) -> dict[int, tuple[Any, Any]]:
+    """The variables that have the same value in all the solutions, by their identifier. The
+    solver has just found one."""
+    solution = solver.model()
+    values = {v.get_id(): (v, solution.evaluate(v, model_completion=True)) for v in variables}
+    pending, fixed = list(values.values()), {}
+    while pending:
+        variable, value = pending.pop()
+        if has_solution(solver, variable != value):
+            other = solver.model()
+            pending = [(v, x) for v, x in pending
+                       if z3.eq(other.evaluate(v, model_completion=True), x)]
+        else:
+            fixed[variable.get_id()] = (variable, value)
+    return fixed
+
+
+def exact_count(model: FeatureModel, seconds: float, with_features: bool) -> Optional[Exact]:
     """None if the model has something that cannot be counted without a solver."""
     try:
-        return count_configurations(model, seconds)
+        counter = ExactCounter(model, seconds)
+        configurations, of_feature = counter.count(), None
     except CannotCount as reason:
         LOGGER.info('%s', reason)
         return None
+    try:
+        if with_features:
+            of_feature = counter.count_with_each_feature()
+    except OperationTimeout:
+        pass
+    return Exact(configurations, of_feature)
 
 
 def bdd_metrics(model: FeatureModel) -> dict[str, Any]:

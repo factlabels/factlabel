@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Exact number of configurations of the models with Integer features, attributes and arithmetic constraints, however large the number is, with the algorithm of [mtg_variability](https://github.com/jmhorcas/mtg_variability). It considers all the constraints, does not enumerate the configurations nor use a solver, and also runs in the browser. String features are considered when their values are listed (`Day == 'Monday' | Day == 'Tuesday'`).
 
+### Changed
+
+- The core, dead, variant and false-optional features of those models are also obtained from the number of configurations, instead of with Z3. Models whose label lacked them because Z3 reached the time limit are now completed in a few seconds.
+- The rest of the models with types are enumerated several times faster.
+
 ### Fixed
 
 - The browser version enumerates the configurations of the small models with the rest of the types, as the server version did, instead of only showing an estimation.

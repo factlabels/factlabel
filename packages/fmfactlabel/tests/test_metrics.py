@@ -140,7 +140,7 @@ def test_estimated_configurations_do_not_exceed_the_variant_combinations(tmp_pat
                     + 'constraints\n' + ''.join(f'    !{n}\n' for n in names[1:]))
     monkeypatch.setattr(fm_solvers, 'bdd_metrics', None)  # it fails
     assert str(FMCharacterization.from_path(str(path))['Configurations'].value) == '2'
-    monkeypatch.setattr(fm_solvers, 'exact_count', lambda model, seconds: None)  # only SAT is left
+    monkeypatch.setattr(fm_solvers, 'exact_count', lambda *_: None)  # only SAT is left
     data = FMCharacterization.from_path(str(path)).to_json()
     p = {entry['name']: entry['value'] for entry in data['analysis']}
     assert (p['Configurations'], p['Partial variability']) == ('≤ 2', '100.0%')
@@ -172,6 +172,33 @@ def test_an_attribute_in_a_constraint_involves_its_feature(label):
                                  'Sicilian', 'SpicyLvl']
     assert involved['ratio'] <= 1
     assert label('Pizza_z3')['Max features per constraint']['value'] == 3
+
+
+@pytest.mark.parametrize('model', ['Electricity', 'numbers', 'void_numbers'])
+def test_the_counts_say_the_same_as_z3_about_the_features(model, tmp_path, monkeypatch):
+    path = MODELS / f'{model}.uvl'
+    if not path.exists():
+        path = tmp_path / f'{model}.uvl'
+        path.write_text('features\n    R\n        optional\n            Integer X\n            A\n'
+                        '                optional\n                    B\n            C\n'
+                        'constraints\n    X >= 1 & X <= 3\n    A => X > 1\n    A => B\n    !C\n'
+                        + '    X == 4\n' * (model == 'void_numbers'))
+    names = ('Satisfiable (valid)', 'Configurations', 'Core features', 'Dead features',
+             'Variant features', 'False-optional features', 'Unbounded features')
+
+    def result():
+        label = FMCharacterization.from_path(str(path))
+        return {n: sorted(v) if isinstance(v := label[n].value, list) else str(v) for n in names}
+
+    with monkeypatch.context() as patch:
+        for task in ('z3_validity', 'z3_false_optional', 'z3_bounds', 'z3_count'):
+            patch.setattr(fm_solvers, task, None)  # calling it would fail
+        counted = result()
+    monkeypatch.setattr(fm_solvers, 'exact_count', lambda *_: None)
+    with_z3 = result()
+    if model == 'Electricity':  # too many for Z3
+        del counted['Configurations'], with_z3['Configurations']
+    assert counted == with_z3
 
 
 def test_what_z3_cannot_answer_in_time_is_left_out(monkeypatch):
