@@ -2,6 +2,24 @@
 
 Fact labels of software models: a summary of their metrics, similar to the [nutrition facts label](https://en.wikipedia.org/wiki/Nutrition_facts_label).
 
+**All the code is in this repository.** The websites and the packages are generated from it, so nothing is edited anywhere else, except the pages of presentation of FM Fact Label.
+
+- [Where everything is](#where-everything-is)
+- [What to do each time](#what-to-do-each-time)
+- [Set up, only once](#set-up-only-once)
+- [Development](#development)
+
+## Where everything is
+
+```
+                              ┌─ workflow, publish=fm ──> fmfactlabel.github.io/app/
+this repository               ├─ workflow, publish=uml ─> umlfactlabel.github.io
+(fmfactlabel/factlabel) ──────┤
+                              ├─ uv publish ────────────> PyPI: factlabel, fmfactlabel, umlfactlabel
+                              └─ git pull in the server > fmfactlabel.adabyron.uma.es
+```
+
+### Folders of this repository
 | Folder | Content |
 |---|---|
 | [packages/factlabel](packages/factlabel/) | Generic core, independent of the kind of model. |
@@ -12,6 +30,106 @@ Fact labels of software models: a summary of their metrics, similar to the [nutr
 | [web/fm](web/fm/), [web/uml](web/uml/) | What is specific to the website of each kind of model: texts, icon and packages. They are separate websites. |
 | [tests](tests/) | Tests that involve several parts. |
 | [docs](docs/) | [How to add metrics and kinds of models](docs/extending.md), images and video. |
+
+### Websites
+| Website | What it is | Where it is changed |
+|---|---|---|
+| https://fmfactlabel.github.io/ | Presentation of FM Fact Label (Jekyll) | By hand, in the repository [fmfactlabel.github.io](https://github.com/fmfactlabel/fmfactlabel.github.io) |
+| https://fmfactlabel.github.io/app/ | FM Fact Label, in the browser | Here. The `app` folder of that repository is generated |
+| https://umlfactlabel.github.io/ | UML Fact Label, in the browser | Here. The repository [umlfactlabel.github.io](https://github.com/umlfactlabel/umlfactlabel.github.io) is generated, except its `README.md` |
+| https://fmfactlabel.adabyron.uma.es/ | FM Fact Label, in our server | Here. See [server/README.md](server/README.md) |
+
+### Previous repositories
+They are not used any more: [fm_characterization](https://github.com/fmfactlabel/fm_characterization) is now `packages/fmfactlabel`, `server` and `web`, and the prototype `fmfactlabel/umlfactlabel` is now `packages/umlfactlabel`.
+
+### What to edit
+| To change | Edit |
+|---|---|
+| Metrics of feature models | `packages/fmfactlabel/src/fmfactlabel/fm_metrics.py` or `fm_analysis.py` |
+| Metrics of class diagrams | `packages/umlfactlabel/src/umlfactlabel/uml_metrics.py` or `uml_analysis.py` |
+| Appearance or behaviour of both applications | `web/ui` |
+| Texts, *About* tab or icon of one application | `web/fm` or `web/uml` |
+| Another kind of model | [docs/extending.md](docs/extending.md) |
+
+## What to do each time
+The commands are run in the folder of this repository.
+
+### 1. Change something
+```
+git switch main
+git pull
+uv sync
+```
+Make the change, and try it in http://127.0.0.1:5000:
+```
+uv run python server/flask_app.py
+env FACTLABEL_KIND=uml uv run python server/flask_app.py
+```
+If the change is in the TypeScript of `web/ui`, compile it before: `npm run build --prefix web/ui`.
+
+### 2. Test it and push it
+```
+uv run pytest
+git add -A
+git commit -m "Describe the change"
+git push
+gh run list
+```
+If the results of the metrics change on purpose, see [Reference results](#reference-results). Nothing is published yet: pushing only runs the tests.
+
+### 3. Publish the websites
+When both workflows of the last push pass, publish the website that has changed, or both:
+```
+gh workflow run website.yml -f publish=fm
+gh workflow run website.yml -f publish=uml
+gh run list --workflow website.yml
+```
+It takes a few minutes. The websites do not need the packages of PyPI.
+
+### 4. Publish the packages in PyPI
+Only so that others can install the new version with pip. For instance, for `fmfactlabel`:
+
+1. Increase `version` in `packages/fmfactlabel/pyproject.toml`: PyPI never accepts the same version twice. Describe the changes in its `CHANGELOG.md`.
+2. Run `uv lock`, and repeat step 2.
+3. Build it and publish it. If `factlabel` has also changed, publish it first, because the others need it.
+
+```
+uv build --package fmfactlabel -o dist/pypi
+uv publish dist/pypi/fmfactlabel-2.0.0*
+```
+With the new version instead of 2.0.0. It asks for a user, `__token__`, and a password, the [token of PyPI](https://pypi.org/manage/account/token/), with its prefix `pypi-`. The first version of a new package needs a token whose scope is *Entire account*.
+
+### 5. Update our server
+In the server, as explained in [server/README.md](server/README.md#update).
+
+## Set up, only once
+### Tools
+[uv](https://docs.astral.sh/uv/), [GitHub CLI](https://cli.github.com/) and, only to change the TypeScript, Node. Then:
+```
+gh auth login -h github.com -p https -w -s workflow
+gh auth setup-git
+gh repo set-default fmfactlabel/factlabel
+npm ci --prefix web/ui
+```
+
+### Permission to publish a website
+The workflow writes in the repository of the website with a deploy key, that is stored as a secret of this repository:
+
+| Website | Repository | Secret |
+|---|---|---|
+| `fm` | `fmfactlabel/fmfactlabel.github.io` | `FM_WEBSITE_DEPLOY_KEY` |
+| `uml` | `umlfactlabel/umlfactlabel.github.io` | `UML_WEBSITE_DEPLOY_KEY` |
+
+1. In the organization of the website, *Settings > Member privileges > Deploy keys*: *Enabled*.
+2. For instance, for `fm`:
+
+```
+ssh-keygen -t ed25519 -N "" -C "factlabel workflow" -f ~/fm_website_key
+gh repo deploy-key add ~/fm_website_key.pub -R fmfactlabel/fmfactlabel.github.io --allow-write --title "factlabel workflow"
+gh secret set FM_WEBSITE_DEPLOY_KEY -R fmfactlabel/factlabel < ~/fm_website_key
+rm ~/fm_website_key ~/fm_website_key.pub
+```
+If the access of GitHub CLI is revoked, GitHub also removes the key, and this has to be repeated.
 
 ## Development
 With [uv](https://docs.astral.sh/uv/):
@@ -43,26 +161,3 @@ The same website, but the analysis runs in the browser, in a Web Worker, and onl
 - `python -m http.server -d dist/fm 8000` to try it in http://127.0.0.1:8000
 
 The packages have the versions of [uv.lock](uv.lock), those of this repository are built from the current code, and those that need WebAssembly are in [web/fm/site.json](web/fm/site.json). To test it in Node with the reference models: `npm install` in `tests/browser` and `node tests/browser/run.mjs dist/fm`.
-
-### Publishing the website
-The workflow [Website](.github/workflows/website.yml) exports and tests the browser version on every push. When it is run by hand, the option *publish* chooses a website to publish:
-
-| *publish* | Website | Repository | Secret |
-|---|---|---|---|
-| `fm` | https://fmfactlabel.github.io/app/ | `fmfactlabel/fmfactlabel.github.io`, only the `app` folder | `FM_WEBSITE_DEPLOY_KEY` |
-| `uml` | https://umlfactlabel.github.io/ | `umlfactlabel/umlfactlabel.github.io`, all but its `README.md` | `UML_WEBSITE_DEPLOY_KEY` |
-
-For instance, `gh workflow run website.yml -f publish=uml`. Once per website, before the first time:
-
-1. `ssh-keygen -t ed25519 -N "" -f website_key`
-2. In the repository of the website, *Settings > Deploy keys*: add `website_key.pub` with write access.
-3. In this repository, *Settings > Secrets and variables > Actions*: add `website_key` as the secret of the table.
-4. Remove both files.
-
-### New version of a package
-For instance, of `fmfactlabel`:
-
-1. Update the version in `packages/fmfactlabel/pyproject.toml`, and run `uv lock`. Describe the changes in its [changelog](packages/fmfactlabel/CHANGELOG.md).
-2. Run the tests.
-3. Publish the packages, first `factlabel` if it has changed: `uv build --package fmfactlabel` and `uv publish`.
-4. Publish the website.

@@ -75,6 +75,15 @@ ExecStart=/var/www/fmfactlabel/env/bin/gunicorn --chdir server --workers 3 --thr
 WantedBy=multi-user.target
 ```
 
+### Update
+In the folder of the repository, with the environment activated:
+
+```
+git pull
+pip install --upgrade ./packages/factlabel "./packages/fmfactlabel[web]"
+sudo systemctl restart fmfactlabel
+```
+
 ### Update from version 1.8 or older
 1. Update the code and the dependencies: `git pull` and `pip install --upgrade ./packages/factlabel "./packages/fmfactlabel[web]"`
 2. The application is now `flask_app:app`, in the `server` folder: replace the `ExecStart` line of the service with the one above.
