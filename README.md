@@ -6,7 +6,7 @@ Fact labels of software models: a summary of their metrics, similar to the [nutr
 |---|---|
 | [packages/factlabel](packages/factlabel/) | Generic core, independent of the kind of model (in progress). |
 | [packages/fmfactlabel](packages/fmfactlabel/) | FM Fact Label: metrics and analysis of feature models with [Flamapy](https://www.flamapy.org/). Published in PyPI. |
-| [server](server/) | Flask server, Docker image and deployment guide. |
+| [server](server/) | Flask server and deployment guide. |
 | [web/fm](web/fm/) | Web application of FM Fact Label, for the server and for the browser alone (Pyodide). |
 | [tests](tests/) | Tests that involve several parts. |
 | [docs](docs/) | Images, video and diagrams. |
