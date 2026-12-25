@@ -2,8 +2,8 @@
     <div class="card border-0 mb-4 bg-light">
         <div class="card-body">
             <h5 class="fw-bold"><i class="fa-solid fa-code-branch me-2"></i>Current Version</h5>
-            <p class="mb-1">Version: <span id="app-version" class="badge bg-primary"></span></p>
-            <p class="small text-muted">See <a href="https://github.com/fmfactlabel/fm_characterization/blob/main/CHANGELOG.md" target="_blank" class="text-decoration-none"><b>changelog</b></a>.</p>
+            <p class="mb-1">Version: <span class="badge bg-primary">{{ config.version }}</span></p>
+            <p class="small text-muted">See <a href="https://github.com/fmfactlabel/factlabel/blob/main/packages/fmfactlabel/CHANGELOG.md" target="_blank" class="text-decoration-none"><b>changelog</b></a>.</p>
         </div>
     </div>
 
@@ -16,9 +16,16 @@
                 <strong>Science of Computer Programming (SCP)</strong>. 2025. 
                 DOI: <a href="https://doi.org/10.1016/j.scico.2024.103214" target="_blank">10.1016/j.scico.2024.103214</a>
             </p>
-            <button type="button" class="btn btn-outline-primary btn-sm" onclick="copyBibTeX()">
-                <i class="fa-regular fa-copy me-1"></i> Copy BibTex
+            <button type="button" class="btn btn-outline-primary btn-sm" data-copy="#bibtex">
+                <i class="fa-regular fa-copy me-1"></i> Copy BibTeX
             </button>
+            {% raw %}<pre id="bibtex" hidden>@article{Horcas2025FMFactLabel,
+  author  = {Jos{\'e} Miguel Horcas and Jos{\'e} A. Galindo and Lidia Fuentes and David Benavides},
+  title   = {{FM Fact Label}},
+  journal = {Science of Computer Programming},
+  year    = {2025},
+  doi     = {10.1016/j.scico.2024.103214}
+}</pre>{% endraw %}
         </div>
     </div>
 

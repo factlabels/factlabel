@@ -12,6 +12,7 @@ dev = [
     "fmfactlabel[web]",
     "build",
     "pytest",
+    "pyodide-http",  # only for the browser version
 ]
 
 [tool.pytest.ini_options]

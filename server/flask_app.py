@@ -13,21 +13,21 @@ from werkzeug.utils import secure_filename
 
 import fmfactlabel
 from factlabel import Service
+from website import Website
 
 
-WEB = pathlib.Path(__file__).resolve().parent.parent / 'web'
 MAX_UPLOAD_BYTES = 50 * 2**20
 LOGGER = logging.getLogger(__name__)
 
 routes = flask.Blueprint('routes', __name__)
 
 
-def create_app(service: Service, web_folder: pathlib.Path) -> flask.Flask:
+def create_app(service: Service, website: Website) -> flask.Flask:
     """The web application of a kind of model: its service and its pages."""
-    application = flask.Flask(__name__, static_url_path='', static_folder=web_folder,
-                              template_folder=web_folder)
+    application = flask.Flask(__name__, static_folder=None)
     application.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_BYTES
     application.extensions['service'] = service
+    application.extensions['website'] = website
     application.register_blueprint(routes)
     CORS(application)
     return application
@@ -39,17 +39,23 @@ def current_service() -> Service:
 
 @routes.route('/', methods=['GET'])
 def index():
-    return flask.render_template('index.html', data={})
+    return flask.current_app.extensions['website'].index()
+
+
+@routes.route('/static/<path:path>', methods=['GET'])
+def static(path):
+    return flask.send_from_directory(
+        flask.current_app.extensions['website'].static_folder(path), path)
 
 
 @routes.route('/', methods=['POST'])
-def upload_fm():
-    fm_file = flask.request.files.get('inputFM')
-    if not fm_file or not fm_file.filename:
+def upload_model():
+    model_file = flask.request.files.get('inputModel')
+    if not model_file or not model_file.filename:
         return flask.jsonify({'error': 'Model not provided.'}), 400
     # The request is not available in the thread that does the work.
-    content = fm_file.read()
-    filename = fm_file.filename
+    content = model_file.read()
+    filename = model_file.filename
     form = flask.request.form.to_dict()
     light_fact_label = 'lightFactLabel' in form
     service = current_service()
@@ -118,7 +124,7 @@ def stream(task):
 
 
 # One application for each website: gunicorn flask_app:app
-app = create_app(fmfactlabel.service, WEB / 'fm')
+app = create_app(fmfactlabel.service, Website('fm'))
 
 
 if __name__ == '__main__':

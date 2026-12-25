@@ -1,0 +1,13 @@
+{
+  "name": "factlabel-ui",
+  "private": true,
+  "description": "Web interface shared by the fact labels",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

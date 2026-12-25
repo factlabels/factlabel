@@ -1,0 +1,24 @@
+{
+  "title": "FM Fact Label",
+  "description": "FM Characterization Fact Label",
+  "service": "fmfactlabel",
+  "model": {
+    "tab": "Upload FM",
+    "label": "Feature Model file (.uvl)",
+    "accept": ".uvl",
+    "missing": "A .uvl file is required to generate the label."
+  },
+  "analytics": "G-ETY3FZE13S",
+  "rules_before": ["Compound features", "Root feature", "Features in constraints", "Configurations"],
+  "browser": {
+    "pyodide_packages": ["python-sat"],
+    "wheels": ["ply", "antlr4-python3-runtime", "astutils", "dd", "graphviz", "afmparser", "uvlparser",
+               "flamapy-fw", "flamapy-fm", "flamapy-sat", "flamapy-z3", "flamapy-bdd"],
+    "files": [
+      {
+        "url": "https://files.pythonhosted.org/packages/be/0d/39cfeb73dafdc22000e5e915abe7d1e3f238710a32f0531b23b77f80608a/z3_solver-5.3.3.0-py3-none-pyemscripten_2026_0_wasm32.whl",
+        "sha256": "9381d9516345f53b21a8f4df243c5d608e9625aac658c3fb3975457bad260f60"
+      }
+    ]
+  }
+}

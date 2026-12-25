@@ -1,0 +1,8 @@
+{
+  "name": "browser-tests",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pyodide": "314.0.8"
+  }
+}

@@ -120,7 +120,7 @@ The tool offers a web service to upload the feature model and its metadata via a
   - `fm_structure.py` traverses the model and `fm_solvers.py` calls the solvers, once for all the metrics.
   - `fm_reader.py` reads the formats.
 - [tests](tests/): the tests, with the feature models that they use and their reference results.
-- [web/fm](../../web/fm/): the client side. [FMFactLabel.ts](../../web/fm/src/FMFactLabel.ts) builds the visualization with [D3.js](https://d3js.org/).
+- [web/ui](../../web/ui/): the client side. [FactLabelChart.ts](../../web/ui/src/FactLabelChart.ts) builds the visualization with [D3.js](https://d3js.org/). What is specific to this application is in [web/fm](../../web/fm/).
 - [server/flask_app.py](../../server/flask_app.py): the [Flask](https://flask.palletsprojects.com/) server.
 - [docs/fm](../../docs/fm/): the images and videos of this file.
 

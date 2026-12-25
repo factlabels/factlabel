@@ -19,6 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FMCharacterization`: the light label is `light` instead of `light_fact_label`, and the metadata are changed with `set_metadata(author=...)`.
 - Errors are `factlabel.FactLabelError` instead of `FlamaException`.
 
+- The browser version uses Python 3.14 (Pyodide 314) and Z3 5.3, and downloads 8 MB of packages instead of 20. It is generated with a command, and no longer kept in the repository.
+
+### Fixed
+
+- The button to copy the BibTeX reference.
+- The browser version showed the internal trace of the errors, instead of their message.
+- The link of a reference that is only a DOI.
+
+### Security
+
+- The names of a model or of a JSON file could run code in the page when its metrics were opened.
+
 ### Removed
 
 - The classes `FMMetadata`, `FMMetrics`, `FMAnalysis`, `FMProperty`, `FMPropertyMeasure` and `FMProperties`. The metrics are in `feature_models.properties`.

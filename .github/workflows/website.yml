@@ -1,0 +1,62 @@
+# Builds and tests the version of FM Fact Label that runs in the browser. To publish it in
+# https://fmfactlabel.github.io/app/, run it by hand with the option "publish".
+name: Website
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish it in fmfactlabel.github.io
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The compiled TypeScript is up to date
+        run: |
+          npm ci --ignore-scripts --prefix web/ui
+          npm run build --prefix web/ui
+          git diff --exit-code -- web/ui/static/js
+      - run: uv sync --locked
+      - run: uv run python server/website.py fm dist/fm
+      - name: It gives the reference results
+        run: |
+          npm ci --ignore-scripts --prefix tests/browser
+          node tests/browser/run.mjs dist/fm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fm
+          path: dist/fm
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: fmfactlabel/fmfactlabel.github.io
+          ssh-key: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+      - run: git rm -rq --ignore-unmatch app
+      - uses: actions/download-artifact@v4
+        with:
+          name: fm
+          path: app
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app
+          git diff --cached --quiet || git commit -m "Publish FM Fact Label from factlabel@${GITHUB_SHA::7}"
+          git push

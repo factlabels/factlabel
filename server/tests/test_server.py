@@ -41,7 +41,7 @@ def events(response):
 
 def upload(client, filename, **form):
     with open(MODELS / 'Pizzas.uvl', 'rb') as file:
-        return events(client.post('/', data={'inputFM': (file, filename), **form}))
+        return events(client.post('/', data={'inputModel': (file, filename), **form}))
 
 
 def test_upload_reports_progress_and_result(client):
@@ -49,9 +49,9 @@ def test_upload_reports_progress_and_result(client):
     percentages = [e['p'] for e in received if e['type'] == 'progress']
     assert percentages == sorted(percentages) and len(percentages) > 4
     data = received[-1]['data']
-    metadata = {p['name']: p['value'] for p in data['JSON_CHARACTERIZATION']['metadata']}
+    metadata = {p['name']: p['value'] for p in data['label']['metadata']}
     assert received[-1]['type'] == 'final'
-    assert (data['FM_NAME'], metadata['Author'], metadata['Year']) == ('Pizzas', 'Ada', '2026')
+    assert (data['name'], metadata['Author'], metadata['Year']) == ('Pizzas', 'Ada', '2026')
 
 
 @pytest.mark.parametrize('filename', ['../../escaped.uvl', '/tmp/escaped.uvl'])
@@ -76,7 +76,7 @@ def test_saved_label_can_be_loaded_again(client, tmp_path):
     path.write_text(json.dumps(data), encoding='utf-8')
     with open(path, 'rb') as file:
         received = events(client.post('/uploadJSON', data={'inputCharacterization': (file, 'l.json')}))
-    assert received[-1]['data']['JSON_CHARACTERIZATION'] == data
+    assert received[-1]['data']['label'] == data
     with pytest.raises(ValueError):
         service.load_characterization([1, 2])
 
@@ -84,7 +84,7 @@ def test_saved_label_can_be_loaded_again(client, tmp_path):
 def test_from_url(client, models_url):
     received = events(client.post('/fromURL', json={'url': f'{models_url}/Pizzas.uvl?token=x'}))
     assert received[-1]['type'] == 'final'
-    assert received[-1]['data']['FM_NAME'] == 'Pizzas'
+    assert received[-1]['data']['name'] == 'Pizzas'
     assert FMCharacterization.from_url(f'{models_url}/Truck.uvl').name == 'Truck'
 
 

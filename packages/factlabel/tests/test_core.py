@@ -180,9 +180,9 @@ def test_dataset_errors(tmp_path):
 def test_saved_labels(tmp_path):
     service = Service(TaskLabel)
     data = TaskLabel.from_model(['a'], 'one').to_json()
-    assert service.load_characterization(data)['FM_NAME'] == 'one'
+    assert service.load_characterization(data)['name'] == 'one'
     previous = {key: value for key, value in data.items() if key not in ('schema', 'kind')}
-    assert service.load_characterization(previous)['JSON_CHARACTERIZATION'] == previous
+    assert service.load_characterization(previous)['label'] == previous
     with pytest.raises(ValueError, match='of a feature model, not of a task list'):
         service.load_characterization(data | {'kind': 'feature model'})
     with pytest.raises(ValueError, match='not a fact label'):

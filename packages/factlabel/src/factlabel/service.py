@@ -59,6 +59,6 @@ class Service:
 
 def _result(data: dict[str, Any]) -> dict[str, Any]:
     name = next((p['value'] for p in data['metadata'] if p['name'] == 'Name'), None)
-    return {'FM_NAME': name or 'Unnamed',
-            'JSON_CHARACTERIZATION': data,
-            'TXT_CHARACTERIZATION': json_to_text(data)}
+    return {'name': name or 'Unnamed',
+            'label': data,
+            'text': json_to_text(data)}

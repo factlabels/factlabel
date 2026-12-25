@@ -28,7 +28,7 @@ def features_with_long_names(s: Structure) -> list[str]:
 - **Ratio:** a list has the ratio over its parent, when the parent is also a list. If the whole is another metric, say it with `ratio_of`.
 - **`needs`:** what the function receives. By default, the model.
 
-Then generate the reference results again, review the differences and build the wheel of the browser version (see the [README](../README.md)). The web needs no change.
+Then generate the reference results again and review the differences (see the [README](../README.md)). The web needs no change.
 
 ## Sharing an expensive computation
 A resource is computed once per label, only if some metric needs it. See [fm_solvers.py](../packages/fmfactlabel/src/fmfactlabel/fm_solvers.py):
@@ -62,7 +62,7 @@ The percentages go from 40 to 95 in `analysis`. What may take long has to run wi
    service = Service(PetriNetLabel)
    ```
 
-3. Its website: `create_app(service, folder_of_its_pages)`, in [server/flask_app.py](../server/flask_app.py).
+3. Its website: `web/<name>` with its `site.json`, its `about.html` and its icon, as [web/fm](../web/fm/), and `create_app(service, Website('<name>'))`, as in [server/flask_app.py](../server/flask_app.py). The forms, the label, the progress and the export are in [web/ui](../web/ui/), shared by all.
 
 [The tests of the core](../packages/factlabel/tests/test_core.py) have a complete kind in a few lines.
 
