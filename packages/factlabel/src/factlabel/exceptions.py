@@ -1,15 +1,6 @@
 class FactLabelError(Exception):
-    """Base exception for all errors related to FactLabel processing."""
-    ...
+    """Base of the errors of this package. Their messages are for the user."""
 
-class ProviderError(FactLabelError):
-    """Base exception for all errors related to MetricProvider processing."""
-    ...
 
-class ModelLoadError(ProviderError):
-    """Exception for errors related to model loading."""
-    ...
-
-class MetricComputationError(ProviderError):
-    """Exception for errors related to metric computation."""
-    ...
+class ModelReadError(FactLabelError):
+    """The model could not be read or downloaded."""

@@ -1,0 +1,167 @@
+import asyncio
+from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable, Iterable, Optional
+
+from .exceptions import FactLabelError, ModelReadError
+from .properties import Property, Section
+
+# on_progress(percentage, message, detail)
+Progress = Callable[..., None]
+
+
+class _Unavailable:
+    def __repr__(self) -> str:
+        return 'UNAVAILABLE'
+
+
+# What a resource returns when it could not be computed (too expensive, not applicable...): the
+# metrics that need it are left out of the label. A metric may also return it.
+UNAVAILABLE = _Unavailable()
+
+
+@dataclass(frozen=True, eq=False)
+class Resource:
+    """Something expensive that several metrics share: it is computed once per model."""
+    name: str
+    compute: Callable[['Context'], Awaitable[Any]] = field(repr=False)
+
+
+class Context:
+    """The computation of the label of one model. The resources receive it."""
+
+    def __init__(self, model: Any, light: bool = False,
+                 on_progress: Optional[Progress] = None) -> None:
+        self.model = model
+        self.light = light  # the user prefers a fast label without the expensive metrics
+        self._on_progress = on_progress
+        self._message = ''
+        self._results: dict[Resource, Any] = {}
+
+    async def get(self, resource: Resource) -> Any:
+        """The result of the resource, computed the first time."""
+        if resource not in self._results:
+            self._results[resource] = await resource.compute(self)
+        return self._results[resource]
+
+    async def start(self, percentage: int, message: str) -> None:
+        self._message = message
+        await self._report(percentage)
+
+    async def report(self, percentage: int, detail: str) -> None:
+        """Tell the user what is being done, before doing it."""
+        await self._report(percentage, detail)
+
+    async def _report(self, percentage: int, *detail: str) -> None:
+        if self._on_progress:
+            self._on_progress(percentage, self._message, *detail)
+            await asyncio.sleep(0)  # lets the browser repaint
+
+
+async def _model(context: Context) -> Any:
+    return context.model
+
+
+class ModelKind:
+    """A kind of model (feature model, UML...): how it is read and the metrics that it has.
+
+        petri_nets = ModelKind('Petri net', {'.pnml': read_pnml})
+
+        @petri_nets.metric('Places', 'Places of the net.')
+        def places(net):
+            return [place.name for place in net.places]
+
+    The label has the metrics in the order in which they are declared.
+    """
+
+    def __init__(self, name: str, readers: dict[str, Callable[[str], Any]]) -> None:
+        self.name = name
+        self.readers = readers
+        self.model = Resource('model', _model)
+        self._properties: dict[str, Property] = {}
+        for field_name, description in (
+                ('Name', f'Name of the {name}.'),
+                ('Description', f'Description of the {name}.'),
+                ('Author', f'Author of the {name}'),
+                ('Year', f'Year of creation of the {name}'),
+                ('Reference', f'Main paper for reference or DOI of the {name}'),
+                ('Tags', f'Tags or keywords that identify the {name}.'),
+                ('Domain', f'Domain of the {name}.')):
+            self._add(Property(field_name, description, Section.METADATA))
+
+    def __repr__(self) -> str:
+        return f'ModelKind({self.name!r})'
+
+    @property
+    def properties(self) -> list[Property]:
+        return list(self._properties.values())
+
+    @property
+    def fields(self) -> list[str]:
+        """The metadata that the user writes, because it is not in the model."""
+        return [p.name for p in self.properties if p.compute is None]
+
+    def section(self, section: Section) -> list[Property]:
+        return [p for p in self.properties if p.section is section]
+
+    def resource(self, compute: Callable[[Context], Awaitable[Any]]) -> Resource:
+        """Decorator: an async function of the context whose result several metrics need."""
+        return Resource(compute.__name__, compute)
+
+    def metadata(self, name: str, description: str, **options: Any) -> Callable:
+        """Decorator, as `metric`, for the metadata that can be obtained from the model."""
+        return self._declare(Section.METADATA, name, description, **options)
+
+    def metric(self, name: str, description: str, **options: Any) -> Callable:
+        """Decorator: a function that computes a structural metric.
+
+        The function receives the results of the resources in `needs`, by default only the model,
+        and returns a value (see `values`). It becomes a `Property`, to be used as:
+          parent: the metric under which this one is shown.
+          ratio_of: the metric with the whole of which this one is a part. By default the
+            parent. There is only a ratio when both are lists.
+        """
+        return self._declare(Section.METRICS, name, description, **options)
+
+    def analysis(self, name: str, description: str, **options: Any) -> Callable:
+        """Decorator, as `metric`, for the metrics about the semantics of the model."""
+        return self._declare(Section.ANALYSIS, name, description, **options)
+
+    def _declare(self, section: Section, name: str, description: str,
+                 parent: Optional[Property] = None, ratio_of: Optional[Property] = None,
+                 needs: Optional[Iterable[Resource]] = None) -> Callable:
+        def declare(compute: Callable[..., Any]) -> Property:
+            return self._add(Property(name, description, section, parent, ratio_of or parent,
+                                      tuple(needs) if needs is not None else (self.model,),
+                                      compute))
+        return declare
+
+    def _add(self, new: Property) -> Property:
+        if new.name in self._properties:
+            raise ValueError(f'The {self.name} already has a property called {new.name!r}.')
+        for related in (new.parent, new.ratio_of):
+            if related is not None and self._properties.get(related.name) is not related:
+                raise ValueError(f'{related.name!r}, used by {new.name!r}, is not a property '
+                                 f'of the {self.name}.')
+        self._properties[new.name] = new
+        return new
+
+    def reads(self, filename: str) -> bool:
+        return self._reader(filename) is not None
+
+    def _reader(self, filename: str) -> Optional[Callable[[str], Any]]:
+        suffixes = [s for s in self.readers if filename.lower().endswith(s)]
+        return self.readers[max(suffixes, key=len)] if suffixes else None
+
+    def read(self, path: str) -> Any:
+        """The model in the file. The error does not reveal the folders of the server."""
+        filename = path.replace('\\', '/').rpartition('/')[2]
+        reader = self._reader(filename)
+        try:
+            if reader is None:
+                raise FactLabelError(
+                    f"Unsupported file format. It has to be: {', '.join(self.readers)}")
+            return reader(path)
+        except Exception as error:
+            message = str(error).replace(path, filename)
+            raise ModelReadError(
+                f'Error reading {self.name} from {filename}: {message}') from error

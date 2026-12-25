@@ -1,0 +1,140 @@
+import asyncio
+import json
+import tempfile
+from typing import Any, ClassVar, Optional
+
+from . import files
+from .kind import UNAVAILABLE, Context, ModelKind, Progress
+from .properties import Measure, Property, Section
+
+SCHEMA_VERSION = 1
+
+_STEPS = {
+    Section.METADATA: (20, 'Generating metadata...'),
+    Section.METRICS: (30, 'Obtaining structural metrics...'),
+    Section.ANALYSIS: (40, 'Obtaining analytical metrics...'),
+}
+
+
+class FactLabel:
+    """The fact label of a model. Each kind of model has its subclass, which only sets `kind`."""
+
+    kind: ClassVar[ModelKind]
+
+    def __init__(self, measures: list[Measure]) -> None:
+        self.measures = {measure.property.name: measure for measure in measures}
+
+    def __getitem__(self, name: str) -> Measure:
+        return self.measures[name]
+
+    def __contains__(self, name: str) -> bool:
+        return name in self.measures
+
+    @property
+    def name(self) -> str:
+        return self['Name'].value
+
+    def set_metadata(self, **fields: Optional[str]) -> None:
+        """set_metadata(author='Ada', year='2026')"""
+        properties = {p.name.lower(): p for p in self.kind.properties if p.compute is None}
+        for field, value in fields.items():
+            if field not in properties:
+                raise ValueError(f'{field} is not one of {", ".join(properties)}.')
+            self.measures[properties[field].name] = Measure(properties[field], value)
+
+    @classmethod
+    async def from_model_async(cls, model: Any, name: str, light: bool = False,
+                               on_progress: Optional[Progress] = None) -> 'FactLabel':
+        context = Context(model, light, on_progress)
+        values: dict[Property, Any] = {}
+        for section, (percentage, message) in _STEPS.items():
+            await context.start(percentage, message)
+            for prop in cls.kind.section(section):
+                value = await _compute(prop, context)
+                if value is not UNAVAILABLE:
+                    values[prop] = value
+        await context.report(95, 'Finishing')
+        label = cls([Measure(prop, value, _ratio(prop, values))
+                     for prop, value in values.items()])
+        label.set_metadata(name=name)
+        return label
+
+    @classmethod
+    async def from_path_async(cls, path: str, light: bool = False,
+                              on_progress: Optional[Progress] = None) -> 'FactLabel':
+        if on_progress:
+            on_progress(10, f'Reading {cls.kind.name}...')
+            await asyncio.sleep(0)
+        model = cls.kind.read(path)
+        return await cls.from_model_async(model, files.model_name(path), light, on_progress)
+
+    @classmethod
+    async def from_url_async(cls, url: str, light: bool = False,
+                             on_progress: Optional[Progress] = None) -> 'FactLabel':
+        if on_progress:
+            on_progress(5, f'Downloading {cls.kind.name}...')
+            await asyncio.sleep(0)
+        with tempfile.TemporaryDirectory() as folder:
+            return await cls.from_path_async(files.download(url, folder), light, on_progress)
+
+    @classmethod
+    def from_model(cls, model: Any, name: str, light: bool = False) -> 'FactLabel':
+        return asyncio.run(cls.from_model_async(model, name, light))
+
+    @classmethod
+    def from_path(cls, path: str, light: bool = False) -> 'FactLabel':
+        return asyncio.run(cls.from_path_async(path, light))
+
+    @classmethod
+    def from_url(cls, url: str, light: bool = False) -> 'FactLabel':
+        return asyncio.run(cls.from_url_async(url, light))
+
+    def to_json(self) -> dict[str, Any]:
+        return header(self.kind) | {
+            section.value: [measure.to_json() for measure in self.measures.values()
+                            if measure.property.section is section]
+            for section in Section}
+
+    def to_json_str(self) -> str:
+        return json.dumps(self.to_json(), indent=4, ensure_ascii=False)
+
+    def to_json_file(self, path: str) -> None:
+        with open(path, 'w', encoding='utf-8') as file:
+            file.write(self.to_json_str())
+
+    def __str__(self) -> str:
+        return json_to_text(self.to_json())
+
+
+def header(kind: ModelKind) -> dict[str, Any]:
+    """What identifies a saved label, for the versions to come."""
+    return {'schema': SCHEMA_VERSION, 'kind': kind.name}
+
+
+async def _compute(prop: Property, context: Context) -> Any:
+    if prop.compute is None:
+        return None
+    arguments = [await context.get(resource) for resource in prop.needs]
+    if any(argument is UNAVAILABLE for argument in arguments):
+        return UNAVAILABLE
+    return prop.compute(*arguments)
+
+
+def _ratio(prop: Property, values: dict[Property, Any]) -> Optional[float]:
+    part, whole = values[prop], values.get(prop.ratio_of)
+    if not isinstance(part, (list, tuple)) or not isinstance(whole, (list, tuple)):
+        return None
+    return len(part) / len(whole) if whole else 0.0
+
+
+def json_to_text(data: dict[str, Any]) -> str:
+    """The text version of a label, also of one that was saved by a previous version."""
+    lines = []
+    for section in Section:
+        lines.append(section.name)
+        for entry in data[section.value]:
+            value = entry['size'] if entry.get('size') is not None else entry.get('value')
+            ratio = entry.get('ratio')
+            lines.append(' ' * entry.get('level', 0) + f"{entry['name']}: {value}"
+                         + (f' ({round(ratio * 100, 2)}%)' if ratio is not None else ''))
+    return '\n'.join(lines)
