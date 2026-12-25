@@ -14,6 +14,7 @@ import math
 import time
 import warnings
 from dataclasses import dataclass, field, replace
+from fractions import Fraction
 from typing import Any, Callable, Optional
 
 import z3
@@ -23,6 +24,8 @@ from flamapy.core.isolation import IsolatedCall, processes_available, shares_mem
 from flamapy.core.models.language_level import MajorLevel
 from flamapy.metamodels.bdd_metamodel import MANIFEST as BDD_MANIFEST
 from flamapy.metamodels.bdd_metamodel import operations as bdd_operations
+from flamapy.metamodels.bdd_metamodel.operations.bdd_product_distribution import (
+    descriptive_statistics)
 from flamapy.metamodels.bdd_metamodel.transformations import FmToBDD
 from flamapy.metamodels.fm_metamodel import operations as fm_operations
 from flamapy.metamodels.fm_metamodel.models import FeatureModel, FeatureType
@@ -72,9 +75,20 @@ class TypedAnswers:
 
 @dataclass(frozen=True)
 class Exact:
-    """The number of configurations of the whole model, without a solver."""
+    """The configurations of the whole model, with the values of its types and all its
+    constraints. What took too long is None."""
     configurations: int
-    of_feature: Any  # those that select each one: dict[str, int], or None if it took too long
+    of_feature: Optional[dict[str, int]] = None  # those that select each one
+    by_size: Optional[list[int]] = None          # those with 0, 1, 2... selected features
+
+
+@dataclass(frozen=True)
+class Commonality:
+    """How the features are distributed among the configurations."""
+    unique: list[str]         # in a single configuration
+    pure_optional: list[str]  # in half of them
+    homogeneity: float
+    statistics: Any           # of the number of features: dict[str, float], or UNAVAILABLE
 
 
 @dataclass(frozen=True)
@@ -94,6 +108,14 @@ def _answers(features: list[str], valid: bool, backbone: dict[str, list[str]],
 @feature_models.resource
 async def is_boolean(context: Context) -> bool:
     return (await context.get(language)).major == MajorLevel.BOOLEAN
+
+
+@feature_models.resource
+async def is_logical(context: Context) -> bool:
+    """Whether the Boolean part is the whole model: there are no other values nor constraints."""
+    return await context.get(is_boolean) or (
+        all(f.feature_type == FeatureType.BOOLEAN for f in context.model.get_features())
+        and all(c.is_logical for c in (await context.get(structure)).constraints))
 
 
 @feature_models.resource
@@ -130,7 +152,8 @@ async def bdd(context: Context) -> Any:
             context.out_of_time = True
             LOGGER.warning('The feature model is too large to build its BDD in the browser.')
             return UNAVAILABLE
-    return await run_limited(context, 50, 'BDD analysis', bdd_metrics, context.model)
+    return await run_limited(context, 50, 'BDD analysis', bdd_metrics, context.model,
+                             await context.get(is_logical))
 
 
 @feature_models.resource
@@ -168,7 +191,10 @@ async def exact_configurations(context: Context) -> Any:
     # For a Boolean model, SAT has already said what the features are.
     exact = await run_limited(context, 50, 'Counting configurations', exact_count, context.model,
                               seconds, not boolean)
-    return exact or UNAVAILABLE
+    if exact is UNAVAILABLE or exact is None:
+        return UNAVAILABLE
+    context.out_of_time |= not boolean and exact.by_size is None
+    return exact
 
 
 @feature_models.resource
@@ -194,7 +220,7 @@ async def smt(context: Context) -> Any:
             others.append(asyncio.ensure_future(_typed_answers(context)))
         exact = await counting
         if exact is not UNAVAILABLE and exact.of_feature is not None:
-            return TypedAnswers(_answers_of(context.model, exact), {})
+            return TypedAnswers(_answers_of(context.model, exact, exact.of_feature), {})
         return await (others[1] if len(others) > 1 else _typed_answers(context))
     finally:
         # Z3, if it is not needed; and everything, if the analysis is cancelled.
@@ -206,8 +232,8 @@ async def smt(context: Context) -> Any:
         await asyncio.gather(*unneeded, return_exceptions=True)
 
 
-def _answers_of(model: FeatureModel, exact: Exact) -> Answers:
-    total, of_feature = exact.configurations, exact.of_feature
+def _answers_of(model: FeatureModel, exact: Exact, of_feature: dict[str, int]) -> Answers:
+    total = exact.configurations
     return _answers(
         list(of_feature), total > 0,
         {'core': [f for f, n in of_feature.items() if n == total and total],
@@ -263,22 +289,60 @@ async def space(context: Context) -> Space:
     unbounded += [f for f, b in bounds.items() if not b['bounded'] and f not in unbounded]
     if unbounded:
         return Space(Count(math.inf), unbounded)
-    return Space(await _enumerate_configurations(context, boolean.value, bounds))
+    enumerated = await context.get(enumeration)
+    return Space(Count(estimate_configurations(boolean.value, bounds), '≈')
+                 if enumerated is UNAVAILABLE else Count(enumerated.configurations))
 
 
-async def _enumerate_configurations(context: Context, boolean: int,
-                                    bounds: dict[str, dict[str, Any]]) -> Count:
-    """The exact number if there are few configurations, else an estimate from the domains.
+@feature_models.resource
+async def enumeration(context: Context) -> Any:
+    """The Exact of a model that cannot be counted without a solver, if it has few configurations.
+    Otherwise, UNAVAILABLE.
 
     The estimate looks at the values of the types and not only at the Boolean configurations:
     a model with a single Boolean configuration may have millions of values to enumerate.
     """
-    estimation = Count(estimate_configurations(boolean, bounds), '≈')
-    if estimation.value > MAX_Z3_ENUMERATION:
-        return estimation
-    exact = await run_limited(context, 90, 'Counting configurations', z3_count,
-                              await context.get(z3_source), context.time_left)
-    return estimation if exact is UNAVAILABLE else Count(exact)
+    boolean, typed = await context.get(boolean_configurations), await context.get(smt)
+    if typed is UNAVAILABLE or typed.bounds is UNAVAILABLE or not all(
+            bound['bounded'] for bound in typed.bounds.values()):
+        return UNAVAILABLE
+    if estimate_configurations(boolean.value, typed.bounds) > MAX_Z3_ENUMERATION:
+        return UNAVAILABLE
+    return await run_limited(context, 90, 'Counting configurations', z3_enumeration,
+                             await context.get(z3_source), context.time_left)
+
+
+@feature_models.resource
+async def commonality(context: Context) -> Any:
+    """The Commonality of the whole model, or UNAVAILABLE."""
+    if not await context.get(is_boolean):
+        exact = await context.get(exact_configurations)
+        if exact is UNAVAILABLE:
+            exact = await context.get(enumeration)
+        if exact is not UNAVAILABLE:
+            return _commonality_of(exact)
+    if not await context.get(is_logical):
+        return UNAVAILABLE  # the BDD would ignore the values or some constraints
+    results = await context.get(bdd)
+    return UNAVAILABLE if results is UNAVAILABLE else results['commonality']
+
+
+@feature_models.resource
+async def size_statistics(context: Context) -> Any:
+    result = await context.get(commonality)
+    return UNAVAILABLE if result is UNAVAILABLE else result.statistics
+
+
+def _commonality_of(exact: Exact) -> Any:
+    total, of_feature = exact.configurations, exact.of_feature
+    if not total or of_feature is None:
+        return UNAVAILABLE
+    return Commonality(
+        unique=[f for f, n in of_feature.items() if n == 1],
+        pure_optional=[f for f, n in of_feature.items() if 2 * n == total],
+        homogeneity=float(Fraction(sum(of_feature.values()), total * len(of_feature))),
+        statistics=(UNAVAILABLE if exact.by_size is None
+                    else descriptive_statistics(exact.by_size)))
 
 
 def estimate_configurations(boolean: int, bounds: dict[str, dict[str, Any]]) -> int:
@@ -309,8 +373,9 @@ def z3_bounds(source: Any) -> dict[str, dict[str, Any]]:
     return _ask_z3(source, z3_operations.Z3AllFeatureBounds)[0]
 
 
-def z3_count(source: Any, seconds: float) -> int:
-    """As Z3ConfigurationsNumber, but it stops at the time limit also without processes, and the
+def z3_enumeration(source: Any, seconds: float) -> Exact:
+    """As Z3Configurations, but it does not keep them, it stops at the time limit also without
+    processes, and the
     time for each configuration does not grow with those already found: instead of forbidding them
     one by one, the values of each variable are tried in turn."""
     deadline = time.monotonic() + seconds
@@ -326,15 +391,21 @@ def z3_count(source: Any, seconds: float) -> int:
         return solver
 
     solver = new_solver(model.constraints)
+    of_feature = dict.fromkeys(model.features, 0)
+    by_size = [0] * (len(of_feature) + 1)
     if not has_solution(solver):
-        return 0
+        return Exact(0, of_feature, by_size)
     # The variables that make two configurations different.
     variables = [v for f in model.features.values() for v in (f.sel, f.val) if v is not None]
     # To look for infinite values in the solutions, they must have all the variables.
+    selections = {f.sel.get_id(): name for name, f in model.features.items()}
+    selected: list[str] = []  # in the configuration that is being decided
     has_reals = any(f.ftype == FeatureType.REAL for f in model.features.values())
     if not has_reals:
         fixed = _fixed_values(solver, variables)
         variables = [v for v in variables if v.get_id() not in fixed]
+        selected += [selections[i] for i, (_, value) in fixed.items()
+                     if i in selections and z3.is_true(value)]
         solver = new_solver([z3.simplify(z3.substitute(c, *fixed.values()))
                              for c in model.constraints])
         has_solution(solver)
@@ -349,6 +420,9 @@ def z3_count(source: Any, seconds: float) -> int:
             if has_reals:
                 unlimited.check_solution(solution)
             count += 1
+            by_size[len(selected)] += 1
+            for name in selected:
+                of_feature[name] += 1
             return
         variable = variables[depth]
         solver.push()
@@ -356,7 +430,12 @@ def z3_count(source: Any, seconds: float) -> int:
             value = solution.evaluate(variable, model_completion=True)
             solver.push()
             solver.add(variable == value)
+            is_selected = variable.get_id() in selections and z3.is_true(value)
+            if is_selected:
+                selected.append(selections[variable.get_id()])
             explore(depth + 1, solution)
+            if is_selected:
+                selected.pop()
             solver.pop()
             solver.add(variable != value)
             if not has_solution(solver):
@@ -365,7 +444,7 @@ def z3_count(source: Any, seconds: float) -> int:
         solver.pop()
 
     explore(0, solver.model())
-    return count
+    return Exact(count, of_feature, by_size)
 
 
 def _fixed_values(solver: Any, variables: list[Any]) -> dict[int, tuple[Any, Any]]:
@@ -389,32 +468,35 @@ def exact_count(model: FeatureModel, seconds: float, with_features: bool) -> Opt
     """None if the model has something that cannot be counted without a solver."""
     try:
         counter = ExactCounter(model, seconds)
-        configurations, of_feature = counter.count(), None
+        configurations = counter.count()
     except CannotCount as reason:
         LOGGER.info('%s', reason)
         return None
+    of_feature = by_size = None
     try:
         if with_features:
             of_feature = counter.count_with_each_feature()
-    except OperationTimeout:
-        pass
-    return Exact(configurations, of_feature)
+            by_size = counter.count_by_size()
+    except OperationTimeout as reason:
+        LOGGER.warning('%s', reason)
+    return Exact(configurations, of_feature, by_size)
 
 
-def bdd_metrics(model: FeatureModel) -> dict[str, Any]:
+def bdd_metrics(model: FeatureModel, with_commonality: bool) -> dict[str, Any]:
     """Every metric that needs a BDD, compiled once. Only plain data, to cross processes."""
     bdd_model = FmToBDD(model).transform()
-    probabilities = (
-        bdd_operations.BDDFeatureInclusionProbability().execute(bdd_model).get_result())
-    distribution = bdd_operations.BDDProductDistribution().execute(bdd_model)
-    return {
-        'configurations': (
-            bdd_operations.BDDConfigurationsNumber().execute(bdd_model).get_result()),
-        'unique': list(bdd_operations.BDDUniqueFeatures().execute(bdd_model).get_result()),
-        'pure_optional': [f for f, probability in probabilities.items() if probability == 0.5],
-        'homogeneity': bdd_operations.BDDHomogeneity().execute(bdd_model).get_result(),
-        'statistics': distribution.descriptive_statistics(),
-    }
+    results = {'configurations': (
+        bdd_operations.BDDConfigurationsNumber().execute(bdd_model).get_result())}
+    if with_commonality:
+        probabilities = (
+            bdd_operations.BDDFeatureInclusionProbability().execute(bdd_model).get_result())
+        distribution = bdd_operations.BDDProductDistribution().execute(bdd_model)
+        results['commonality'] = Commonality(
+            unique=list(bdd_operations.BDDUniqueFeatures().execute(bdd_model).get_result()),
+            pure_optional=[f for f, probability in probabilities.items() if probability == 0.5],
+            homogeneity=bdd_operations.BDDHomogeneity().execute(bdd_model).get_result(),
+            statistics=distribution.descriptive_statistics())
+    return results
 
 
 async def run_limited(context: Context, percentage: int, detail: str,

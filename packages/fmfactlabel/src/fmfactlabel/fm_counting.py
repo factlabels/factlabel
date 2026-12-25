@@ -157,10 +157,12 @@ class ExactCounter:
         self._cover: dict[str, int] = {}
         self._plans: dict[int, _Plan] = {}
         self._joins: dict[str, _Join] = {}
+        self._orders: dict[str, Sequence[int]] = {}  # those already known
         self._choices: dict[int, _Choice] = {}  # by the identifier of the relation
         self._place_sums()
         self._read_clauses()
         self._total: Optional[_Table] = None
+        self._selected = 1  # what the selection of a feature multiplies the number by
 
     def count(self) -> int:
         if self._total is None:
@@ -178,6 +180,23 @@ class ExactCounter:
         self._found = dict.fromkeys(self._features, 0)
         self._complete(self._model.root, dict.fromkeys(self._total.groups, 1))
         return self._found
+
+    def count_by_size(self) -> list[int]:
+        """The number of configurations with 0, 1, 2... selected features.
+
+        They are all in one integer, each one in its own bits: selecting a feature moves them, and
+        the rest of the count is the same. They do not overflow: a group with more configurations
+        than the whole model cannot be completed."""
+        width = self.count().bit_length() + 1
+        joins, choices = self._joins, self._choices
+        self._orders = {name: join.order for name, join in joins.items()}
+        self._joins, self._choices, self._selected = {}, {}, 1 << width
+        try:
+            packed = sum(self._table(self._model.root).groups.values())
+        finally:
+            self._joins, self._choices, self._selected, self._orders = joins, choices, 1, {}
+        mask = (1 << width) - 1
+        return [packed >> width * i & mask for i in range(len(self._features) + 1)]
 
     def _check_time(self) -> None:
         if time.monotonic() > self._deadline:
@@ -517,6 +536,8 @@ class ExactCounter:
             starts = [*sorted(bound, key=facts.__getitem__)[:MAX_STARTS]]
         orders = list(dict.fromkeys(
             (*free, *self._order(feature, parts, bound, start)) for start in starts))
+        if feature.name in self._orders:
+            orders = [tuple(self._orders[feature.name])]
         most_work = FIRST_ATTEMPT if len(orders) > 1 else None
         best = None
         while best is None:
@@ -557,9 +578,16 @@ class ExactCounter:
             work += len(table.groups) * len(other.groups)
             if most_work is not None and work >= most_work:
                 return None, work
-            tables.append(self._settle(self._product(table.groups, other.groups),
-                                       table.covered | other.covered, table.sums | other.sums,
-                                       table.clauses | other.clauses, is_root))
+            covered = table.covered | other.covered
+            sums, clauses = table.sums | other.sums, table.clauses | other.clauses
+            settler = self._settler(covered, sums, clauses, is_root)
+            if settler is not None and self._selected > 1:
+                plan = self._plan(covered)
+                tables.append(_Table(self._settled_product(table.groups, other.groups, settler),
+                                     covered, plan.sums, plan.clauses))
+            else:
+                tables.append(self._settle(self._product(table.groups, other.groups),
+                                           covered, sums, clauses, is_root))
         return tables, work
 
     def _own_groups(self, feature: Feature) -> Groups:
@@ -568,12 +596,13 @@ class ExactCounter:
         base = self._satisfied.get((name, True), 0) + sum(
             s.fixed[name] << s.shift for s in sums if name in s.fixed)
         if name not in self._domains:
-            return {base: 1}
+            return {base: self._selected}
         values = self._domains[name]
         sums = [s for s in sums if name in s.factor]
         if not sums:
-            return {base: len(values)} if values else {}
-        return {base + sum(s.factor[name] * v << s.shift for s in sums): 1 for v in values}
+            return {base: len(values) * self._selected} if values else {}
+        return {base + sum(s.factor[name] * v << s.shift for s in sums): self._selected
+                for v in values}
 
     def _relation(self, relation: Relation) -> _Table:
         """Choose between `card_min` and `card_max` children."""
@@ -632,6 +661,31 @@ class ExactCounter:
                 joined[(satisfied | b) + sums + more] += n * m
         for shift, mask, limit in self._limits:
             joined = {key: n for key, n in joined.items() if key >> shift & mask <= limit}
+        return joined
+
+    def _settled_product(self, left: Groups, right: Groups, settler: Settler) -> Groups:
+        """The same as settling the product, with fewer multiplications: for each group of the
+        left, those of the right that end in the same group are added first. It is faster when
+        the numbers are huge."""
+        joined: Groups = defaultdict(int)
+        bits = self._bits
+        split = [(b & bits, b & ~bits, m) for b, m in right.items()]
+        ends: dict[int, Optional[int]] = {}
+        for a, n in left.items():
+            self._check_time()
+            satisfied, sums = a & bits, a & ~bits
+            added: Groups = defaultdict(int)
+            for b, more, m in split:
+                key = (satisfied | b) + sums + more
+                if key not in ends:
+                    exceeds = any(key >> shift & mask > limit
+                                  for shift, mask, limit in self._limits)
+                    ends[key] = None if exceeds else settler(key)
+                end = ends[key]
+                if end is not None:
+                    added[end] += m
+            for end, m in added.items():
+                joined[end] += n * m
         return joined
 
     def _settle(self, groups: Groups, covered: int, sums: int, clauses: int,

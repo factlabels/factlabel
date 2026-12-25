@@ -5,7 +5,8 @@ from factlabel import UNAVAILABLE, Count, Percentage
 from . import fm_solvers as solvers
 from .fm_metrics import features
 from .fm_reader import feature_models
-from .fm_solvers import Answers, Space, TypedAnswers, answers, bdd, is_boolean, sat, smt, space
+from .fm_solvers import (Answers, Commonality, Space, TypedAnswers, answers, commonality, is_boolean,
+                         sat, size_statistics, smt, space)
 from .fm_structure import Structure, structure
 
 
@@ -64,18 +65,18 @@ def variant_features(x: Answers) -> list[str]:
     'Unique features',
     'Features that appear in exactly one configuration. The ratio is based on the total '
     'number of features.',
-    parent=variant_features, ratio_of=features, needs=[bdd])
-def unique_features(results: dict[str, Any]) -> list[str]:
-    return results['unique']
+    parent=variant_features, ratio_of=features, needs=[commonality])
+def unique_features(x: Commonality) -> list[str]:
+    return x.unique
 
 
 @feature_models.analysis(
     'Pure optional features',
     'Feature with 0.5 (50%) probability of being selected in a valid configuration (i.e., '
     'their selection is unconstrained). The ratio is based on the total number of features.',
-    parent=variant_features, ratio_of=features, needs=[bdd])
-def pure_optional_features(results: dict[str, Any]) -> list[str]:
-    return results['pure_optional']
+    parent=variant_features, ratio_of=features, needs=[commonality])
+def pure_optional_features(x: Commonality) -> list[str]:
+    return x.pure_optional
 
 
 @feature_models.analysis(
@@ -132,78 +133,78 @@ def partial_variability(x: Answers, configurations: Count, boolean: Answers) -> 
 @feature_models.analysis(
     'Homogeneity',
     'The homogeneity measures how similar are the configurations of the SPL.',
-    needs=[bdd])
-def homogeneity(results: dict[str, Any]) -> Percentage:
-    return Percentage(results['homogeneity'])
+    needs=[commonality])
+def homogeneity(x: Commonality) -> Percentage:
+    return Percentage(x.homogeneity)
 
 
 @feature_models.analysis(
     'Configuration distribution',
     'Number of configurations having a given number of features.',
-    needs=[bdd])
-def product_distribution(results: dict[str, Any]) -> None:
+    needs=[size_statistics])
+def product_distribution(statistics: dict[str, Any]) -> None:
     return None  # only the title of the metrics below
 
 
 @feature_models.analysis(
     'Mean',
     'Mean number of features occurring in configurations.',
-    parent=product_distribution, needs=[bdd])
-def pd_mean(results: dict[str, Any]) -> float:
-    return results['statistics']['Mean']
+    parent=product_distribution, needs=[size_statistics])
+def pd_mean(statistics: dict[str, Any]) -> float:
+    return statistics['Mean']
 
 
 @feature_models.analysis(
     'Standard deviation',
     'Standard deviation of number of features in configurations.',
-    parent=product_distribution, needs=[bdd])
-def pd_std(results: dict[str, Any]) -> float:
-    return results['statistics']['Standard deviation']
+    parent=product_distribution, needs=[size_statistics])
+def pd_std(statistics: dict[str, Any]) -> float:
+    return statistics['Standard deviation']
 
 
 @feature_models.analysis(
     'Median',
     'Median number of features in configurations.',
-    parent=product_distribution, needs=[bdd])
-def pd_median(results: dict[str, Any]) -> float:
-    return results['statistics']['Median']
+    parent=product_distribution, needs=[size_statistics])
+def pd_median(statistics: dict[str, Any]) -> float:
+    return statistics['Median']
 
 
 @feature_models.analysis(
     'Median absolute deviation',
     'Median absolute deviation number of features in configurations.',
-    parent=product_distribution, needs=[bdd])
-def pd_mad(results: dict[str, Any]) -> float:
-    return results['statistics']['Median absolute deviation']
+    parent=product_distribution, needs=[size_statistics])
+def pd_mad(statistics: dict[str, Any]) -> float:
+    return statistics['Median absolute deviation']
 
 
 @feature_models.analysis(
     'Mode',
     'Most frequently occurring number of features for a configuration.',
-    parent=product_distribution, needs=[bdd])
-def pd_mode(results: dict[str, Any]) -> float:
-    return results['statistics']['Mode']
+    parent=product_distribution, needs=[size_statistics])
+def pd_mode(statistics: dict[str, Any]) -> float:
+    return statistics['Mode']
 
 
 @feature_models.analysis(
     'Min',
     'Number of features in the smallest configuration.',
-    parent=product_distribution, needs=[bdd])
-def pd_min(results: dict[str, Any]) -> float:
-    return results['statistics']['Min']
+    parent=product_distribution, needs=[size_statistics])
+def pd_min(statistics: dict[str, Any]) -> float:
+    return statistics['Min']
 
 
 @feature_models.analysis(
     'Max',
     'Number of features in the largest configuration.',
-    parent=product_distribution, needs=[bdd])
-def pd_max(results: dict[str, Any]) -> float:
-    return results['statistics']['Max']
+    parent=product_distribution, needs=[size_statistics])
+def pd_max(statistics: dict[str, Any]) -> float:
+    return statistics['Max']
 
 
 @feature_models.analysis(
     'Range',
     'Range of number of features in configurations.',
-    parent=product_distribution, needs=[bdd])
-def pd_range(results: dict[str, Any]) -> float:
-    return results['statistics']['Range']
+    parent=product_distribution, needs=[size_statistics])
+def pd_range(statistics: dict[str, Any]) -> float:
+    return statistics['Range']

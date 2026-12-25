@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The unique features, the pure optional features, the homogeneity and the configuration distribution of the models with types consider all the constraints and the values of the features. They only considered the Boolean part of the model. They are left out when the configurations of the whole model cannot be counted, are infinite, or do not exist.
 - The browser version enumerates the configurations of the small models with the rest of the types, as the server version did, instead of only showing an estimation.
 
 ## [2.0.0] - 2026-12-25

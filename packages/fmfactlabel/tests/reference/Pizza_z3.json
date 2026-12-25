@@ -845,12 +845,9 @@
    "description": "Feature with 0.5 (50%) probability of being selected in a valid configuration (i.e., their selection is unconstrained). The ratio is based on the total number of features.",
    "parent": "Variant features",
    "level": 1,
-   "value": [
-    "SpicyLvl",
-    "Name"
-   ],
-   "size": 2,
-   "ratio": 0.13
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
   },
   {
    "name": "Configurations",
@@ -902,7 +899,7 @@
    "description": "The homogeneity measures how similar are the configurations of the SPL.",
    "parent": null,
    "level": 0,
-   "value": "62.22%",
+   "value": "60.32%",
    "size": null,
    "ratio": null
   },
@@ -920,7 +917,7 @@
    "description": "Mean number of features occurring in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 9.33,
+   "value": 9.05,
    "size": null,
    "ratio": null
   },
@@ -929,7 +926,7 @@
    "description": "Standard deviation of number of features in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 1.21,
+   "value": 0.84,
    "size": null,
    "ratio": null
   },
@@ -965,7 +962,7 @@
    "description": "Number of features in the smallest configuration.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 7,
+   "value": 8,
    "size": null,
    "ratio": null
   },
@@ -974,7 +971,7 @@
    "description": "Number of features in the largest configuration.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 13,
+   "value": 11,
    "size": null,
    "ratio": null
   },
@@ -983,7 +980,7 @@
    "description": "Range of number of features in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 6,
+   "value": 3,
    "size": null,
    "ratio": null
   }

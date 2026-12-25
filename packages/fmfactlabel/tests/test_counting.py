@@ -91,7 +91,7 @@ def test_the_enumeration_stops_without_processes(read, monkeypatch):
     model = read(numbers('X => (X >= 0 & X <= 300)', 'Y => (Y >= 0 & Y <= 300)'))
     start = time.monotonic()
     with pytest.raises(OperationTimeout, match='more than [1-9]'):
-        fm_solvers.z3_count(model, 0.5)
+        fm_solvers.z3_enumeration(model, 0.5)
     assert time.monotonic() - start < 5
 
 
@@ -150,14 +150,19 @@ def test_random_models(read, seed):
         pytest.skip('too many configurations to enumerate them in a test')
     configurations = enumerate_with_z3(model)
     assert counter.count() == len(configurations), text
-    assert counter.count_with_each_feature() == {
-        f.name: sum(c.elements[f.name] is not False for c in configurations)
-        for f in model.get_features()}, text
-    assert fm_solvers.z3_count(model, 60) == len(configurations), text
+    selected = [[f for f, value in c.elements.items() if value is not False]
+                for c in configurations]
+    expected = fm_solvers.Exact(
+        len(configurations),
+        {f.name: sum(f.name in features for features in selected) for f in model.get_features()},
+        [sum(len(features) == size for features in selected)
+         for size in range(len(model.get_features()) + 1)])
+    assert fm_solvers.exact_count(model, 60, True) == expected, text
+    assert fm_solvers.z3_enumeration(model, 60) == expected, text
 
 
 def test_real_values_are_infinite_unless_they_are_fixed(read):
     text = numbers('X => (X == 0.5 | X == 1.5)', features=('Real X', 'A'))
-    assert fm_solvers.z3_count(read(text), 60) == 6
+    assert fm_solvers.z3_enumeration(read(text), 60).configurations == 6
     with pytest.raises(FlamaException, match='infinite'):
-        fm_solvers.z3_count(read(numbers('X => (X > 0 & X < 1)', features=('Real X', 'A'))), 60)
+        fm_solvers.z3_enumeration(read(numbers('X => (X > 0 & X < 1)', features=('Real X', 'A'))), 60)

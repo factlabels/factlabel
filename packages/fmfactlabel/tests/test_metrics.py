@@ -66,7 +66,7 @@ def test_large_model_is_complete_or_falls_back(label):
 
 
 def test_the_label_is_completed_without_the_bdd(monkeypatch):
-    monkeypatch.setattr(fm_solvers, 'bdd_metrics', lambda model: time.sleep(60))
+    monkeypatch.setattr(fm_solvers, 'bdd_metrics', lambda *_: time.sleep(60))
     start = time.monotonic()
     data = FMCharacterization.from_path(str(MODELS / 'Truck.uvl'), time_limit=1).to_json()
     assert data['out_of_time'] and time.monotonic() - start < 10
@@ -191,7 +191,7 @@ def test_the_counts_say_the_same_as_z3_about_the_features(model, tmp_path, monke
         return {n: sorted(v) if isinstance(v := label[n].value, list) else str(v) for n in names}
 
     with monkeypatch.context() as patch:
-        for task in ('z3_validity', 'z3_false_optional', 'z3_bounds', 'z3_count'):
+        for task in ('z3_validity', 'z3_false_optional', 'z3_bounds', 'z3_enumeration'):
             patch.setattr(fm_solvers, task, None)  # calling it would fail
         counted = result()
     monkeypatch.setattr(fm_solvers, 'exact_count', lambda *_: None)
@@ -211,7 +211,32 @@ def test_what_z3_cannot_answer_in_time_is_left_out(monkeypatch):
     for name in ('Satisfiable (valid)', 'Core features', 'Unbounded features'):
         assert name not in label
     assert label['Configurations'].value.approximation == '≈'
-    assert 'Homogeneity' in label
+    for name in ('Unique features', 'Homogeneity', 'Configuration distribution', 'Mean'):
+        assert name not in label
+
+
+@pytest.mark.parametrize('counted', [True, False])
+def test_the_commonality_considers_values_and_constraints(monkeypatch, tmp_path, counted):
+    """The configurations are {R}, {R, A}, {R, X = 1} and {R, X = 2}."""
+    path = tmp_path / 'model.uvl'
+    path.write_text('features\n    R\n        optional\n            Integer X\n            A\n'
+                    'constraints\n    X => (X >= 1 & X <= 2)\n    A => !X\n')
+    if not counted:
+        monkeypatch.setattr(fm_solvers, 'exact_count', lambda *_: None)
+    label = FMCharacterization.from_path(str(path))
+    assert str(label['Configurations'].value) == '4'
+    assert label['Unique features'].value == ['A']
+    assert label['Pure optional features'].value == ['X']
+    assert label['Homogeneity'].value.value == pytest.approx((4 + 2 + 1) / (4 * 3))
+    assert [label[name].value for name in ('Mean', 'Min', 'Max')] == [1.75, 1, 2]
+
+
+def test_there_is_no_commonality_with_infinite_values(tmp_path):
+    path = tmp_path / 'model.uvl'
+    path.write_text('features\n    R\n        optional\n            Integer X\n            A\n'
+                    'constraints\n    X > 1\n')
+    label = FMCharacterization.from_path(str(path))
+    assert 'Homogeneity' not in label and 'Unique features' not in label
 
 
 def test_a_cancelled_analysis_leaves_no_process(monkeypatch):

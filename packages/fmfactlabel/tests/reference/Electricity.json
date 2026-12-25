@@ -848,13 +848,12 @@
    "value": [
     "half_hourly",
     "hourly",
-    "INFORMATION_TYPE",
     "LCP",
     "SOLAR",
     "TCL"
    ],
-   "size": 6,
-   "ratio": 0.4
+   "size": 5,
+   "ratio": 0.33
   },
   {
    "name": "Configurations",
@@ -906,7 +905,7 @@
    "description": "The homogeneity measures how similar are the configurations of the SPL.",
    "parent": null,
    "level": 0,
-   "value": "80.0%",
+   "value": "83.33%",
    "size": null,
    "ratio": null
   },
@@ -924,7 +923,7 @@
    "description": "Mean number of features occurring in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 12,
+   "value": 12.5,
    "size": null,
    "ratio": null
   },
@@ -933,7 +932,7 @@
    "description": "Standard deviation of number of features in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 1,
+   "value": 0.87,
    "size": null,
    "ratio": null
   },
@@ -942,7 +941,7 @@
    "description": "Median number of features in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 12,
+   "value": 12.5,
    "size": null,
    "ratio": null
   },
@@ -951,7 +950,7 @@
    "description": "Median absolute deviation number of features in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 1,
+   "value": 0.5,
    "size": null,
    "ratio": null
   },
@@ -969,7 +968,7 @@
    "description": "Number of features in the smallest configuration.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 10,
+   "value": 11,
    "size": null,
    "ratio": null
   },
@@ -987,7 +986,7 @@
    "description": "Range of number of features in configurations.",
    "parent": "Configuration distribution",
    "level": 1,
-   "value": 4,
+   "value": 3,
    "size": null,
    "ratio": null
   }
