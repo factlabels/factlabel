@@ -2,13 +2,16 @@
 import asyncio
 import json
 import math
+import multiprocessing
+import os
+import time
 import zipfile
 
 import pytest
 
 from factlabel import (UNAVAILABLE, Count, DatasetLabel, FactLabel, FactLabelError, ModelKind,
                        ModelReadError, Percentage, Service)
-from factlabel import cli
+from factlabel import cli, processes
 from factlabel import dataset as dataset_module
 from factlabel.values import display
 
@@ -29,7 +32,7 @@ CALLS = []
 async def plan(context):
     CALLS.append(len(context.model))
     await context.report(50, 'Planning')
-    return UNAVAILABLE if context.light else 10 ** (400 * len(context.model))
+    return UNAVAILABLE if 'chaos' in context.model else 10 ** (400 * len(context.model))
 
 
 @tasks.metadata('Colour', 'Red if it is endless.')
@@ -104,8 +107,37 @@ def test_a_resource_is_computed_once():
 
 
 def test_metrics_without_their_resource_are_left_out():
-    label = TaskLabel.from_model(['a'], 'one', light=True)
+    label = TaskLabel.from_model(['chaos'], 'one')
     assert 'Orders' not in label and 'Feasible' not in label and 'Tasks' in label
+
+
+def test_light_label_only_has_the_structure():
+    CALLS.clear()
+    label, full = (TaskLabel.from_model(['a', 'xb'], 'two', light) for light in (True, False))
+    assert label.to_json() == full.to_json() | {'analysis': []}
+    assert CALLS == [2]  # only the full one
+    assert 'ANALYSIS' not in str(label)
+    assert Service(TaskLabel).load_characterization(label.to_json())['name'] == 'two'
+
+
+def test_light_dataset_is_analysed_in_processes(lists_zip, monkeypatch):
+    in_processes = DatasetLabel.from_zip(TaskLabel, lists_zip, light=True)
+    monkeypatch.setattr(processes, 'available', lambda: False)
+    here = DatasetLabel.from_zip(TaskLabel, lists_zip, light=True)
+    assert in_processes.to_json() == here.to_json()
+    assert list(here.labels) == ['v3/a.tasks', 'b.tasks', 'c.tasks'] and here.failures
+
+
+def test_a_process_that_dies_or_is_cancelled():
+    with pytest.raises(FactLabelError, match='ended unexpectedly'):
+        asyncio.run(processes.run(os._exit, 1))
+
+    async def cancel():
+        await asyncio.wait_for(processes.run(time.sleep, 60), 0.2)
+
+    with pytest.raises(TimeoutError):
+        asyncio.run(cancel())
+    assert not multiprocessing.active_children()
 
 
 def test_progress_only_grows():
@@ -217,7 +249,7 @@ def test_models_of_a_dataset_are_analysed_at_the_same_time(lists_zip, monkeypatc
 
     original = TaskLabel.from_path_async
     monkeypatch.setattr(TaskLabel, 'from_path_async', slow)
-    monkeypatch.setattr(dataset_module, 'default_workers', lambda: 2)
+    monkeypatch.setattr(dataset_module, 'default_workers', lambda light: 2)
     dataset = DatasetLabel.from_zip(TaskLabel, lists_zip)
     assert most == 2
     assert list(dataset.labels) == ['v3/a.tasks', 'b.tasks', 'c.tasks']  # in the order of the file
@@ -238,7 +270,7 @@ def test_a_dataset_can_be_cancelled(lists_zip, monkeypatch):
         await task
 
     monkeypatch.setattr(TaskLabel, 'from_path_async', endless)
-    monkeypatch.setattr(dataset_module, 'default_workers', lambda: 1)
+    monkeypatch.setattr(dataset_module, 'default_workers', lambda light: 1)
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(cancel())
     assert len(started) == 1

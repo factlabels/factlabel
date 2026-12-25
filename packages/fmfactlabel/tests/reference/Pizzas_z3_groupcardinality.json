@@ -856,21 +856,26 @@
    "level": 0,
    "value": [
     "Pizza",
+    "SpicyLvl",
     "Size",
+    "Normal",
     "Dough",
     "Vegetarian"
    ],
-   "size": 4,
-   "ratio": 0.16
+   "size": 6,
+   "ratio": 0.24
   },
   {
    "name": "False-optional features",
    "description": "Features included in all possible configurations although not being modelled as mandatory. The ratio is based on the total number of features.",
    "parent": "Core features",
    "level": 1,
-   "value": [],
-   "size": 0,
-   "ratio": 0.0
+   "value": [
+    "SpicyLvl",
+    "Normal"
+   ],
+   "size": 2,
+   "ratio": 0.08
   },
   {
    "name": "Dead features",
@@ -878,11 +883,13 @@
    "parent": null,
    "level": 0,
    "value": [
+    "Name",
     "Salami",
-    "Ham"
+    "Ham",
+    "Big"
    ],
-   "size": 2,
-   "ratio": 0.08
+   "size": 4,
+   "ratio": 0.16
   },
   {
    "name": "Variant features",
@@ -891,8 +898,6 @@
    "level": 0,
    "value": [
     "CheesyCrust",
-    "SpicyLvl",
-    "Name",
     "Topping",
     "Mozzarella",
     "Anchovies",
@@ -905,20 +910,39 @@
     "Corn",
     "Jalapinos",
     "Tuna",
-    "Normal",
-    "Big",
     "Neapolitan",
     "Sicilian"
    ],
-   "size": 19,
-   "ratio": 0.76
+   "size": 15,
+   "ratio": 0.6
+  },
+  {
+   "name": "Unique features",
+   "description": "Features that appear in exactly one configuration. The ratio is based on the total number of features.",
+   "parent": "Variant features",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Pure optional features",
+   "description": "Feature with 0.5 (50%) probability of being selected in a valid configuration (i.e., their selection is unconstrained). The ratio is based on the total number of features.",
+   "parent": "Variant features",
+   "level": 1,
+   "value": [
+    "SpicyLvl",
+    "Name"
+   ],
+   "size": 2,
+   "ratio": 0.08
   },
   {
    "name": "Configurations",
    "description": "Number of configurations represented by the feature model. This considers Non-Boolean features and multifeatures. If <=, >=, or ~ is shown, the number represents an estimation.",
    "parent": null,
    "level": 0,
-   "value": "≈ 21472",
+   "value": "3531",
    "size": null,
    "ratio": null
   },
@@ -927,16 +951,25 @@
    "description": "Number of configurations represented by the feature model considering all features as Boolean features. If <= is shown, the number represents an upper estimation bound.",
    "parent": "Configurations",
    "level": 1,
-   "value": "≤ 21472",
+   "value": "7504",
    "size": null,
    "ratio": null
+  },
+  {
+   "name": "Unbounded features",
+   "description": "Features that can take infinite (unbounded) values and lead to infinite configuration spaces. The ratio is based on the total number of features.",
+   "parent": "Configurations",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
   },
   {
    "name": "Total variability",
    "description": "The total variability measures the flexibility of the SPL considering all features.",
    "parent": null,
    "level": 0,
-   "value": "0.06%",
+   "value": "0.02%",
    "size": null,
    "ratio": null
   },
@@ -945,7 +978,97 @@
    "description": "The partial variability measures the flexibility of the SPL considering only variant features.",
    "parent": null,
    "level": 0,
-   "value": "4.1%",
+   "value": "1.43%",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Homogeneity",
+   "description": "The homogeneity measures how similar are the configurations of the SPL.",
+   "parent": null,
+   "level": 0,
+   "value": "50.45%",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Configuration distribution",
+   "description": "Number of configurations having a given number of features.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Mean",
+   "description": "Mean number of features occurring in configurations.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 12.61,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Standard deviation",
+   "description": "Standard deviation of number of features in configurations.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 1.43,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Median",
+   "description": "Median number of features in configurations.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 13,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Median absolute deviation",
+   "description": "Median absolute deviation number of features in configurations.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Mode",
+   "description": "Most frequently occurring number of features for a configuration.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 13,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Min",
+   "description": "Number of features in the smallest configuration.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 6,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max",
+   "description": "Number of features in the largest configuration.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 16,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Range",
+   "description": "Range of number of features in configurations.",
+   "parent": "Configuration distribution",
+   "level": 1,
+   "value": 10,
    "size": null,
    "ratio": null
   }

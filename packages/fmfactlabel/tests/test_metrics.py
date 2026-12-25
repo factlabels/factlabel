@@ -78,11 +78,13 @@ def test_the_label_is_completed_without_the_bdd(monkeypatch):
     assert 'Homogeneity' not in p
 
 
-def test_light_label_has_no_bdd_metrics(label):
-    light, full = label('Truck', light=True), label('Truck')
-    assert 'Homogeneity' in full and 'Homogeneity' not in light
-    for name in ('Core features', 'Dead features', 'False-optional features', 'Variant features'):
-        assert light[name] == full[name]
+@pytest.mark.parametrize('model', ['Truck', 'Pizza_z3'])
+def test_light_label_only_has_the_structure(model, monkeypatch):
+    full = FMCharacterization.from_path(str(MODELS / f'{model}.uvl')).to_json()
+    for solver in ('FmToPysat', 'FmToBDD', 'FmToZ3'):
+        monkeypatch.setattr(fm_solvers, solver, None)  # calling it would fail
+    light = FMCharacterization.from_path(str(MODELS / f'{model}.uvl'), light=True).to_json()
+    assert light == full | {'analysis': []}
 
 
 def test_model_without_configurations(label):
@@ -101,10 +103,9 @@ def test_typed_model_is_counted_exactly_when_it_is_small(label):
     assert label('Pizzas_z3_groupcardinality')['Configurations']['value'] == '3531'
 
 
-@pytest.mark.parametrize('light', [False, True])
 @pytest.mark.parametrize('model', BOOLEAN + TYPED + ['void'])
-def test_variability_is_at_most_100(label, model, light):
-    p = label(model, light)
+def test_variability_is_at_most_100(label, model):
+    p = label(model)
     for name in ('Total variability', 'Partial variability'):
         assert 0 <= float(p[name]['value'].rstrip('%')) <= 100
 
@@ -122,14 +123,15 @@ def test_partial_variability_of_typed_models_is_about_boolean_configurations(lab
     assert label('Electricity')['Partial variability']['value'] == '50.0%'
 
 
-def test_estimated_configurations_do_not_exceed_the_variant_combinations(tmp_path):
+def test_estimated_configurations_do_not_exceed_the_variant_combinations(tmp_path, monkeypatch):
     # 20 optional features, 19 of them forbidden: 2 configurations, structural estimation 2^20
     names = [f'F{i}' for i in range(20)]
     path = tmp_path / 'dead.uvl'
     path.write_text('features\n    Root\n        optional\n'
                     + ''.join(f'            {n}\n' for n in names)
                     + 'constraints\n' + ''.join(f'    !{n}\n' for n in names[1:]))
-    data = FMCharacterization.from_path(str(path), light=True).to_json()
+    monkeypatch.setattr(fm_solvers, 'bdd_metrics', None)  # it fails, so there is only SAT
+    data = FMCharacterization.from_path(str(path)).to_json()
     p = {entry['name']: entry['value'] for entry in data['analysis']}
     assert (p['Configurations'], p['Partial variability']) == ('≤ 2', '100.0%')
 

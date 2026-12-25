@@ -1,6 +1,8 @@
 import asyncio
+import contextlib
+import gc
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable, Iterable, Optional
+from typing import Any, Awaitable, Callable, Iterable, Iterator, Optional
 
 from .exceptions import FactLabelError, ModelReadError
 from .properties import Property, Section
@@ -29,10 +31,8 @@ class Resource:
 class Context:
     """The computation of the label of one model. The resources receive it."""
 
-    def __init__(self, model: Any, light: bool = False,
-                 on_progress: Optional[Progress] = None) -> None:
+    def __init__(self, model: Any, on_progress: Optional[Progress] = None) -> None:
         self.model = model
-        self.light = light  # the user prefers a fast label without the expensive metrics
         self._on_progress = on_progress
         self._message = ''
         self._results: dict[Resource, Any] = {}
@@ -59,6 +59,19 @@ class Context:
 
 async def _model(context: Context) -> Any:
     return context.model
+
+
+@contextlib.contextmanager
+def _without_garbage_collection() -> Iterator[None]:
+    """A parser creates a great number of objects that are all in use: looking for garbage among
+    them again and again takes more than half of the time."""
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if enabled:
+            gc.enable()
 
 
 class ModelKind:
@@ -99,6 +112,9 @@ class ModelKind:
     def fields(self) -> list[str]:
         """The metadata that the user writes, because it is not in the model."""
         return [p.name for p in self.properties if p.compute is None]
+
+    def __getitem__(self, name: str) -> Property:
+        return self._properties[name]
 
     def user_property(self, field_name: str) -> Property:
         """The one of the metadata that the user writes: 'author' -> Author"""
@@ -167,7 +183,8 @@ class ModelKind:
             if reader is None:
                 raise FactLabelError(
                     f"Unsupported file format. It has to be: {', '.join(self.readers)}")
-            return reader(path)
+            with _without_garbage_collection():
+                return reader(path)
         except Exception as error:
             message = str(error).replace(path, filename)
             raise ModelReadError(

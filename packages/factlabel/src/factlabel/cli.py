@@ -16,7 +16,7 @@ def main(label_class: Type[FactLabel], arguments: Optional[list[str]] = None) ->
     parser.add_argument('model', help=f"file ({', '.join(kind.readers)}), http(s) URL, or ZIP "
                                       'file with several models')
     parser.add_argument('-o', '--output', help='also write the label to this JSON file')
-    parser.add_argument('--light', action='store_true', help='without the expensive metrics')
+    parser.add_argument('--light', action='store_true', help='only the structural metrics, the fastest')
     for field in kind.fields:
         parser.add_argument(f'--{field.lower()}', help=f'{field.lower()} shown in the label')
     options = parser.parse_args(arguments)

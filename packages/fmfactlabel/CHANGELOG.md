@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The generic code is now in the package `factlabel`, and each metric is declared in a single place. The results are the same.
+- The light fact label only has the metadata and the structural metrics, without any solver.
+- Models are read twice as fast, and the light analysis of a dataset uses several cores.
 - The analysis of the browser version no longer freezes the page.
 - Everything that Z3 computes has the time limit of `FMFACTLABEL_TIMEOUT`, and what does not depend on each other is computed at the same time. What is not ready in time is left out of the label.
 - The errors stay in the page until they are closed.

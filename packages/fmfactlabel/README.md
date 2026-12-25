@@ -98,7 +98,7 @@ The server is configured with environment variables:
 In production use gunicorn: see [deployment](../../server/README.md).
 
 ### Command line
-`fmfactlabel model.uvl` prints the fact label. Use `-o label.json` to store it, `--light` to skip the BDD and Z3, and `-h` to see the other options. The model may also be a URL, or a ZIP file to obtain the statistics of its models.
+`fmfactlabel model.uvl` prints the fact label. Use `-o label.json` to store it, `--light` to only obtain the structural metrics, the fastest, and `-h` to see the other options. The model may also be a URL, or a ZIP file to obtain the statistics of its models.
 
 ## Video
 

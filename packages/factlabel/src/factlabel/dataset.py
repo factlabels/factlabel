@@ -2,14 +2,13 @@
 import asyncio
 import math
 import os
-import sys
 import tempfile
 from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from typing import Any, Iterator, Optional, Type
 
-from . import files
+from . import files, processes
 from .exceptions import ModelReadError
 from .kind import ModelKind, Progress
 from .label import FactLabel, header, json_to_text
@@ -147,11 +146,13 @@ def _describe_numbers(statistics: Statistics,
     return shown, rows
 
 
-def default_workers() -> int:
-    """The models that are analysed at the same time. Each one may use several processes."""
-    if sys.platform == 'emscripten':  # there are no processes in a browser
+def default_workers(light: bool) -> int:
+    """The models that are analysed at the same time. The full analysis of each one may use
+    several processes, and the light one only uses its own."""
+    if not processes.available():
         return 1
-    return max(1, min(4, (os.cpu_count() or 1) // 3))
+    cores = os.cpu_count() or 1
+    return max(1, min(8, cores - 1) if light else min(4, cores // 3))
 
 
 class DatasetLabel:
@@ -180,8 +181,12 @@ class DatasetLabel:
         kind = label_class.kind
         labels: dict[str, FactLabel] = {}
         failures: dict[str, str] = {}
-        turns = asyncio.Semaphore(default_workers())
+        turns = asyncio.Semaphore(default_workers(light))
         started = 0
+        # Reading takes most of the light analysis. The full one starts its own processes.
+        # The first model is analysed here: what its parser learns (the tables of ANTLR) is
+        # inherited by the processes of the others, that go faster.
+        in_processes = light and processes.available()
 
         async def add(model: str, model_path: str) -> None:
             nonlocal started
@@ -193,7 +198,10 @@ class DatasetLabel:
                                 f'Analysing model {started} of {len(models)}...', model)
                     await asyncio.sleep(0)
                 try:
-                    labels[model] = await label_class.from_path_async(model_path, light)
+                    labels[model] = await (
+                        processes.run(label_class.from_path, model_path, light)
+                        if in_processes and started > 1
+                        else label_class.from_path_async(model_path, light))
                 except Exception as error:  # the others are still useful, and it is reported
                     failures[model] = str(error)
 

@@ -37,7 +37,7 @@ A resource is computed once per label, only if some metric needs it. See [fm_sol
 @feature_models.resource
 async def bdd(context: Context) -> Any:
     answers = await context.get(sat)        # another resource
-    if context.light or not answers.valid:
+    if not answers.valid:
         return UNAVAILABLE                  # its metrics are left out of the label
     await context.report(50, 'BDD analysis')  # before starting, for the progress bar
     ...

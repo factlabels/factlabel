@@ -102,7 +102,7 @@ async def sat(context: Context) -> Answers:
 async def bdd(context: Context) -> Any:
     """The results of `bdd_metrics`."""
     answers = await context.get(sat)
-    if context.light or not answers.valid:
+    if not answers.valid:
         return UNAVAILABLE
     await context.report(50, 'BDD analysis')
     if not processes_available():
@@ -145,7 +145,7 @@ async def z3_source(context: Context) -> Any:
 @feature_models.resource
 async def smt(context: Context) -> Any:
     """The TypedAnswers of the whole model, with its types and arithmetic constraints."""
-    if context.light or await context.get(is_boolean):
+    if await context.get(is_boolean):
         return UNAVAILABLE
     await context.get(bdd)  # first, only for the order of the progress
     await context.report(80, 'SMT transformation')
@@ -164,7 +164,7 @@ async def answers(context: Context) -> Any:
 
     When Z3 cannot give them in time, those of the Boolean part do not replace them: they could
     be false in the whole model."""
-    if context.light or await context.get(is_boolean):
+    if await context.get(is_boolean):
         return await context.get(sat)
     return (await context.get(smt)).answers
 

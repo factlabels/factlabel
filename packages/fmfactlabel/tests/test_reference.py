@@ -14,14 +14,12 @@ from fmfactlabel import FMCharacterization
 
 MODELS = pathlib.Path(__file__).parent / 'models'
 REFERENCE = pathlib.Path(__file__).parent / 'reference'
-# Its count of configurations is slow, and test_metrics.py already checks it.
-LIGHT = {'Pizzas_z3_groupcardinality'}
 NAMES = sorted(path.stem for path in MODELS.glob('*.uvl'))
 
 
 def characterize(name):
     with mock.patch.dict(os.environ, FMFACTLABEL_TIMEOUT='300'):  # for busy computers
-        data = FMCharacterization.from_path(str(MODELS / f'{name}.uvl'), name in LIGHT).to_json()
+        data = FMCharacterization.from_path(str(MODELS / f'{name}.uvl')).to_json()
     return json.loads(json.dumps(data))
 
 

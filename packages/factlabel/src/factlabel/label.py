@@ -24,6 +24,13 @@ class FactLabel:
     def __init__(self, measures: list[Measure]) -> None:
         self.measures = {measure.property.name: measure for measure in measures}
 
+    def __getstate__(self) -> dict[str, Any]:
+        """Only the values, to send the label to another process."""
+        return {name: (measure.value, measure.ratio) for name, measure in self.measures.items()}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.measures = {name: Measure(self.kind[name], *values) for name, values in state.items()}
+
     def __getitem__(self, name: str) -> Measure:
         return self.measures[name]
 
@@ -43,9 +50,13 @@ class FactLabel:
     @classmethod
     async def from_model_async(cls, model: Any, name: str, light: bool = False,
                                on_progress: Optional[Progress] = None) -> 'FactLabel':
-        context = Context(model, light, on_progress)
+        """The light label is immediate: it only has the structure of the model, without any
+        analysis of its semantics."""
+        context = Context(model, on_progress)
         values: dict[Property, Any] = {}
         for section, (percentage, message) in _STEPS.items():
+            if light and section is Section.ANALYSIS:
+                continue
             await context.start(percentage, message)
             for prop in cls.kind.section(section):
                 value = await _compute(prop, context)
@@ -129,7 +140,8 @@ def json_to_text(data: dict[str, Any]) -> str:
     """The text version of a label, also of one that was saved by a previous version."""
     lines = []
     for section in Section:
-        lines.append(section.name)
+        if data[section.value]:  # the light label has no analysis
+            lines.append(section.name)
         for entry in data[section.value]:
             value = entry['size'] if entry.get('size') is not None else entry.get('value')
             ratio = entry.get('ratio')
