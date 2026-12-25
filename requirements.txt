@@ -1,0 +1,2 @@
+# Everything the web server needs. The versions are in pyproject.toml, the only place to edit them.
+.[web]
