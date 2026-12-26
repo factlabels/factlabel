@@ -7,6 +7,8 @@ end, so it is done once for all the metrics that need it, in a process with a ti
 only used for models beyond the Boolean level, and has the same limit. The configurations of those
 models are counted without a solver when `fm_counting` can, which also gives the core, dead, variant
 and false-optional features: then Z3 is not needed. Z3 enumerates them when they are few.
+
+The light label only uses SAT, and that count for a moment: neither a BDD nor Z3.
 """
 import asyncio
 import logging
@@ -141,6 +143,8 @@ async def sat(context: Context) -> Answers:
 @feature_models.resource
 async def bdd(context: Context) -> Any:
     """The results of `bdd_metrics`."""
+    if context.light:
+        return UNAVAILABLE
     answers = await context.get(sat)
     if not answers.valid:
         return UNAVAILABLE
@@ -184,13 +188,15 @@ async def exact_configurations(context: Context) -> Any:
     """The Exact of the whole model, or UNAVAILABLE."""
     boolean = await context.get(is_boolean)
     seconds = context.time_left * 0.95  # what it has when they end is still useful
-    if not processes_available():
+    if context.light:
+        seconds = context.time_limit  # what was done before was quick
+    elif not processes_available():
         seconds *= COUNTING_SHARE_IN_BROWSER
         if boolean:
             seconds = min(seconds, MAX_BOOLEAN_COUNTING_IN_BROWSER)
     # For a Boolean model, SAT has already said what the features are.
     exact = await run_limited(context, 50, 'Counting configurations', exact_count, context.model,
-                              seconds, not boolean)
+                              seconds, not boolean, not boolean and not context.light)
     if exact is UNAVAILABLE or exact is None:
         return UNAVAILABLE
     context.out_of_time |= not boolean and exact.by_size is None
@@ -211,6 +217,11 @@ async def smt(context: Context) -> Any:
     """The TypedAnswers of the whole model, with its types and arithmetic constraints."""
     if await context.get(is_boolean):
         return UNAVAILABLE
+    if context.light:
+        exact = await context.get(exact_configurations)
+        if exact is UNAVAILABLE or exact.of_feature is None:
+            return TypedAnswers(UNAVAILABLE, UNAVAILABLE)
+        return TypedAnswers(_answers_of(context.model, exact, exact.of_feature), {})
     # At the same time: all of them have the same time limit.
     others = [asyncio.ensure_future(context.get(bdd))]
     counting = asyncio.ensure_future(context.get(exact_configurations))
@@ -464,7 +475,8 @@ def _fixed_values(solver: Any, variables: list[Any]) -> dict[int, tuple[Any, Any
     return fixed
 
 
-def exact_count(model: FeatureModel, seconds: float, with_features: bool) -> Optional[Exact]:
+def exact_count(model: FeatureModel, seconds: float, with_features: bool,
+                with_sizes: bool = True) -> Optional[Exact]:
     """None if the model has something that cannot be counted without a solver."""
     try:
         counter = ExactCounter(model, seconds)
@@ -476,6 +488,7 @@ def exact_count(model: FeatureModel, seconds: float, with_features: bool) -> Opt
     try:
         if with_features:
             of_feature = counter.count_with_each_feature()
+        if with_sizes:
             by_size = counter.count_by_size()
     except OperationTimeout as reason:
         LOGGER.warning('%s', reason)
@@ -506,16 +519,16 @@ async def run_limited(context: Context, percentage: int, detail: str,
 
     The task runs in another process, that also stops when this coroutine is cancelled, while
     this one reports that it goes on and can do other things. In a browser there are no
-    processes: the task runs here, without limit.
+    processes: the task runs here, without limit. So do those of a light label, that are short.
     """
     await context.report(percentage, detail)
     try:
-        if not processes_available():
+        if context.light or not processes_available():
             return task(*args)
         return await _run_in_process(context, percentage, detail, task, *args)
     except Exception as error:
         context.out_of_time |= isinstance(error, OperationTimeout)
-        LOGGER.warning('%s: %s: %s', detail, type(error).__name__, error)
+        LOGGER.log(logging.INFO if context.light else logging.WARNING, '%s: %s: %s', detail, type(error).__name__, error)
         return UNAVAILABLE
 
 

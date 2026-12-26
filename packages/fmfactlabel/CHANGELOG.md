@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - Unreleased
+
+### Changed
+
+- The light fact label also has the analysis that is quick to compute: with SAT, the validity and the core, dead, variant and false-optional features; and the number of configurations and the variability, exact if they are obtained in a moment (even less for each model of a ZIP file) and estimated otherwise. It never uses a BDD nor Z3. In models with types, the features are only analysed when the configurations are counted.
+- The website explains better what the time limit is, and why the label may be ready long before it although some metrics are missing.
+
 ## [2.1.0] - 2026-12-25
 
 ### Added

@@ -26,7 +26,8 @@ def main(label_class: Type[FactLabel], arguments: Optional[list[str]] = None) ->
                                       'file with several models')
     parser.add_argument('-o', '--output', help='also write the label to this JSON file')
     parser.add_argument('--light', action='store_true',
-                        help='only the structural metrics, the fastest')
+                        help='only what is quick to compute: the structure and, in some '
+                             'kinds of models, part of the analysis')
     parser.add_argument('--time-limit', type=_seconds, default=DEFAULT_TIME_LIMIT,
                         metavar='SECONDS', help='for the analysis of each model, or "none" '
                                                 f'(default: {DEFAULT_TIME_LIMIT:g})')

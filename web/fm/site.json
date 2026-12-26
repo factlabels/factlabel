@@ -6,6 +6,7 @@
     "tab": "Upload FM",
     "label": "Feature Model (.uvl), or several in a ZIP file (.zip)",
     "accept": ".uvl,.zip",
+    "light": "Light fact label (the structure and the quick analyses)",
     "missing": "A .uvl or .zip file is required to generate the label."
   },
   "analytics": "G-ETY3FZE13S",

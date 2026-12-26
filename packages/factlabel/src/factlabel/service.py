@@ -70,7 +70,7 @@ class Service:
     def load_characterization(self, data: Any) -> dict[str, Any]:
         """A fact label that was saved as JSON, also by the versions without `kind`."""
         try:
-            # Only the analysis may be empty, in a light label.
+            # Only the analysis may be empty, in some light labels.
             if (any(not isinstance(data[section.value], list) for section in Section)
                     or not data['metadata'] or not data['metrics']):
                 raise ValueError

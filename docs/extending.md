@@ -26,6 +26,7 @@ def features_with_long_names(s: Structure) -> list[str]:
 - The label shows the metrics in the order of the code. `parent` is the metric under which it is shown.
 - **Value:** a list, a number, a `bool`, a text or `None`. Do not format nor round it: use `Count` for numbers that may be huge or estimated, and `Percentage` for shares.
 - **Ratio:** a list has the ratio over its parent, when the parent is also a list. If the whole is another metric, say it with `ratio_of`.
+- **`light`:** the light label has all the metrics, but of `analysis` only those with `light=True`. Use it for what is quick: when `context.light`, their resources must avoid what may take long, and return an estimation or `UNAVAILABLE`.
 - **`needs`:** what the function receives. By default, the model.
 
 Then generate the reference results again and review the differences (see the [README](../README.md)). The web needs no change.

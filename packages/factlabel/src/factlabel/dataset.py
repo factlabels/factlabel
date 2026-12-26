@@ -10,7 +10,7 @@ from typing import Any, Iterator, Optional, Type
 
 from . import files, processes
 from .exceptions import ModelReadError
-from .kind import DEFAULT_TIME_LIMIT, ModelKind, Progress
+from .kind import DEFAULT_TIME_LIMIT, LIGHT_TIME_LIMIT_IN_DATASET, ModelKind, Progress
 from .label import FactLabel, header, json_to_text
 from .properties import Measure, Property, Section
 from .values import (DECIMALS, LARGEST_PLAIN_COUNT, Percentage, display, scientific_notation)
@@ -180,6 +180,8 @@ class DatasetLabel:
                              on_progress: Optional[Progress] = None,
                              time_limit: float = DEFAULT_TIME_LIMIT) -> 'DatasetLabel':
         """The time limit is that of each model."""
+        if light:
+            time_limit = min(time_limit, LIGHT_TIME_LIMIT_IN_DATASET)
         kind = label_class.kind
         labels: dict[str, FactLabel] = {}
         failures: dict[str, str] = {}
@@ -201,7 +203,7 @@ class DatasetLabel:
                     await asyncio.sleep(0)
                 try:
                     labels[model] = await (
-                        processes.run(label_class.from_path, model_path, light)
+                        processes.run(label_class.from_path, model_path, light, time_limit)
                         if in_processes and started > 1
                         else label_class.from_path_async(model_path, light, None, time_limit))
                 except Exception as error:  # the others are still useful, and it is reported

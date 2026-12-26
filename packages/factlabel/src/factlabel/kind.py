@@ -15,6 +15,10 @@ Progress = Callable[..., None]
 # Seconds for the analysis of a model: what is not ready then is left out of its label. The user
 # may choose another limit, or math.inf.
 DEFAULT_TIME_LIMIT = 30.0
+# In a light label, for what is only worth computing if it is quick. Shorter for each model of a
+# dataset, that may have hundreds.
+LIGHT_TIME_LIMIT = 0.5
+LIGHT_TIME_LIMIT_IN_DATASET = 0.02
 
 
 class _Unavailable:
@@ -38,8 +42,9 @@ class Context:
     """The computation of the label of one model. The resources receive it."""
 
     def __init__(self, model: Any, on_progress: Optional[Progress] = None,
-                 time_limit: float = DEFAULT_TIME_LIMIT) -> None:
+                 time_limit: float = DEFAULT_TIME_LIMIT, light: bool = False) -> None:
         self.model = model
+        self.light = light  # what takes longer than `time_limit`, very short, is left out
         self.time_limit = time_limit
         self.out_of_time = False  # a resource sets it when it lacks something for that reason
         self._start = time.monotonic()
@@ -166,16 +171,20 @@ class ModelKind:
         return self._declare(Section.METRICS, name, description, **options)
 
     def analysis(self, name: str, description: str, **options: Any) -> Callable:
-        """Decorator, as `metric`, for the metrics about the semantics of the model."""
-        return self._declare(Section.ANALYSIS, name, description, **options)
+        """Decorator, as `metric`, for the metrics about the semantics of the model.
+
+        The light label only has those declared with `light=True`: their resources have to be
+        quick when `context.light`, even if they are less precise or UNAVAILABLE."""
+        return self._declare(Section.ANALYSIS, name, description,
+                             **{'light': False} | options)
 
     def _declare(self, section: Section, name: str, description: str,
                  parent: Optional[Property] = None, ratio_of: Optional[Property] = None,
-                 needs: Optional[Iterable[Resource]] = None) -> Callable:
+                 needs: Optional[Iterable[Resource]] = None, light: bool = True) -> Callable:
         def declare(compute: Callable[..., Any]) -> Property:
             return self._add(Property(name, description, section, parent, ratio_of or parent,
                                       tuple(needs) if needs is not None else (self.model,),
-                                      compute))
+                                      compute, light))
         return declare
 
     def _add(self, new: Property) -> Property:

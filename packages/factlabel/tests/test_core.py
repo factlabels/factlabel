@@ -120,6 +120,23 @@ def test_light_label_only_has_the_structure():
     assert Service(TaskLabel).load_characterization(label.to_json())['name'] == 'two'
 
 
+def test_light_label_has_the_analysis_that_is_quick():
+    kind = ModelKind('list', {})
+    seen = []
+
+    @kind.resource
+    async def way(context):
+        seen.append(context.light)
+        context.out_of_time = True
+        return 1
+
+    kind.analysis('Quick', '', needs=[way], light=True)(lambda x: x)
+    kind.analysis('Slow', '')(lambda model: 1 / 0)
+    label = type('L', (FactLabel,), {'kind': kind}).from_model([], 'one', light=True)
+    assert 'Quick' in label and 'Slow' not in label
+    assert seen == [True] and not label.out_of_time
+
+
 def test_light_dataset_is_analysed_in_processes(lists_zip, monkeypatch):
     in_processes = DatasetLabel.from_zip(TaskLabel, lists_zip, light=True)
     monkeypatch.setattr(processes, 'available', lambda: False)

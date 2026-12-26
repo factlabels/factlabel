@@ -149,7 +149,7 @@
                         <svg class="chart" id="factLabelChart" style="width:100%; height:auto;"></svg>
                     </div>
                     <div class="alert alert-warning small mt-3 mb-0 d-none" id="outOfTime">
-                        The time limit was reached, so some metrics are missing or estimated. Increase it in the form to obtain them.
+                        Some metrics are missing or estimated, because their calculation does not fit in the maximum time.{% if config.browser %} What is expected to exceed it is not even started: that is why the label may be ready long before.{% endif %} You can increase it in the form, but the calculation may take very long in large models.
                     </div>
                     <details class="small mt-3 text-break d-none" id="unreadModels">
                         <summary></summary>

@@ -4,7 +4,8 @@ import tempfile
 from typing import Any, ClassVar, Optional
 
 from . import files
-from .kind import DEFAULT_TIME_LIMIT, UNAVAILABLE, Context, ModelKind, Progress
+from .kind import (DEFAULT_TIME_LIMIT, LIGHT_TIME_LIMIT, UNAVAILABLE, Context, ModelKind,
+                   Progress)
 from .properties import Measure, Property, Section
 
 SCHEMA_VERSION = 1
@@ -50,21 +51,26 @@ class FactLabel:
     async def from_model_async(cls, model: Any, name: str, light: bool = False,
                                on_progress: Optional[Progress] = None,
                                time_limit: float = DEFAULT_TIME_LIMIT) -> 'FactLabel':
-        """The light label is immediate: it only has the structure of the model, without any
-        analysis of its semantics."""
-        context = Context(model, on_progress, time_limit)
+        """The light label is almost immediate: it has the structure of the model and, of its
+        semantics, only what is quick to compute."""
+        if light:
+            time_limit = min(time_limit, LIGHT_TIME_LIMIT)
+        context = Context(model, on_progress, time_limit, light)
         values: dict[Property, Any] = {}
         for section, (percentage, message) in _STEPS.items():
-            if light and section is Section.ANALYSIS:
+            properties = [p for p in cls.kind.section(section) if p.light or not light]
+            if not properties:
                 continue
             await context.start(percentage, message)
-            for prop in cls.kind.section(section):
+            for prop in properties:
                 value = await _compute(prop, context)
                 if value is not UNAVAILABLE:
                     values[prop] = value
         await context.report(95, 'Finishing')
         label = cls([Measure(prop, value, _ratio(prop, values))
-                     for prop, value in values.items()], context.out_of_time)
+                     for prop, value in values.items()],
+                    # What a light label lacks is not due to the limit.
+                    context.out_of_time and not light)
         label.set_metadata(name=name)
         return label
 
@@ -154,7 +160,7 @@ def json_to_text(data: dict[str, Any]) -> str:
     """The text version of a label, also of one that was saved by a previous version."""
     lines = []
     for section in Section:
-        if data[section.value]:  # the light label has no analysis
+        if data[section.value]:  # a light label may have no analysis
             lines.append(section.name)
         for entry in data[section.value]:
             value = entry['size'] if entry.get('size') is not None else entry.get('value')

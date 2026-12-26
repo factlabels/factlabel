@@ -7,6 +7,7 @@ import time
 import pytest
 
 from factlabel import FactLabelError
+from factlabel import label as label_module
 from fmfactlabel import FMCharacterization, feature_models, fm_solvers
 
 MODELS = pathlib.Path(__file__).parent / 'models'
@@ -77,13 +78,39 @@ def test_the_label_is_completed_without_the_bdd(monkeypatch):
     assert 'Homogeneity' not in p
 
 
-@pytest.mark.parametrize('model', ['Truck', 'Pizza_z3'])
-def test_light_label_only_has_the_structure(model, monkeypatch):
-    full = FMCharacterization.from_path(str(MODELS / f'{model}.uvl')).to_json()
-    for solver in ('FmToPysat', 'FmToBDD', 'FmToZ3'):
+def light_label(model, monkeypatch):
+    for solver in ('FmToBDD', 'FmToZ3', 'IsolatedCall'):
         monkeypatch.setattr(fm_solvers, solver, None)  # calling it would fail
-    light = FMCharacterization.from_path(str(MODELS / f'{model}.uvl'), light=True).to_json()
-    assert light == full | {'analysis': []}
+    return FMCharacterization.from_path(str(MODELS / f'{model}.uvl'), light=True).to_json()
+
+
+@pytest.mark.parametrize('model', ['Truck', 'JHipster', 'Electricity', 'void'])
+def test_light_label_has_the_quick_analysis(model, label, monkeypatch):
+    monkeypatch.setattr(label_module, 'LIGHT_TIME_LIMIT', 60)  # for busy computers
+    light = light_label(model, monkeypatch)
+    names = [p['name'] for p in light['analysis']]
+    assert {'Satisfiable (valid)', 'Core features', 'Dead features', 'Variant features',
+            'Configurations', 'Total variability', 'Partial variability'} <= set(names)
+    assert not {'Homogeneity', 'Unique features', 'Mean'} & set(names)
+    for p in light['metrics'] + light['analysis']:
+        # Without a BDD, those of the Boolean part of a typed model may be estimated.
+        if model != 'Electricity' or p['name'] not in ('Total variability', 'Partial variability',
+                                                       'Boolean configurations'):
+            assert p == label(model)[p['name']]
+
+
+def test_light_label_estimates_what_is_not_quick(label, monkeypatch):
+    monkeypatch.setattr(label_module, 'LIGHT_TIME_LIMIT', 0)
+    data = light_label('busybox_simple', monkeypatch)
+    p = {entry['name']: entry for entry in data['analysis']}
+    assert p['Core features'] == label('busybox_simple')['Core features']
+    assert p['Configurations']['value'].startswith('≤')
+    assert 'out_of_time' not in data  # the time limit has nothing to do with it
+
+
+def test_light_label_does_not_guess_the_typed_models(monkeypatch):
+    p = {entry['name']: entry for entry in light_label('Pizza_z3', monkeypatch)['analysis']}
+    assert 'Core features' not in p and p['Configurations']['value'].startswith('≈')
 
 
 def test_model_without_configurations(label):

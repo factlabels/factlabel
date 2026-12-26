@@ -22,6 +22,7 @@ class Property:
     ratio_of: Optional['Property'] = field(default=None, repr=False)  # the whole it is a part of
     needs: tuple[Any, ...] = field(default=(), repr=False)  # resources that `compute` receives
     compute: Optional[Callable[..., Any]] = field(default=None, repr=False)
+    light: bool = True  # whether the light label has it
 
     @property
     def level(self) -> int:

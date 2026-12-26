@@ -22,7 +22,7 @@ def _variability(answers: Answers, configurations: Count, combinations: int) -> 
     'Satisfiable (valid)',
     'A feature model is satisfiable (valid, not void) if it represents at least one '
     'configuration.',
-    needs=[answers])
+    needs=[answers], light=True)
 def valid(x: Answers) -> bool:
     return x.valid
 
@@ -30,7 +30,7 @@ def valid(x: Answers) -> bool:
 @feature_models.analysis(
     'Core features',
     "Features that are part of all the configurations (aka 'common features').",
-    ratio_of=features, needs=[answers])
+    ratio_of=features, needs=[answers], light=True)
 def core_features(x: Answers) -> list[str]:
     return x.core
 
@@ -39,7 +39,7 @@ def core_features(x: Answers) -> list[str]:
     'False-optional features',
     'Features included in all possible configurations although not being modelled as '
     'mandatory. The ratio is based on the total number of features.',
-    parent=core_features, ratio_of=features, needs=[answers])
+    parent=core_features, ratio_of=features, needs=[answers], light=True)
 def false_optional_features(x: Answers) -> Any:
     return x.false_optional
 
@@ -47,7 +47,7 @@ def false_optional_features(x: Answers) -> Any:
 @feature_models.analysis(
     'Dead features',
     'Features that cannot appear in any configuration.',
-    ratio_of=features, needs=[answers])
+    ratio_of=features, needs=[answers], light=True)
 def dead_features(x: Answers) -> list[str]:
     return x.dead
 
@@ -56,7 +56,7 @@ def dead_features(x: Answers) -> list[str]:
     'Variant features',
     'Features that appear only in some configurations (i.e., features that are neither core'
     ' nor dead).',
-    ratio_of=features, needs=[answers])
+    ratio_of=features, needs=[answers], light=True)
 def variant_features(x: Answers) -> list[str]:
     return x.variant
 
@@ -84,7 +84,7 @@ def pure_optional_features(x: Commonality) -> list[str]:
     'Number of configurations represented by the feature model. This considers Non-Boolean '
     'features and multifeatures. If <=, >=, or ~ is shown, the number represents an '
     'estimation.',
-    needs=[space])
+    needs=[space], light=True)
 def configurations(x: Space) -> Count:
     return x.configurations
 
@@ -93,7 +93,7 @@ def configurations(x: Space) -> Count:
     'Boolean configurations',
     'Number of configurations represented by the feature model considering all features as '
     'Boolean features. If <= is shown, the number represents an upper estimation bound.',
-    parent=configurations, needs=[is_boolean, solvers.boolean_configurations])
+    parent=configurations, needs=[is_boolean, solvers.boolean_configurations], light=True)
 def boolean_configurations(boolean_model: bool, configurations: Count) -> Any:
     return UNAVAILABLE if boolean_model else configurations
 
@@ -102,7 +102,7 @@ def boolean_configurations(boolean_model: bool, configurations: Count) -> Any:
     'Unbounded features',
     'Features that can take infinite (unbounded) values and lead to infinite configuration '
     'spaces. The ratio is based on the total number of features.',
-    parent=configurations, ratio_of=features, needs=[space, smt])
+    parent=configurations, ratio_of=features, needs=[space, smt], light=True)
 def unbounded_features(x: Space, _: TypedAnswers) -> Any:
     return x.unbounded
 
@@ -110,7 +110,7 @@ def unbounded_features(x: Space, _: TypedAnswers) -> Any:
 @feature_models.analysis(
     'Total variability',
     'The total variability measures the flexibility of the SPL considering all features.',
-    needs=[answers, solvers.boolean_configurations, structure])
+    needs=[answers, solvers.boolean_configurations, structure], light=True)
 def total_variability(x: Answers, configurations: Count, s: Structure) -> Percentage:
     # Without the empty combination: the root is in every configuration.
     return _variability(x, configurations, 2 ** len(s.features) - 1)
@@ -120,7 +120,7 @@ def total_variability(x: Answers, configurations: Count, s: Structure) -> Percen
     'Partial variability',
     'The partial variability measures the flexibility of the SPL considering only variant '
     'features.',
-    needs=[answers, solvers.boolean_configurations, sat])
+    needs=[answers, solvers.boolean_configurations, sat], light=True)
 def partial_variability(x: Answers, configurations: Count, boolean: Answers) -> Percentage:
     # FLAME also defines it over 2^n - 1, but here the empty combination counts: a configuration
     # may have no variant feature, only the core ones. Without it, n free features would give

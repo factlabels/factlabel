@@ -343,7 +343,7 @@ export class FactLabelChart {
 
         // 5. Posicionar Regla 2 y Análisis
         const yRule2 = this.yMetrics + (this.propertyHeight * visibleMetrics.length);
-        const hasAnalysis = this.allData.analysis.length > 0;  // the light label has none
+        const hasAnalysis = this.allData.analysis.length > 0;  // a light label may have none
         if (hasAnalysis) this.drawRule("rule2", yRule2);
 
         const visibleAnalysis = this.allData.analysis.filter(d => this.visibleProperties[d.name]);
