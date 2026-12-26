@@ -4,10 +4,44 @@ Fact labels of software models: a summary of their metrics, similar to the [nutr
 
 **All the code is in this repository.** The websites and the packages are generated from it, so nothing is edited anywhere else, except the pages of presentation of FM Fact Label.
 
+- [Command line](#command-line)
 - [Where everything is](#where-everything-is)
 - [What to do each time](#what-to-do-each-time)
 - [Set up, only once](#set-up-only-once)
 - [Development](#development)
+
+## Command line
+Python 3.11 or later is needed. Each kind of model has its own package and command:
+
+| Models | Install | Command | Formats |
+|---|---|---|---|
+| Feature models | `pip install fmfactlabel` | `fmfactlabel` | `.uvl`, `.xml` and `.fide` (FeatureIDE), `.gfm.json`, `.json`, `.afm` |
+| UML class diagrams | `pip install umlfactlabel` | `umlfactlabel` | `.uml`, `.xmi`, `.puml`, `.pu`, `.plantuml`, `.mmd`, `.mermaid` |
+
+The command prints the fact label of a model. The model may be a file, a URL, or a ZIP file with several models to obtain their statistics:
+```
+fmfactlabel model.uvl
+fmfactlabel https://example.org/model.uvl
+fmfactlabel models.zip
+umlfactlabel shop.puml
+```
+
+The options are the same in both commands:
+
+| Option | Description |
+|---|---|
+| `-o label.json` | Also store the fact label in a JSON file. The *Upload Characterization* tab of the website can show it. |
+| `--light` | Only what is quick to compute: the structure and, in feature models, the analysis with SAT and the number of configurations, exact if it is obtained in a moment and estimated otherwise. |
+| `--time-limit 300` | Seconds for the analysis of each model, 30 by default, or `none`. It is a maximum: most models take much less. If it is reached, some metrics are missing or estimated. |
+| `--name`, `--description`, `--author`, `--year`, `--reference`, `--tags`, `--domain` | Metadata shown in the label. |
+| `-h` | Help. |
+
+For instance:
+```
+fmfactlabel model.uvl --light --name "My model" --author "Jane Doe" -o label.json
+```
+
+To run the code of this repository without installing the packages, use [uv](https://docs.astral.sh/uv/) in its folder: `uv run fmfactlabel model.uvl` or `uv run umlfactlabel shop.puml`.
 
 ## Where everything is
 

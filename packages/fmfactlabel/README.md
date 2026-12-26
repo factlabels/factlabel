@@ -97,7 +97,7 @@ The server is configured with environment variables:
 In production use gunicorn: see [deployment](../../server/README.md).
 
 ### Command line
-`fmfactlabel model.uvl` prints the fact label. Use `-o label.json` to store it, `--light` to only obtain the structural metrics, the fastest, `--time-limit 300` to give 300 seconds to the analysis of each model instead of 30 (or `none`), and `-h` to see the other options. The model may also be a URL, or a ZIP file to obtain the statistics of its models.
+Install it with `pip install fmfactlabel`. Then, `fmfactlabel model.uvl` prints the fact label. Use `-o label.json` to store it, `--light` to only obtain what is quick to compute (the structure, the analysis with SAT and the number of configurations, maybe estimated), `--time-limit 300` to give 300 seconds to the analysis of each model instead of 30 (or `none`), and `-h` to see the other options. The model may also be a URL, or a ZIP file to obtain the statistics of its models.
 
 ## Video
 
