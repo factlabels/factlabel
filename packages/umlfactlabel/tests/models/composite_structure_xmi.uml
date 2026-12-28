@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as composite_structure.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="car">
+  <packagedElement xmi:type="uml:Class" xmi:id="Car" name="Car">
+    <ownedAttribute xmi:type="uml:Port" xmi:id="road" name="road" aggregation="composite"/>
+    <ownedAttribute xmi:type="uml:Port" xmi:id="plug" name="plug" aggregation="composite"/>
+    <ownedAttribute xmi:id="engine" name="engine" type="Engine" aggregation="composite"/>
+    <ownedAttribute xmi:id="axle" name="axle" type="Axle" aggregation="composite"/>
+    <ownedAttribute xmi:id="left" name="left" type="Wheel" aggregation="composite"/>
+    <ownedAttribute xmi:id="right" name="right" type="Wheel" aggregation="composite"/>
+    <ownedConnector xmi:id="c1">
+      <end xmi:id="c1a" role="engine"/>
+      <end xmi:id="c1b" role="axle"/>
+    </ownedConnector>
+    <ownedConnector xmi:id="c2">
+      <end xmi:id="c2a" role="axle"/>
+      <end xmi:id="c2b" role="left"/>
+    </ownedConnector>
+    <ownedConnector xmi:id="c3">
+      <end xmi:id="c3a" role="axle"/>
+      <end xmi:id="c3b" role="right"/>
+    </ownedConnector>
+    <ownedConnector xmi:id="c4">
+      <end xmi:id="c4a" role="left"/>
+      <end xmi:id="c4b" role="road"/>
+    </ownedConnector>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Class" xmi:id="Engine" name="Engine"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="Axle" name="Axle"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="Wheel" name="Wheel"/>
+</uml:Model>

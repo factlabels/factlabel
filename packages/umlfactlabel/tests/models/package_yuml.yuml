@@ -1,0 +1,5 @@
+// {type:package}
+[Web]imports->[Sales]->[Catalog]->[Sales]
+[Sales]->[Common]
+[Catalog]->[Common]
+[Tests]

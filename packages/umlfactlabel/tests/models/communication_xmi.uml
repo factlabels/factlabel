@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as communication.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="shop">
+  <packagedElement xmi:type="uml:Interaction" xmi:id="interaction" name="Buy">
+    <ownedAttribute xmi:id="role.Customer" name="Customer" type="type.Customer"/>
+    <ownedAttribute xmi:id="role.Shop" name="Shop" type="type.Shop"/>
+    <ownedAttribute xmi:id="role.Bank" name="Bank" type="type.Bank"/>
+    <ownedAttribute xmi:id="role.Stock" name="Stock" type="type.Stock"/>
+    <ownedConnector xmi:id="c1">
+      <end xmi:id="c1a" role="role.Customer"/>
+      <end xmi:id="c1b" role="role.Shop"/>
+    </ownedConnector>
+    <ownedConnector xmi:id="c2">
+      <end xmi:id="c2a" role="role.Shop"/>
+      <end xmi:id="c2b" role="role.Stock"/>
+    </ownedConnector>
+    <ownedConnector xmi:id="c3">
+      <end xmi:id="c3a" role="role.Shop"/>
+      <end xmi:id="c3b" role="role.Bank"/>
+    </ownedConnector>
+    <ownedConnector xmi:id="c4">
+      <end xmi:id="c4a" role="role.Bank"/>
+      <end xmi:id="c4b" role="role.Customer"/>
+    </ownedConnector>
+    <lifeline xmi:id="Customer" name="Customer" represents="role.Customer"/>
+    <lifeline xmi:id="Shop" name="Shop" represents="role.Shop"/>
+    <lifeline xmi:id="Bank" name="Bank" represents="role.Bank"/>
+    <lifeline xmi:id="Stock" name="Stock" represents="role.Stock"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m1s" covered="Customer" message="m1"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m1r" covered="Shop" message="m1"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m2s" covered="Shop" message="m2"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m2r" covered="Stock" message="m2"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m3s" covered="Shop" message="m3"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m3r" covered="Bank" message="m3"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m4s" covered="Bank" message="m4"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m4r" covered="Customer" message="m4"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m5s" covered="Shop" message="m5"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m5r" covered="Stock" message="m5"/>
+    <message xmi:id="m1" name="1: buy()" receiveEvent="m1r" sendEvent="m1s" connector="c1"/>
+    <message xmi:id="m2" name="1.1: reserve()" receiveEvent="m2r" sendEvent="m2s" connector="c2"/>
+    <message xmi:id="m3" name="1.2: charge()" receiveEvent="m3r" sendEvent="m3s" connector="c3"/>
+    <message xmi:id="m4" name="1.2.1: authorise()" receiveEvent="m4r" sendEvent="m4s" connector="c4"/>
+    <message xmi:id="m5" name="1.3: confirm()" receiveEvent="m5r" sendEvent="m5s" connector="c2"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Actor" xmi:id="type.Customer" name="Customer"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Shop" name="Shop"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Bank" name="Bank"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Stock" name="Stock"/>
+</uml:Model>

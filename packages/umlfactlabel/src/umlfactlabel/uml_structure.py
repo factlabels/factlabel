@@ -1,17 +1,18 @@
 from dataclasses import dataclass
 from itertools import combinations
 
-from factlabel import Context
+from factlabel import UNAVAILABLE, Context
 
 from .graphs import Graph, connected_components, depths
 from .uml_model import (Attribute, ClassDiagram, Classifier, Kind, Operation, Relation,
                         Relationship)
-from .uml_reader import class_diagrams
+from .uml_reader import class_diagram, uml_diagrams
 
 
 @dataclass
 class Structure:
     """What several metrics use, obtained once."""
+    relationships: list[Relationship]
     attributes: list[tuple[Classifier, Attribute]]
     operations: list[tuple[Classifier, Operation]]
     parents: Graph[Classifier]
@@ -22,9 +23,11 @@ class Structure:
     related: dict[Classifier, set[Classifier]]  # by a relationship, or by the type of a member
 
 
-@class_diagrams.resource
+@uml_diagrams.resource
 async def structure(context: Context) -> Structure:
-    diagram: ClassDiagram = context.model
+    diagram: ClassDiagram = await context.get(class_diagram)
+    if diagram is UNAVAILABLE:
+        return UNAVAILABLE
     parents = _graph(diagram, [r for r in diagram.relationships
                                if r.kind is Relation.GENERALIZATION])
     children: dict[Classifier, list[Classifier]] = {c: [] for c in diagram.classifiers}
@@ -41,6 +44,7 @@ async def structure(context: Context) -> Structure:
                 related[classifier].add(other)
                 related[other].add(classifier)
     return Structure(
+        diagram.relationships,
         [(c, attribute) for c in diagram.classifiers for attribute in c.attributes],
         [(c, operation) for c in diagram.classifiers for operation in c.operations],
         parents, children, depths(parents),

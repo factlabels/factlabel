@@ -1,0 +1,17 @@
+@startuml
+[*] --> Pending
+Pending --> Paid : pay [amount = total] / receipt
+Pending --> Cancelled : cancel
+Paid --> Shipping : send
+state Shipping {
+  [*] --> Packing
+  Packing : entry / print label
+  Packing --> Travelling : collect
+  Travelling --> Travelling : delay / warn
+  Travelling --> [*] : arrive
+}
+Shipping --> Delivered
+Delivered --> [*]
+state Lost
+Lost --> Cancelled : give up
+@enduml

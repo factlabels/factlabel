@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMI xmi.version="1.2" timestamp="2026-12-28T20:00:00" verified="false" xmlns:UML="http://schema.omg.org/spec/UML/1.4">
+  <XMI.header>
+    <XMI.documentation>
+      <XMI.exporter>umbrello uml modeller 2.39.90 http://umbrello.kde.org</XMI.exporter>
+      <XMI.exporterVersion>1.7.6</XMI.exporterVersion>
+      <XMI.exporterEncoding>UnicodeUTF8</XMI.exporterEncoding>
+    </XMI.documentation>
+    <XMI.metamodel xmi.name="UML" xmi.version="1.4" href="UML.xml"/>
+  </XMI.header>
+  <XMI.content>
+    <UML:Model xmi.id="m1" name="UML Model" isSpecification="false" isAbstract="false" isRoot="false" isLeaf="false">
+      <UML:Namespace.ownedElement>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="datatype" name="datatype" visibility="public"/>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="folder" name="folder" visibility="public"/>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Logical_View" name="Logical View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+            <UML:Package isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Datatypes" name="Datatypes" visibility="public" stereotype="folder">
+              <UML:Namespace.ownedElement>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u001" name="int" visibility="public" stereotype="datatype"/>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u002" name="bool" visibility="public" stereotype="datatype"/>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u003" name="string" visibility="public" stereotype="datatype"/>
+              </UML:Namespace.ownedElement>
+            </UML:Package>
+          </UML:Namespace.ownedElement>
+          <XMI.extension xmi.extender="umbrello">
+            <diagrams resolution="96">
+              <diagram xmi.id="diagram1" name="State machine diagram" type="5" documentation="" localid="-1" zoom="100" isopen="1" showattribassocs="0" showpackage="1">
+                <widgets>
+                  <statewidget xmi.id="u004" localid="u005" x="30" y="30" width="90" height="40" isinstance="0" showstereotype="1" statename="State" documentation="" statetype="0">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u006" localid="u007" x="250" y="30" width="90" height="40" isinstance="0" showstereotype="1" statename="Pending" documentation="" statetype="1">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u008" localid="u009" x="470" y="30" width="90" height="40" isinstance="0" showstereotype="1" statename="Paid" documentation="" statetype="1">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u010" localid="u011" x="690" y="30" width="90" height="40" isinstance="0" showstereotype="1" statename="Cancelled" documentation="" statetype="1">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u012" localid="u013" x="30" y="190" width="90" height="40" isinstance="0" showstereotype="1" statename="Shipping" documentation="" statetype="1">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u014" localid="u015" x="250" y="190" width="90" height="40" isinstance="0" showstereotype="1" statename="State" documentation="" statetype="0">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u016" localid="u017" x="470" y="190" width="90" height="40" isinstance="0" showstereotype="1" statename="Packing" documentation="" statetype="1">
+                    <Activities>
+                      <Activity name="entry / print label"/>
+                    </Activities>
+                  </statewidget>
+                  <statewidget xmi.id="u018" localid="u019" x="690" y="190" width="90" height="40" isinstance="0" showstereotype="1" statename="Travelling" documentation="" statetype="1">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u020" localid="u021" x="30" y="350" width="90" height="40" isinstance="0" showstereotype="1" statename="State" documentation="" statetype="2">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u022" localid="u023" x="250" y="350" width="90" height="40" isinstance="0" showstereotype="1" statename="Delivered" documentation="" statetype="1">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u024" localid="u025" x="470" y="350" width="90" height="40" isinstance="0" showstereotype="1" statename="State" documentation="" statetype="2">
+                    <Activities/>
+                  </statewidget>
+                  <statewidget xmi.id="u026" localid="u027" x="690" y="350" width="90" height="40" isinstance="0" showstereotype="1" statename="Lost" documentation="" statetype="1">
+                    <Activities/>
+                  </statewidget>
+                </widgets>
+                <messages>
+                </messages>
+                <associations>
+                  <assocwidget localid="u028" seqnum="" type="514" widgetaid="u005" widgetbid="u007" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="120" starty="50.0"/>
+                      <endpoint endx="250" endy="50.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u031" seqnum="" type="514" widgetaid="u007" widgetbid="u009" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <floatingtext xmi.id="u029" localid="u030" x="360.0" y="30.0" width="80" height="20" text="pay [amount = total] / receipt" pretext="" posttext="" role="703"/>
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="50.0"/>
+                      <endpoint endx="470" endy="50.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u034" seqnum="" type="514" widgetaid="u007" widgetbid="u011" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <floatingtext xmi.id="u032" localid="u033" x="470.0" y="30.0" width="80" height="20" text="cancel" pretext="" posttext="" role="703"/>
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="50.0"/>
+                      <endpoint endx="690" endy="50.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u037" seqnum="" type="514" widgetaid="u009" widgetbid="u013" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <floatingtext xmi.id="u035" localid="u036" x="250.0" y="110.0" width="80" height="20" text="send" pretext="" posttext="" role="703"/>
+                    <linepath layout="Polyline">
+                      <startpoint startx="560" starty="50.0"/>
+                      <endpoint endx="30" endy="210.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u038" seqnum="" type="514" widgetaid="u015" widgetbid="u017" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="210.0"/>
+                      <endpoint endx="470" endy="210.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u041" seqnum="" type="514" widgetaid="u017" widgetbid="u019" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <floatingtext xmi.id="u039" localid="u040" x="580.0" y="190.0" width="80" height="20" text="collect" pretext="" posttext="" role="703"/>
+                    <linepath layout="Polyline">
+                      <startpoint startx="560" starty="210.0"/>
+                      <endpoint endx="690" endy="210.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u044" seqnum="" type="514" widgetaid="u019" widgetbid="u019" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <floatingtext xmi.id="u042" localid="u043" x="690.0" y="190.0" width="80" height="20" text="delay / warn" pretext="" posttext="" role="703"/>
+                    <linepath layout="Polyline">
+                      <startpoint startx="780" starty="210.0"/>
+                      <endpoint endx="690" endy="210.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u047" seqnum="" type="514" widgetaid="u019" widgetbid="u021" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <floatingtext xmi.id="u045" localid="u046" x="360.0" y="270.0" width="80" height="20" text="arrive" pretext="" posttext="" role="703"/>
+                    <linepath layout="Polyline">
+                      <startpoint startx="780" starty="210.0"/>
+                      <endpoint endx="30" endy="370.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u048" seqnum="" type="514" widgetaid="u013" widgetbid="u023" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="120" starty="210.0"/>
+                      <endpoint endx="250" endy="370.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u049" seqnum="" type="514" widgetaid="u023" widgetbid="u025" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="370.0"/>
+                      <endpoint endx="470" endy="370.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget localid="u052" seqnum="" type="514" widgetaid="u027" widgetbid="u011" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <floatingtext xmi.id="u050" localid="u051" x="690.0" y="190.0" width="80" height="20" text="give up" pretext="" posttext="" role="703"/>
+                    <linepath layout="Polyline">
+                      <startpoint startx="780" starty="370.0"/>
+                      <endpoint endx="690" endy="50.0"/>
+                    </linepath>
+                  </assocwidget>
+                </associations>
+              </diagram>
+            </diagrams>
+          </XMI.extension>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Use_Case_View" name="Use Case View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Component_View" name="Component View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Deployment_View" name="Deployment View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Entity_Relationship_Model" name="Entity Relationship Model" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+      </UML:Namespace.ownedElement>
+    </UML:Model>
+  </XMI.content>
+  <XMI.extensions xmi.extender="umbrello">
+    <docsettings viewid="diagram1" uniqueid="u999" documentation=""/>
+    <listview>
+    </listview>
+    <codegeneration>
+    </codegeneration>
+  </XMI.extensions>
+</XMI>

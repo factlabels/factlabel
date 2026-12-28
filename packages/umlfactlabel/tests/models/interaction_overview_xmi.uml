@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as interaction_overview.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="shop">
+  <packagedElement xmi:type="uml:Activity" xmi:id="activity" name="Buy">
+    <edge xmi:type="uml:ControlFlow" xmi:id="f1" source="start" target="login"/>
+    <edge xmi:type="uml:ControlFlow" xmi:id="f2" source="login" target="accepted"/>
+    <edge xmi:type="uml:ControlFlow" xmi:id="f3" source="accepted" target="choose">
+      <guard xmi:type="uml:OpaqueExpression" xmi:id="g3"><body>yes</body></guard>
+    </edge>
+    <edge xmi:type="uml:ControlFlow" xmi:id="f4" source="choose" target="pay"/>
+    <edge xmi:type="uml:ControlFlow" xmi:id="f5" source="accepted" target="recover">
+      <guard xmi:type="uml:OpaqueExpression" xmi:id="g5"><body>no</body></guard>
+    </edge>
+    <edge xmi:type="uml:ControlFlow" xmi:id="f6" source="pay" target="merge"/>
+    <edge xmi:type="uml:ControlFlow" xmi:id="f7" source="recover" target="merge"/>
+    <edge xmi:type="uml:ControlFlow" xmi:id="f8" source="merge" target="end"/>
+    <ownedNode xmi:type="uml:InitialNode" xmi:id="start"/>
+    <ownedNode xmi:type="uml:CallBehaviorAction" xmi:id="login" name="Log in" behavior="i1"/>
+    <ownedNode xmi:type="uml:DecisionNode" xmi:id="accepted" name="accepted?"/>
+    <ownedNode xmi:type="uml:CallBehaviorAction" xmi:id="choose" name="Choose products" behavior="i2"/>
+    <ownedNode xmi:type="uml:CallBehaviorAction" xmi:id="pay" name="Pay" behavior="i3"/>
+    <ownedNode xmi:type="uml:CallBehaviorAction" xmi:id="recover" name="Recover password" behavior="i4"/>
+    <ownedNode xmi:type="uml:MergeNode" xmi:id="merge"/>
+    <ownedNode xmi:type="uml:ActivityFinalNode" xmi:id="end"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Interaction" xmi:id="i1" name="Log in"/>
+  <packagedElement xmi:type="uml:Interaction" xmi:id="i2" name="Choose products"/>
+  <packagedElement xmi:type="uml:Interaction" xmi:id="i3" name="Pay"/>
+  <packagedElement xmi:type="uml:Interaction" xmi:id="i4" name="Recover password"/>
+</uml:Model>

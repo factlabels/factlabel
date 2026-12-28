@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as timing.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="door">
+  <packagedElement xmi:type="uml:Interaction" xmi:id="interaction" name="Open">
+    <ownedRule xmi:type="uml:DurationConstraint" xmi:id="dc" name="{less than 100 ms}" constrainedElement="s1 s3">
+      <specification xmi:type="uml:DurationInterval" xmi:id="di" min="d0" max="d1"/>
+    </ownedRule>
+    <ownedAttribute xmi:id="role.Door" name="Door" type="type.Door"/>
+    <ownedAttribute xmi:id="role.Lamp" name="Lamp" type="type.Lamp"/>
+    <lifeline xmi:id="Door" name="Door" represents="role.Door"/>
+    <lifeline xmi:id="Lamp" name="Lamp" represents="role.Lamp"/>
+    <fragment xmi:type="uml:StateInvariant" xmi:id="s1" covered="Door">
+      <invariant xmi:id="s1i"><specification xmi:type="uml:LiteralString" xmi:id="s1v" value="Closed"/></invariant>
+    </fragment>
+    <fragment xmi:type="uml:StateInvariant" xmi:id="s2" covered="Lamp">
+      <invariant xmi:id="s2i"><specification xmi:type="uml:LiteralString" xmi:id="s2v" value="Off"/></invariant>
+    </fragment>
+    <fragment xmi:type="uml:StateInvariant" xmi:id="s3" covered="Door">
+      <invariant xmi:id="s3i"><specification xmi:type="uml:LiteralString" xmi:id="s3v" value="Open"/></invariant>
+    </fragment>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m1s" covered="Door" message="m1"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m1r" covered="Lamp" message="m1"/>
+    <fragment xmi:type="uml:StateInvariant" xmi:id="s4" covered="Lamp">
+      <invariant xmi:id="s4i"><specification xmi:type="uml:LiteralString" xmi:id="s4v" value="On"/></invariant>
+    </fragment>
+    <fragment xmi:type="uml:StateInvariant" xmi:id="s5" covered="Door">
+      <invariant xmi:id="s5i"><specification xmi:type="uml:LiteralString" xmi:id="s5v" value="Closed"/></invariant>
+    </fragment>
+    <fragment xmi:type="uml:StateInvariant" xmi:id="s6" covered="Lamp">
+      <invariant xmi:id="s6i"><specification xmi:type="uml:LiteralString" xmi:id="s6v" value="Off"/></invariant>
+    </fragment>
+    <message xmi:id="m1" name="opened" messageSort="asynchCall" receiveEvent="m1r" sendEvent="m1s"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Door" name="Door"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Lamp" name="Lamp"/>
+  <packagedElement xmi:type="uml:Duration" xmi:id="d0"/>
+  <packagedElement xmi:type="uml:Duration" xmi:id="d1"/>
+</uml:Model>

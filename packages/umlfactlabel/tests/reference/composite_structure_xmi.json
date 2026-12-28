@@ -1,0 +1,262 @@
+{
+ "schema": 1,
+ "kind": "UML diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "composite_structure_xmi",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "Composite structure diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Structural diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Also in the model",
+   "description": "Other diagrams whose elements the file also has. The label is about the main one.",
+   "parent": null,
+   "level": 0,
+   "value": "Class diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "UML 2 (XMI)",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Structured classifiers",
+   "description": "Classifiers whose internal structure is shown.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Car"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Parts",
+   "description": "Elements of the internal structure of a classifier.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Car::engine : Engine",
+    "Car::axle : Axle",
+    "Car::left : Wheel",
+    "Car::right : Wheel"
+   ],
+   "size": 4,
+   "ratio": null
+  },
+  {
+   "name": "Typed parts",
+   "description": "Parts that say their classifier.",
+   "parent": "Parts",
+   "level": 1,
+   "value": [
+    "Car::engine : Engine",
+    "Car::axle : Axle",
+    "Car::left : Wheel",
+    "Car::right : Wheel"
+   ],
+   "size": 4,
+   "ratio": 1.0
+  },
+  {
+   "name": "Ports",
+   "description": "Points of interaction of the classifiers and of their parts.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Car::road",
+    "Car::plug"
+   ],
+   "size": 2,
+   "ratio": null
+  },
+  {
+   "name": "Relationships",
+   "description": "Relationships between the elements of the diagram.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Car::engine : Engine → Car::axle : Axle",
+    "Car::axle : Axle → Car::left : Wheel",
+    "Car::axle : Axle → Car::right : Wheel",
+    "Car::left : Wheel → Car::road"
+   ],
+   "size": 4,
+   "ratio": null
+  },
+  {
+   "name": "Dependencies",
+   "description": "Relationships in which an element only uses another one.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Connectors",
+   "description": "Lines that connect components, parts or ports.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Car::engine : Engine → Car::axle : Axle",
+    "Car::axle : Axle → Car::left : Wheel",
+    "Car::axle : Axle → Car::right : Wheel",
+    "Car::left : Wheel → Car::road"
+   ],
+   "size": 4,
+   "ratio": 1.0
+  },
+  {
+   "name": "Isolated elements",
+   "description": "Elements without any relationship, that neither contain others nor are inside another one, not counting the packages and the systems.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML that are checked, those below.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Repeated names",
+   "description": "Elements of the same kind with the same name in the same package, or inside the same element.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Connected",
+   "description": "All the elements are related, directly or through others.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Connected groups",
+   "description": "Groups of elements without relationships between them.",
+   "parent": "Connected",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Ports connected",
+   "description": "Every port has some connector.",
+   "parent": null,
+   "level": 0,
+   "value": "No",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Unconnected ports",
+   "description": "Ports that nothing uses.",
+   "parent": "Ports connected",
+   "level": 1,
+   "value": [
+    "Car::plug"
+   ],
+   "size": 1,
+   "ratio": 0.5
+  }
+ ]
+}

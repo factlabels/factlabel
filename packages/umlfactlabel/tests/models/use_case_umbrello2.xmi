@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uml="http://schema.omg.org/spec/UML/2.1">
+  <xmi:Documentation exporter="umbrello uml modeller 2.39.90 http://umbrello.kde.org" exporterVersion="2.0.4"/>
+  <uml:Model xmi:id="m1" name="UML Model">
+    <packagedElement xmi:type="uml:Stereotype" xmi:id="datatype" name="datatype"/>
+    <packagedElement xmi:type="uml:Stereotype" xmi:id="folder" name="folder"/>
+    <packagedElement xmi:type="uml:Stereotype" xmi:id="include" name="include"/>
+    <packagedElement xmi:type="uml:Stereotype" xmi:id="extend" name="extend"/>
+    <packagedElement xmi:type="uml:Model" xmi:id="Logical_View" name="Logical View" stereotype="folder">
+      <uml:Package xmi:id="Datatypes" name="Datatypes" stereotype="folder">
+        <packagedElement xmi:type="uml:DataType" xmi:id="u001" name="int" stereotype="datatype"/>
+        <packagedElement xmi:type="uml:DataType" xmi:id="u002" name="bool" stereotype="datatype"/>
+        <packagedElement xmi:type="uml:DataType" xmi:id="u003" name="string" stereotype="datatype"/>
+      </uml:Package>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Model" xmi:id="Use_Case_View" name="Use Case View" stereotype="folder">
+      <packagedElement xmi:type="uml:Actor" xmi:id="u004" name="Visitor">
+      </packagedElement>
+      <packagedElement xmi:type="uml:Actor" xmi:id="u005" name="Customer">
+      </packagedElement>
+      <packagedElement xmi:type="uml:Actor" xmi:id="u006" name="Bank">
+      </packagedElement>
+      <packagedElement xmi:type="uml:Actor" xmi:id="u007" name="Auditor">
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="u008" name="Browse">
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="u009" name="Buy">
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="u010" name="Log in">
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="u011" name="Pay">
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="u012" name="Use a coupon">
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="u013" name="Export data">
+      </packagedElement>
+      <packagedElement xmi:type="uml:Association" xmi:id="u025" name="">
+        <ownedEnd xmi:type="uml:AssociationEnd" xmi:id="u026" name="" type="u004" aggregation="none" isNavigable="true" changeability="changeable"/>
+        <ownedEnd xmi:type="uml:AssociationEnd" xmi:id="u027" name="" type="u008" aggregation="none" isNavigable="true" changeability="changeable"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Association" xmi:id="u028" name="">
+        <ownedEnd xmi:type="uml:AssociationEnd" xmi:id="u029" name="" type="u005" aggregation="none" isNavigable="true" changeability="changeable"/>
+        <ownedEnd xmi:type="uml:AssociationEnd" xmi:id="u030" name="" type="u009" aggregation="none" isNavigable="true" changeability="changeable"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="u031" name="" stereotype="include" client="u009" supplier="u010"/>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="u032" name="" stereotype="include" client="u009" supplier="u011"/>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="u033" name="" stereotype="extend" client="u012" supplier="u009"/>
+      <packagedElement xmi:type="uml:Association" xmi:id="u034" name="">
+        <ownedEnd xmi:type="uml:AssociationEnd" xmi:id="u035" name="" type="u011" aggregation="none" isNavigable="true" changeability="changeable"/>
+        <ownedEnd xmi:type="uml:AssociationEnd" xmi:id="u036" name="" type="u006" aggregation="none" isNavigable="true" changeability="changeable"/>
+      </packagedElement>
+      <xmi:Extension extender="umbrello">
+        <diagrams resolution="96">
+          <diagram xmi.id="diagram1" name="Use case diagram" type="2" documentation="" localid="-1" zoom="100" isopen="1" showattribassocs="0" showpackage="1">
+            <widgets>
+              <actorwidget xmi.id="u004" localid="u014" x="30" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <actorwidget xmi.id="u005" localid="u015" x="250" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <actorwidget xmi.id="u006" localid="u016" x="470" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <actorwidget xmi.id="u007" localid="u017" x="690" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <usecasewidget xmi.id="u008" localid="u018" x="30" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <usecasewidget xmi.id="u009" localid="u019" x="250" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <usecasewidget xmi.id="u010" localid="u020" x="470" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <usecasewidget xmi.id="u011" localid="u021" x="690" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <usecasewidget xmi.id="u012" localid="u022" x="30" y="350" width="90" height="50" isinstance="0" showstereotype="1"/>
+              <usecasewidget xmi.id="u013" localid="u023" x="250" y="350" width="90" height="50" isinstance="0" showstereotype="1"/>
+            </widgets>
+            <messages>
+            </messages>
+            <associations>
+              <assocwidget xmi.id="u024" localid="u037" seqnum="" type="500" widgetaid="u015" widgetbid="u014" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                <linepath layout="Polyline">
+                  <startpoint startx="340" starty="55.0"/>
+                  <endpoint endx="30" endy="55.0"/>
+                </linepath>
+              </assocwidget>
+              <assocwidget xmi.id="u025" localid="u038" seqnum="" type="503" widgetaid="u014" widgetbid="u018" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                <linepath layout="Polyline">
+                  <startpoint startx="120" starty="55.0"/>
+                  <endpoint endx="30" endy="215.0"/>
+                </linepath>
+              </assocwidget>
+              <assocwidget xmi.id="u028" localid="u039" seqnum="" type="503" widgetaid="u015" widgetbid="u019" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                <linepath layout="Polyline">
+                  <startpoint startx="340" starty="55.0"/>
+                  <endpoint endx="250" endy="215.0"/>
+                </linepath>
+              </assocwidget>
+              <assocwidget xmi.id="u031" localid="u040" seqnum="" type="502" widgetaid="u019" widgetbid="u020" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                <linepath layout="Polyline">
+                  <startpoint startx="340" starty="215.0"/>
+                  <endpoint endx="470" endy="215.0"/>
+                </linepath>
+              </assocwidget>
+              <assocwidget xmi.id="u032" localid="u041" seqnum="" type="502" widgetaid="u019" widgetbid="u021" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                <linepath layout="Polyline">
+                  <startpoint startx="340" starty="215.0"/>
+                  <endpoint endx="690" endy="215.0"/>
+                </linepath>
+              </assocwidget>
+              <assocwidget xmi.id="u033" localid="u042" seqnum="" type="502" widgetaid="u022" widgetbid="u019" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                <linepath layout="Polyline">
+                  <startpoint startx="120" starty="375.0"/>
+                  <endpoint endx="250" endy="215.0"/>
+                </linepath>
+              </assocwidget>
+              <assocwidget xmi.id="u034" localid="u043" seqnum="" type="503" widgetaid="u021" widgetbid="u016" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                <linepath layout="Polyline">
+                  <startpoint startx="780" starty="215.0"/>
+                  <endpoint endx="470" endy="55.0"/>
+                </linepath>
+              </assocwidget>
+            </associations>
+          </diagram>
+        </diagrams>
+      </xmi:Extension>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Model" xmi:id="Component_View" name="Component View" stereotype="folder">
+    </packagedElement>
+    <packagedElement xmi:type="uml:Model" xmi:id="Deployment_View" name="Deployment View" stereotype="folder">
+    </packagedElement>
+    <packagedElement xmi:type="uml:Model" xmi:id="Entity_Relationship_Model" name="Entity Relationship Model" stereotype="folder">
+    </packagedElement>
+  </uml:Model>
+  <xmi:Extension extender="umbrello">
+    <docsettings viewid="diagram1" uniqueid="u999" documentation=""/>
+    <listview>
+    </listview>
+    <codegeneration>
+    </codegeneration>
+  </xmi:Extension>
+</xmi:XMI>

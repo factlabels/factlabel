@@ -4,7 +4,8 @@ from collections import Counter
 
 import pytest
 
-from umlfactlabel import class_diagrams
+from umlfactlabel import DiagramType, uml_diagrams
+from umlfactlabel.uml_model import Relation
 
 pytest.importorskip('pyecore')
 
@@ -37,16 +38,62 @@ def resources():
     return result
 
 
-@pytest.mark.parametrize('path', sorted((HERE / 'models').glob('*.uml')), ids=lambda p: p.stem)
-def test_the_reader_finds_what_the_metamodel_says(uml, path):
+MODELS = sorted((HERE / 'models').glob('*.uml'))
+OF_CLASSES = [path for path in MODELS if path.stem in ('shop_xmi', 'eclipse_paths')]
+# The kinds of the elements and of the relationships of the other diagrams -> their metaclasses
+KINDS = {
+    'component': ['Component'], 'interface': ['Interface'], 'artifact': ['Artifact'],
+    'port': ['Port'], 'device': ['Device'], 'execution environment': ['ExecutionEnvironment'],
+    'stereotype': ['Stereotype'], 'use case': ['UseCase'], 'state': ['State'],
+    'action': ['OpaqueAction'], 'interaction use': ['CallBehaviorAction', 'InteractionUse'],
+    'decision': ['DecisionNode'], 'merge': ['MergeNode'], 'fork': ['ForkNode'],
+    'join': ['JoinNode'], 'partition': ['ActivityPartition'], 'initial': ['InitialNode', 'Pseudostate'],
+    'final': ['ActivityFinalNode', 'FinalState'], 'time constraint': ['DurationConstraint'],
+    'activation': ['BehaviorExecutionSpecification'],
+}
+RELATIONS = {
+    Relation.PROVIDED: 'InterfaceRealization', Relation.REQUIRED: 'Usage',
+    Relation.CONNECTOR: 'Connector', Relation.COMMUNICATION_PATH: 'CommunicationPath',
+    Relation.DEPLOYMENT: 'Deployment', Relation.IMPORT: 'PackageImport',
+    Relation.MERGE: 'PackageMerge', Relation.EXTENSION: 'Extension', Relation.INCLUDE: 'Include',
+    Relation.EXTEND: 'Extend', Relation.GENERALIZATION: 'Generalization',
+    Relation.FLOW: 'ControlFlow', Relation.DEPENDENCY: 'Dependency',
+}
+
+
+def read_with_metamodel(uml, path):
     reader = resources()
     reader.metamodel_registry[uml.nsURI] = uml
     model = reader.get_resource(URI(str(path))).contents[0]
-    elements = [model, *model.eAllContents()]
+    return [model, *model.eAllContents()]
+
+
+@pytest.mark.parametrize('path', [p for p in MODELS if p not in OF_CLASSES], ids=lambda p: p.stem)
+def test_the_other_diagrams_have_what_the_metamodel_says(uml, path):
+    expected = Counter(element.eClass.name for element in read_with_metamodel(uml, path))
+    diagram = uml_diagrams.read(str(path))
+    kinds = Counter(element.kind for element in diagram.elements)
+    relations = Counter(link.kind for link in diagram.relationships)
+    for kind, names in KINDS.items():
+        if kinds[kind]:
+            assert kinds[kind] == sum(expected[name] for name in names), kind
+    for relation, name in RELATIONS.items():
+        if relations[relation]:
+            assert relations[relation] == expected[name], relation
+    assert sum(relations[r] for r in relations if r.is_message) == expected['Message']
+    if diagram.type is DiagramType.STATE_MACHINE:
+        assert relations[Relation.TRANSITION] == expected['Transition']
+    if diagram.type.is_interaction and expected['Lifeline']:
+        assert sum(kinds[k] for k in ('actor', 'lifeline')) == expected['Lifeline']
+
+
+@pytest.mark.parametrize('path', OF_CLASSES, ids=lambda p: p.stem)
+def test_the_reader_finds_what_the_metamodel_says(uml, path):
+    elements = read_with_metamodel(uml, path)
     expected = Counter(element.eClass.name for element in elements)
     properties = [e for e in elements if e.eClass.name == 'Property']
 
-    diagram = class_diagrams.read(str(path))
+    diagram = uml_diagrams.read(str(path))
     kinds = Counter(classifier.kind.value for classifier in diagram.classifiers)
     relations = Counter(relation.kind.value for relation in diagram.relationships)
     assert kinds['class'] == sum(expected[name] for name in CLASSES)

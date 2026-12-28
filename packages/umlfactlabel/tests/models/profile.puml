@@ -1,0 +1,19 @@
+@startuml
+package Persistence {
+  abstract Stored <<stereotype>> {
+    schema : String
+  }
+  stereotype Table {
+    name : String
+  }
+  stereotype Key {
+    generated : Boolean
+  }
+  stereotype Forgotten
+}
+metaclass Class
+metaclass Property
+Stored --> Class
+Table --|> Stored
+Key --> Property
+@enduml

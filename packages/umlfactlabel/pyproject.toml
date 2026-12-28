@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "umlfactlabel"
-version = "0.2.0"
-description = "UML Fact Label backend to characterize UML class diagrams."
+version = "0.3.0"
+description = "UML Fact Label backend to characterize UML diagrams."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-or-later"
@@ -13,7 +13,7 @@ authors = [
     { name = "José Miguel Horcas", email = "horcas@uma.es" }
 ]
 dependencies = [
-    "factlabel~=1.0",
+    "factlabel~=1.2",
 ]
 
 classifiers = [

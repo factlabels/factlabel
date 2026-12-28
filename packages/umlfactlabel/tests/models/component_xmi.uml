@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as component.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="shop">
+  <packagedElement xmi:type="uml:Package" xmi:id="Store" name="Store">
+    <packagedElement xmi:type="uml:Component" xmi:id="Orders" name="Orders">
+      <ownedAttribute xmi:type="uml:Port" xmi:id="web" name="web" aggregation="composite"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Component" xmi:id="Payments" name="Payments">
+      <interfaceRealization xmi:id="r1" client="Payments" supplier="IPay" contract="IPay"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Component" xmi:id="Stock" name="Stock">
+      <interfaceRealization xmi:id="r2" client="Stock" supplier="IStock" contract="IStock"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Interface" xmi:id="IPay" name="IPay"/>
+    <packagedElement xmi:type="uml:Interface" xmi:id="IStock" name="IStock"/>
+    <packagedElement xmi:type="uml:Usage" xmi:id="u1" name="use" client="Orders" supplier="IPay"/>
+    <packagedElement xmi:type="uml:Usage" xmi:id="u2" name="use" client="Orders" supplier="IStock"/>
+    <packagedElement xmi:type="uml:Dependency" xmi:id="d1" client="Stock" supplier="Orders"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Component" xmi:id="Browser" name="Browser">
+    <ownedConnector xmi:id="c1">
+      <end xmi:id="c1a" role="page"/>
+      <end xmi:id="c1b" role="web"/>
+    </ownedConnector>
+    <ownedAttribute xmi:id="page" name="page"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Artifact" xmi:id="jar" name="orders.jar"/>
+</uml:Model>

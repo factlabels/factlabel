@@ -1,0 +1,4 @@
+// {type:deployment}
+[Phone]-[Server]
+[Tomcat]-[PostgreSQL]
+[Printer]

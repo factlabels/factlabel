@@ -1,0 +1,17 @@
+@startuml
+robust "Door" as D
+concise "Lamp" as L
+D has Open,Closed,Locked
+@0
+D is Closed
+L is Off
+@100
+D is Open
+D -> L : opened
+@120
+L is On
+@400
+D is Closed
+L is Off
+@0 <-> @100 : {less than 100 ms}
+@enduml

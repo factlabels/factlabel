@@ -1,0 +1,27 @@
+@startuml
+actor Customer
+participant Shop
+participant Bank
+participant Log
+Customer -> Shop : buy()
+activate Shop
+loop each product
+  Shop -> Shop : check()
+end
+alt with card
+  Shop -> Bank : charge()
+  activate Bank
+  opt large amount
+    Bank ->> Customer : confirm
+  end
+  Bank --> Shop : ok
+  deactivate Bank
+else with voucher
+  Shop -> Shop : redeem()
+end
+ref over Shop : Send the order
+create Parcel
+Shop -> Parcel : new
+Shop --> Customer : receipt
+deactivate Shop
+@enduml

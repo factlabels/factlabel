@@ -1,0 +1,19 @@
+@startuml
+package Web {
+  package Pages {
+  }
+}
+package Sales {
+}
+package Catalog {
+}
+package Common {
+}
+package Tests {
+}
+Web ..> Sales : <<import>>
+Sales ..> Catalog : <<access>>
+Catalog ..> Sales
+Sales ..> Common
+Catalog ..> Common : <<merge>>
+@enduml

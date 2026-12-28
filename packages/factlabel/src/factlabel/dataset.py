@@ -12,7 +12,7 @@ from . import files, processes
 from .exceptions import ModelReadError
 from .kind import DEFAULT_TIME_LIMIT, LIGHT_TIME_LIMIT_IN_DATASET, ModelKind, Progress
 from .label import FactLabel, header, json_to_text
-from .properties import Measure, Property, Section
+from .properties import Measure, Section
 from .values import (DECIMALS, LARGEST_PLAIN_COUNT, Percentage, display, scientific_notation)
 
 MAX_TEXTS = 5  # different texts of a metadata that are shown

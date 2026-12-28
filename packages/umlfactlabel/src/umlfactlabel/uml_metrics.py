@@ -1,17 +1,33 @@
-"""The structure of a class diagram.
+"""The structure of a class diagram, and the relationships that other diagrams also have.
 
 Most of them are the usual measures of the literature: M. Genero, M. Piattini and C. Calero, "A
 survey of metrics for UML class diagrams", Journal of Object Technology, 2005; and S. R. Chidamber
 and C. F. Kemerer, "A metrics suite for object oriented design", IEEE TSE, 1994."""
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Optional
 
-from factlabel import UNAVAILABLE
+from factlabel import UNAVAILABLE, Property, Resource
 
-from .uml_model import Attribute, ClassDiagram, Classifier, Kind, Relation
-from .uml_reader import class_diagrams
+from .uml_model import (Attribute, ClassDiagram, Classifier, Diagram, DiagramType, Kind,
+                        Relation)
+from .uml_reader import class_diagram, only_of, uml_diagrams
 from .uml_structure import Structure, structure
 
-metric = class_diagrams.metric
+T = DiagramType
+with_relationships = only_of(T.CLASS, T.COMPONENT, T.OBJECT, T.DEPLOYMENT, T.PACKAGE,
+                             T.COMPOSITE_STRUCTURE, T.PROFILE, T.USE_CASE)
+with_packages = only_of(T.CLASS, T.COMPONENT, T.OBJECT, T.DEPLOYMENT, T.PACKAGE, T.USE_CASE)
+with_associations = only_of(T.CLASS, T.COMPONENT, T.DEPLOYMENT, T.PROFILE, T.USE_CASE)
+with_generalizations = only_of(T.CLASS, T.COMPONENT, T.DEPLOYMENT, T.PROFILE, T.USE_CASE)
+with_realizations = only_of(T.CLASS, T.COMPONENT, T.DEPLOYMENT)
+with_dependencies = only_of(T.CLASS, T.COMPONENT, T.OBJECT, T.DEPLOYMENT, T.PACKAGE,
+                            T.COMPOSITE_STRUCTURE, T.PROFILE, T.USE_CASE)
+
+
+def metric(name: str, description: str, parent: Optional[Property] = None,
+           ratio_of: Optional[Property] = None,
+           needs: Iterable[Resource] = (class_diagram,)) -> Callable:
+    """By default, only of the class diagrams."""
+    return uml_diagrams.metric(name, description, parent=parent, ratio_of=ratio_of, needs=needs)
 
 
 def _names(classifiers: Iterable[Classifier]) -> list[str]:
@@ -72,13 +88,14 @@ def data_types(diagram: ClassDiagram) -> list[str]:
     return _names(c for c in diagram.classifiers if c.kind is Kind.DATA_TYPE)
 
 
-@metric('Packages', 'Packages (namespaces) inside the model.')
-def packages(diagram: ClassDiagram) -> list[str]:
+@metric('Packages', 'Packages (namespaces) inside the model.', needs=[with_packages])
+def packages(diagram: ClassDiagram | Diagram) -> list[str]:
     return ['::'.join(names) for names in diagram.packages]
 
 
-@metric('Depth of packages', 'Maximum number of packages, one inside another.', parent=packages)
-def depth_of_packages(diagram: ClassDiagram) -> int:
+@metric('Depth of packages', 'Maximum number of packages, one inside another.', parent=packages,
+        needs=[with_packages])
+def depth_of_packages(diagram: ClassDiagram | Diagram) -> int:
     return max((len(names) for names in diagram.packages), default=0)
 
 
@@ -153,18 +170,19 @@ def avg_parameters(s: Structure) -> float:
     return _mean([operation.parameters for _, operation in s.operations])
 
 
-def _relationships(diagram: ClassDiagram, *kinds: Relation) -> list[str]:
+def _relationships(diagram: ClassDiagram | Diagram, *kinds: Relation) -> list[str]:
     return [str(r) for r in diagram.relationships if not kinds or r.kind in kinds]
 
 
-@metric('Relationships', 'Relationships between the classifiers.')
-def relationships(diagram: ClassDiagram) -> list[str]:
+@metric('Relationships', 'Relationships between the elements of the diagram.',
+        needs=[with_relationships])
+def relationships(diagram: ClassDiagram | Diagram) -> list[str]:
     return _relationships(diagram)
 
 
 @metric('Associations', 'Associations, also the aggregations and the compositions.',
-        parent=relationships)
-def associations(diagram: ClassDiagram) -> list[str]:
+        parent=relationships, needs=[with_associations])
+def associations(diagram: ClassDiagram | Diagram) -> list[str]:
     return [str(r) for r in diagram.relationships if r.kind.is_association]
 
 
@@ -187,20 +205,21 @@ def reflexive_associations(diagram: ClassDiagram) -> list[str]:
             if r.kind.is_association and r.source is not None and r.source is r.target]
 
 
-@metric('Generalizations', 'Inheritance relationships.', parent=relationships)
-def generalizations(diagram: ClassDiagram) -> list[str]:
+@metric('Generalizations', 'Inheritance relationships.', parent=relationships,
+        needs=[with_generalizations])
+def generalizations(diagram: ClassDiagram | Diagram) -> list[str]:
     return _relationships(diagram, Relation.GENERALIZATION)
 
 
-@metric('Realizations', 'Relationships between an interface and who implements it.',
-        parent=relationships)
-def realizations(diagram: ClassDiagram) -> list[str]:
+@metric('Realizations', 'Relationships between a specification, such as an interface, and who '
+        'implements it.', parent=relationships, needs=[with_realizations])
+def realizations(diagram: ClassDiagram | Diagram) -> list[str]:
     return _relationships(diagram, Relation.REALIZATION)
 
 
-@metric('Dependencies', 'Relationships in which a classifier only uses another one.',
-        parent=relationships)
-def dependencies(diagram: ClassDiagram) -> list[str]:
+@metric('Dependencies', 'Relationships in which an element only uses another one.',
+        parent=relationships, needs=[with_dependencies])
+def dependencies(diagram: ClassDiagram | Diagram) -> list[str]:
     return _relationships(diagram, Relation.DEPENDENCY)
 
 

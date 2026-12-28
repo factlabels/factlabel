@@ -9,12 +9,22 @@
 
     <div class="card border-0 mb-4 shadow-sm">
         <div class="card-body">
-            <h5 class="fw-bold text-primary">Class diagrams</h5>
+            <h5 class="fw-bold text-primary">UML diagrams</h5>
             <p class="card-text text-secondary">
-                It reads UML 2 models in XMI (Eclipse UML2, Papyrus and other tools) and class diagrams of
-                <a href="https://plantuml.com/class-diagram" target="_blank">PlantUML</a> and
-                <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank">Mermaid</a>.
-                Besides their structure, it checks whether they are well-formed and whether every class can have instances.
+                It supports the 14 types of UML 2.5 diagrams, each one with its own metrics:
+            </p>
+            <ul class="text-secondary">
+                <li><b>Structural:</b> class, component, object, deployment, package, composite structure and profile.</li>
+                <li><b>Behavioral:</b> use case, activity and state machine.</li>
+                <li><b>Interaction:</b> sequence, communication, interaction overview and timing.</li>
+            </ul>
+            <p class="card-text text-secondary">
+                It reads UML 2 models in XMI (Eclipse UML2, Papyrus and other tools), models of MagicDraw and of
+                <a href="https://uml.sourceforge.io/" target="_blank">Umbrello</a>, diagrams of
+                <a href="https://plantuml.com/" target="_blank">PlantUML</a> and <a href="https://yuml.me/" target="_blank">yUML</a>, and the class, sequence and state diagrams of
+                <a href="https://mermaid.js.org/" target="_blank">Mermaid</a>.
+                Besides their structure, it checks whether they follow the rules of UML and looks for possible problems, such as unreachable states or classes that can never have instances.
+                <a href="https://github.com/factlabels/factlabel/blob/main/packages/umlfactlabel/README.md" target="_blank">How the type of a diagram is known</a>.
             </p>
         </div>
     </div>

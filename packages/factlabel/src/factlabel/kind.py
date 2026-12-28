@@ -111,8 +111,10 @@ class ModelKind:
     The label has the metrics in the order in which they are declared.
     """
 
-    def __init__(self, name: str, readers: dict[str, Callable[[str], Any]]) -> None:
+    def __init__(self, name: str, readers: dict[str, Callable[[str], Any]],
+                 former_names: Iterable[str] = ()) -> None:
         self.name = name
+        self.former_names = tuple(former_names)  # in the labels saved before it was renamed
         self.readers = readers
         self.model = Resource('model', _model)
         self._properties: dict[str, Property] = {}

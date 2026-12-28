@@ -1,0 +1,11 @@
+@startuml
+start
+:ref Log in;
+if (accepted?) then (yes)
+  :ref Choose products;
+  :sd Pay;
+else (no)
+  :ref Recover password;
+endif
+stop
+@enduml

@@ -78,7 +78,7 @@ class Service:
         except (KeyError, TypeError, AttributeError, ValueError) as error:
             raise ValueError('The file is not a fact label saved as JSON.') from error
         kind = data.get('kind', self.kind.name)
-        if kind != self.kind.name:
+        if kind not in (self.kind.name, *self.kind.former_names):
             raise ValueError(f'The file is the fact label of a {kind}, not of a {self.kind.name}.')
         return result
 

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as use_case.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="shop">
+  <packagedElement xmi:type="uml:Actor" xmi:id="Visitor" name="Visitor"/>
+  <packagedElement xmi:type="uml:Actor" xmi:id="Customer" name="Customer">
+    <generalization xmi:id="g1" general="Visitor"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Actor" xmi:id="Bank" name="Bank"/>
+  <packagedElement xmi:type="uml:Actor" xmi:id="Auditor" name="Auditor"/>
+  <packagedElement xmi:type="uml:Component" xmi:id="Shop" name="Shop" useCase="Browse Buy Login Pay Coupon Export"/>
+  <packagedElement xmi:type="uml:UseCase" xmi:id="Browse" name="Browse" subject="Shop"/>
+  <packagedElement xmi:type="uml:UseCase" xmi:id="Buy" name="Buy" subject="Shop">
+    <include xmi:id="i1" addition="Login"/>
+    <include xmi:id="i2" addition="Pay"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:UseCase" xmi:id="Login" name="Log in" subject="Shop"/>
+  <packagedElement xmi:type="uml:UseCase" xmi:id="Pay" name="Pay" subject="Shop"/>
+  <packagedElement xmi:type="uml:UseCase" xmi:id="Coupon" name="Use a coupon" subject="Shop">
+    <extend xmi:id="x1" extendedCase="Buy"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:UseCase" xmi:id="Export" name="Export data" subject="Shop"/>
+  <packagedElement xmi:type="uml:Association" xmi:id="a1" memberEnd="a1.a a1.b">
+    <ownedEnd xmi:id="a1.a" type="Visitor" association="a1"/>
+    <ownedEnd xmi:id="a1.b" type="Browse" association="a1"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Association" xmi:id="a2" memberEnd="a2.a a2.b">
+    <ownedEnd xmi:id="a2.a" type="Customer" association="a2"/>
+    <ownedEnd xmi:id="a2.b" type="Buy" association="a2"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Association" xmi:id="a3" memberEnd="a3.a a3.b">
+    <ownedEnd xmi:id="a3.a" type="Pay" association="a3"/>
+    <ownedEnd xmi:id="a3.b" type="Bank" association="a3"/>
+  </packagedElement>
+</uml:Model>

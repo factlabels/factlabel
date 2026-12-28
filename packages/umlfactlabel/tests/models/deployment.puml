@@ -1,0 +1,16 @@
+@startuml
+node Phone <<device>>
+node Server <<device>> {
+  node Tomcat <<executionEnvironment>>
+  node PostgreSQL <<executionEnvironment>>
+}
+artifact "shop.war" as war
+artifact "shop.sql" as sql
+artifact "app.apk" as apk
+component Orders
+Phone -- Server
+Tomcat -- PostgreSQL
+war ..> Tomcat : <<deploy>>
+sql ..> PostgreSQL : <<deploy>>
+war ..> sql
+@enduml

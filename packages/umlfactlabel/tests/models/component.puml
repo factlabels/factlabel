@@ -1,0 +1,19 @@
+@startuml
+package Store {
+  component Orders {
+    port web
+  }
+  component Payments
+  component Stock
+  interface IPay
+  interface IStock
+}
+component Browser
+artifact "orders.jar" as jar
+Payments -- IPay
+Orders ..> IPay : use
+Stock -- IStock
+Orders ..> IStock : use
+Browser -- web
+Stock ..> Orders
+@enduml

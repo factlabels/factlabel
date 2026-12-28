@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as object.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="shop">
+  <packagedElement xmi:type="uml:Class" xmi:id="Customer" name="Customer">
+    <ownedAttribute xmi:id="Customer.name" name="name"/>
+    <ownedAttribute xmi:id="Customer.email" name="email"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Class" xmi:id="Order" name="Order">
+    <ownedAttribute xmi:id="Order.number" name="number"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Class" xmi:id="Address" name="Address"/>
+  <packagedElement xmi:type="uml:Association" xmi:id="orders" name="" memberEnd="orders.customer orders.order">
+    <ownedEnd xmi:id="orders.customer" name="customer" type="Customer" association="orders"/>
+    <ownedEnd xmi:id="orders.order" name="order" type="Order" association="orders"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Association" xmi:id="sent" memberEnd="sent.order sent.address">
+    <ownedEnd xmi:id="sent.order" name="order" type="Order" association="sent"/>
+    <ownedEnd xmi:id="sent.address" name="address" type="Address" association="sent"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="ann" name="ann" classifier="Customer">
+    <slot xmi:id="s1" definingFeature="Customer.name"><value xmi:type="uml:LiteralString" xmi:id="v1" value="Ann"/></slot>
+    <slot xmi:id="s2" definingFeature="Customer.email"><value xmi:type="uml:LiteralString" xmi:id="v2" value="ann@example.org"/></slot>
+  </packagedElement>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="o1" name="o1" classifier="Order">
+    <slot xmi:id="s3" definingFeature="Order.number"><value xmi:type="uml:LiteralInteger" xmi:id="v3" value="1"/></slot>
+  </packagedElement>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="o2" name="o2" classifier="Order">
+    <slot xmi:id="s4" definingFeature="Order.number"><value xmi:type="uml:LiteralInteger" xmi:id="v4" value="2"/></slot>
+  </packagedElement>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="address" classifier="Address"/>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="gift" name="gift"/>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="l1" classifier="orders">
+    <slot xmi:id="l1a" definingFeature="orders.customer"><value xmi:type="uml:InstanceValue" xmi:id="l1c" instance="ann"/></slot>
+    <slot xmi:id="l1b" definingFeature="orders.order"><value xmi:type="uml:InstanceValue" xmi:id="l1d" instance="o1"/></slot>
+  </packagedElement>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="l2" classifier="orders">
+    <slot xmi:id="l2a" definingFeature="orders.customer"><value xmi:type="uml:InstanceValue" xmi:id="l2c" instance="ann"/></slot>
+    <slot xmi:id="l2b" definingFeature="orders.order"><value xmi:type="uml:InstanceValue" xmi:id="l2d" instance="o2"/></slot>
+  </packagedElement>
+  <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="l3" classifier="sent">
+    <slot xmi:id="l3a" definingFeature="sent.order"><value xmi:type="uml:InstanceValue" xmi:id="l3c" instance="o1"/></slot>
+    <slot xmi:id="l3b" definingFeature="sent.address"><value xmi:type="uml:InstanceValue" xmi:id="l3d" instance="address"/></slot>
+  </packagedElement>
+</uml:Model>

@@ -1,0 +1,5 @@
+// {type:state}
+(start)->[Pending]-pay [amount = total] / receipt->[Paid]-send->[Shipping]->[Delivered]->(end)
+[Pending]-cancel->[Cancelled]
+[Shipping|entry / print label]-delay / warn->[Shipping]
+[Lost]-give up->[Cancelled]

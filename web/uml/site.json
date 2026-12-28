@@ -1,15 +1,15 @@
 {
   "title": "UML Fact Label",
-  "description": "Fact label of UML class diagrams",
+  "description": "Fact label of UML diagrams",
   "service": "umlfactlabel",
   "model": {
     "tab": "Upload UML",
-    "label": "Class diagram (.uml, .xmi, .puml, .pu, .mmd), or several in a ZIP file (.zip)",
-    "accept": ".uml,.xmi,.puml,.pu,.plantuml,.mmd,.mermaid,.zip",
+    "label": "UML diagram (.uml, .xmi, .mdzip, .mdxml, .puml, .mmd, .yuml), or several in a ZIP file (.zip)",
+    "accept": ".uml,.xmi,.xmi.tgz,.xmi.tar.bz2,.mdzip,.mdxml,.puml,.pu,.plantuml,.mmd,.mermaid,.yuml,.zip",
     "light": "Light fact label (only the structure)",
-    "missing": "A file with a class diagram is required to generate the label."
+    "missing": "A file with a UML diagram is required to generate the label."
   },
-  "rules_before": ["Relationships", "Finitely satisfiable"],
+  "rules_before": ["Relationships", "Flows", "Transitions", "Messages", "Finitely satisfiable"],
   "browser": {
     "pyodide_packages": [],
     "wheels": [],

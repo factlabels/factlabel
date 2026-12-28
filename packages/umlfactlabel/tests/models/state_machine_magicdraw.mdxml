@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as state_machine_xmi.uml, as MagicDraw saves it -->
+<xmi:XMI xmlns:uml="http://www.omg.org/spec/UML/20131001" xmlns:xmi="http://www.omg.org/spec/XMI/20131001">
+  <xmi:Documentation>
+    <xmi:exporter>MagicDraw UML</xmi:exporter>
+    <xmi:exporterVersion>19.0</xmi:exporterVersion>
+  </xmi:Documentation>
+  <uml:Model xmi:type="uml:Model" xmi:id="model" name="Shop">
+    <xmi:Extension extender="MagicDraw UML 19.0">
+      <modelExtension>
+        <ownedDiagram xmi:type="uml:Diagram" xmi:id="diagram" name="Order" ownerOfDiagram="machine">
+          <xmi:Extension extender="MagicDraw UML 19.0">
+            <diagramRepresentation>
+              <diagram:DiagramRepresentationObject ID="representation" type="State Machine Diagram" umlType="State Machine Diagram" xmi:id="_representation" xmi:version="2.0" xmlns:binary="http://www.nomagic.com/ns/cameo/client/binary/1.0" xmlns:diagram="http://www.nomagic.com/ns/magicdraw/core/diagram/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+            </diagramRepresentation>
+          </xmi:Extension>
+        </ownedDiagram>
+      </modelExtension>
+    </xmi:Extension>
+    <packagedElement xmi:type="uml:StateMachine" xmi:id="machine" name="Order">
+      <region xmi:id="region" name="region">
+        <transition xmi:id="t1" source="start" target="Pending"/>
+        <transition xmi:id="t2" source="Pending" target="Paid" guard="t2g">
+          <ownedRule xmi:id="t2g"><specification xmi:type="uml:OpaqueExpression" xmi:id="t2s"><body>amount = total</body></specification></ownedRule>
+          <effect xmi:type="uml:OpaqueBehavior" xmi:id="t2f" name="receipt"/>
+          <trigger xmi:id="t2t" name="pay" event="e.Pay"/>
+        </transition>
+        <transition xmi:id="t3" source="Pending" target="Cancelled">
+          <trigger xmi:id="t3t" name="cancel" event="e.Cancel"/>
+        </transition>
+        <transition xmi:id="t4" source="Paid" target="Shipping">
+          <trigger xmi:id="t4t" name="send" event="e.Send"/>
+        </transition>
+        <transition xmi:id="t9" source="Shipping" target="Delivered"/>
+        <transition xmi:id="t10" source="Delivered" target="end"/>
+        <transition xmi:id="t11" source="Lost" target="Cancelled">
+          <trigger xmi:id="t11t" name="give up" event="e.GiveUp"/>
+        </transition>
+        <subvertex xmi:type="uml:Pseudostate" xmi:id="start"/>
+        <subvertex xmi:type="uml:State" xmi:id="Pending" name="Pending"/>
+        <subvertex xmi:type="uml:State" xmi:id="Paid" name="Paid"/>
+        <subvertex xmi:type="uml:State" xmi:id="Cancelled" name="Cancelled"/>
+        <subvertex xmi:type="uml:State" xmi:id="Shipping" name="Shipping">
+          <region xmi:id="region2" name="region">
+            <transition xmi:id="t5" source="start2" target="Packing"/>
+            <transition xmi:id="t6" source="Packing" target="Travelling">
+              <trigger xmi:id="t6t" name="collect" event="e.Collect"/>
+            </transition>
+            <transition xmi:id="t7" source="Travelling" target="Travelling">
+              <effect xmi:type="uml:OpaqueBehavior" xmi:id="t7f" name="warn"/>
+              <trigger xmi:id="t7t" name="delay" event="e.Delay"/>
+            </transition>
+            <transition xmi:id="t8" source="Travelling" target="end2">
+              <trigger xmi:id="t8t" name="arrive" event="e.Arrive"/>
+            </transition>
+            <subvertex xmi:type="uml:Pseudostate" xmi:id="start2"/>
+            <subvertex xmi:type="uml:State" xmi:id="Packing" name="Packing">
+              <entry xmi:type="uml:OpaqueBehavior" xmi:id="entry" name="print label"/>
+            </subvertex>
+            <subvertex xmi:type="uml:State" xmi:id="Travelling" name="Travelling"/>
+            <subvertex xmi:type="uml:FinalState" xmi:id="end2"/>
+          </region>
+        </subvertex>
+        <subvertex xmi:type="uml:State" xmi:id="Delivered" name="Delivered"/>
+        <subvertex xmi:type="uml:FinalState" xmi:id="end"/>
+        <subvertex xmi:type="uml:State" xmi:id="Lost" name="Lost"/>
+      </region>
+    </packagedElement>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="e.Pay" name="Pay"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="e.Cancel" name="Cancel"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="e.Send" name="Send"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="e.Collect" name="Collect"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="e.Delay" name="Delay"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="e.Arrive" name="Arrive"/>
+    <packagedElement xmi:type="uml:SignalEvent" xmi:id="e.GiveUp" name="GiveUp"/>
+  </uml:Model>
+</xmi:XMI>

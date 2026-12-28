@@ -1,21 +1,10 @@
-"""UML 2 models in XMI: those of Eclipse (UML2, Papyrus) and those of the OMG.
-
-They are read directly, without the metamodel of UML: loading it takes more than the analysis.
-"""
-import re
-from collections import defaultdict
-from typing import Iterator, Optional
-from urllib.parse import unquote
-from xml.etree import ElementTree
-
-from factlabel import FactLabelError
+"""The class diagram of a UML 2 model in XMI."""
+from typing import Optional
 
 from .uml_model import (Attribute, ClassDiagram, Classifier, End, Kind, Operation, Relation,
                         Relationship)
+from .xmi_document import PACKAGES, Document, Node, flag, local, type_of
 
-Element = ElementTree.Element
-
-PACKAGES = {'Model', 'Package', 'Profile'}
 CLASSIFIERS = {
     'Class': Kind.CLASS, 'AssociationClass': Kind.CLASS, 'Component': Kind.CLASS,
     'Interface': Kind.INTERFACE, 'Enumeration': Kind.ENUMERATION,
@@ -29,58 +18,21 @@ DEPENDENCIES = {
 }
 
 
-def read_xmi(path: str) -> ClassDiagram:
-    try:
-        root = ElementTree.parse(path).getroot()
-    except ElementTree.ParseError as error:
-        raise FactLabelError(f'it is not valid XML ({error})') from error
-    models = [e for e in (root, *root) if _is_uml(e) and _local(e.tag) in PACKAGES]
-    if not models:
-        raise FactLabelError('it has no UML 2 model. XMI 1.x, of UML 1, is not supported: export '
-                             'the model again as UML 2')
-    if models[0] is root:
-        models = [root]
-    return _Reader(root).read(models)
-
-
-def _local(name: str) -> str:
-    return name.rpartition('}')[2]
-
-
-def _is_uml(element: Element) -> bool:
-    return bool(re.search(r'uml', element.tag.partition('}')[0], re.IGNORECASE))
-
-
-def _qualified(element: Element, name: str) -> Optional[str]:
-    """The attribute xmi:id, xmi:type, xsi:type..., whatever the version in its namespace."""
-    for key, value in element.attrib.items():
-        if key[0] == '{' and _local(key) == name:
-            return value
-    return None
-
-
-def _type(element: Element) -> str:
-    return (_qualified(element, 'type') or '').rpartition(':')[2]
-
-
-def _flag(element: Element, name: str) -> bool:
-    return element.get(name) == 'true'
+def read_classes(document: Document) -> ClassDiagram:
+    return _Reader(document).read()
 
 
 class _Reader:
-    def __init__(self, root: Element) -> None:
-        self.root = root
-        self.diagram = ClassDiagram('UML 2 (XMI)')
-        self.ids = {identifier: element for element in root.iter()
-                    if (identifier := _qualified(element, 'id')) is not None}
-        self.paths: Optional[dict[str, Element]] = None
-        self.classifiers: dict[Element, Classifier] = {}
-        self.in_classifiers: set[Element] = set()  # the properties that a classifier owns
-        self.associations: list[Element] = []
-        self.pending: list[tuple[Element, Optional[Element]]] = []  # (dependency, its client)
+    def __init__(self, document: Document) -> None:
+        self.document = document
+        self.diagram = ClassDiagram(document.format)
+        self.classifiers: dict[Node, Classifier] = {}
+        self.in_classifiers: set[Node] = set()  # the properties that a classifier owns
+        self.associations: list[Node] = []
+        self.pending: list[tuple[Node, Optional[Node]]] = []  # (dependency, its client)
 
-    def read(self, models: list[Element]) -> ClassDiagram:
-        for model in models:
+    def read(self) -> ClassDiagram:
+        for model in self.document.models:
             self._read_package(model, ())
         ends = {association: self._ends(association) for association in self.associations}
         in_associations = {end for members in ends.values() for end in members}
@@ -92,21 +44,21 @@ class _Reader:
             self._add_dependency(element, client)
         return self.diagram
 
-    def _read_package(self, package: Element, names: tuple[str, ...]) -> None:
+    def _read_package(self, package: Node, names: tuple[str, ...]) -> None:
         for element in package:
-            if _local(element.tag) in ('packagedElement', 'ownedMember', 'nestedClassifier',
+            if local(element.tag) in ('packagedElement', 'ownedMember', 'nestedClassifier',
                                        'ownedType', 'nestedPackage'):
                 self._read_member(element, names)
 
-    def _read_member(self, element: Element, names: tuple[str, ...]) -> None:
-        name, kind = element.get('name', ''), _type(element)
+    def _read_member(self, element: Node, names: tuple[str, ...]) -> None:
+        name, kind = element.get('name', ''), type_of(element)
         if kind in PACKAGES:
             self.diagram.packages.append((*names, name))
             self._read_package(element, (*names, name))
         if kind in ASSOCIATIONS:
             self.associations.append(element)
         if kind in CLASSIFIERS:
-            classifier = Classifier(name, CLASSIFIERS[kind], names, _flag(element, 'isAbstract'),
+            classifier = Classifier(name, CLASSIFIERS[kind], names, flag(element, 'isAbstract'),
                                     kind == 'AssociationClass')
             self.classifiers[element] = classifier
             self.diagram.classifiers.append(classifier)
@@ -114,38 +66,38 @@ class _Reader:
         if kind in DEPENDENCIES:
             self.pending.append((element, None))
 
-    def _read_features(self, element: Element, classifier: Classifier,
-                       in_associations: set[Element]) -> None:
+    def _read_features(self, element: Node, classifier: Classifier,
+                       in_associations: set[Node]) -> None:
         for child in element:
-            tag = _local(child.tag)
+            tag = local(child.tag)
             if tag == 'ownedAttribute':
                 self.in_classifiers.add(child)
                 if child.get('association') is None and child not in in_associations:
                     classifier.attributes.append(Attribute(
                         child.get('name', ''), child.get('visibility', 'public'),
-                        _flag(child, 'isStatic'), self._types(child)))
+                        flag(child, 'isStatic'), self._types(child)))
             elif tag == 'ownedOperation':
-                parameters = [p for p in child if _local(p.tag) == 'ownedParameter']
+                parameters = [p for p in child if local(p.tag) == 'ownedParameter']
                 classifier.operations.append(Operation(
                     child.get('name', ''), child.get('visibility', 'public'),
-                    _flag(child, 'isStatic'), [t for p in parameters for t in self._types(p)],
+                    flag(child, 'isStatic'), [t for p in parameters for t in self._types(p)],
                     sum(p.get('direction') != 'return' for p in parameters),
-                    _flag(child, 'isAbstract')))
+                    flag(child, 'isAbstract')))
             elif tag == 'generalization':
                 self._add(Relation.GENERALIZATION, classifier, self._classifier(child, 'general'))
             elif tag == 'interfaceRealization':
                 self.pending.append((child, element))
 
-    def _types(self, element: Element) -> list[Classifier]:
+    def _types(self, element: Node) -> list[Classifier]:
         found = self._classifier(element, 'type')
         return [found] if found else []
 
-    def _ends(self, association: Element) -> list[Element]:
-        ends = [*self._references(association, 'memberEnd'),
-                *(child for child in association if _local(child.tag) == 'ownedEnd')]
+    def _ends(self, association: Node) -> list[Node]:
+        ends = [*self.document.references(association, 'memberEnd'),
+                *(child for child in association if local(child.tag) == 'ownedEnd')]
         return list(dict.fromkeys(end for end in ends if end is not None))
 
-    def _add_association(self, properties: list[Element]) -> None:
+    def _add_association(self, properties: list[Node]) -> None:
         # The property of the whole, whose type is the part, is the one that is an aggregation.
         aggregations = [p.get('aggregation', 'none') for p in properties]
         kind = (Relation.COMPOSITION if 'composite' in aggregations else
@@ -161,8 +113,8 @@ class _Reader:
         found = [end.classifier for end in ends] + [None, None]
         self.diagram.relationships.append(Relationship(kind, found[source], found[target], ends))
 
-    def _add_dependency(self, element: Element, client: Optional[Element]) -> None:
-        kind = Relation.REALIZATION if client is not None else DEPENDENCIES[_type(element)]
+    def _add_dependency(self, element: Node, client: Optional[Node]) -> None:
+        kind = Relation.REALIZATION if client is not None else DEPENDENCIES[type_of(element)]
         source = (self.classifiers.get(client) if client is not None
                   else self._classifier(element, 'client'))
         self._add(kind, source, self._classifier(element, 'supplier')
@@ -172,64 +124,26 @@ class _Reader:
              target: Optional[Classifier]) -> None:
         self.diagram.relationships.append(Relationship(kind, source, target))
 
-    def _classifier(self, element: Element, feature: str) -> Optional[Classifier]:
-        for reference in self._references(element, feature):
+    def _classifier(self, element: Node, feature: str) -> Optional[Classifier]:
+        for reference in self.document.references(element, feature):
             if reference in self.classifiers:
                 return self.classifiers[reference]
         return None
 
-    def _references(self, element: Element, feature: str) -> Iterator[Optional[Element]]:
-        """The elements that the feature refers to: in an attribute, or in child elements."""
-        for value in element.get(feature, '').split():
-            yield self._find(value)
-        for child in element:
-            if _local(child.tag) == feature:
-                value = _qualified(child, 'idref') or child.get('href')
-                if value:
-                    yield self._find(value)
 
-    def _find(self, reference: str) -> Optional[Element]:
-        document, separator, fragment = reference.rpartition('#')
-        if document:
-            return None  # in another file
-        found = self.ids.get(fragment)
-        if found is None and fragment.startswith('/'):
-            if self.paths is None:
-                self.paths = dict(_paths(self.root))
-            found = self.paths.get(unquote(fragment))
-        return found
-
-
-def _paths(root: Element) -> Iterator[tuple[str, Element]]:
-    """The addresses that Eclipse uses for the elements without identifier: by their names,
-    //Shop/Order, or by their positions, //@packagedElement.0/@ownedAttribute.1"""
-    pending = [(root, '/', '/')]
-    while pending:
-        element, names, positions = pending.pop()
-        counts: dict[str, int] = defaultdict(int)
-        for child in element:
-            tag = _local(child.tag)
-            by_position = f'{positions}/@{tag}.{counts[tag]}'
-            counts[tag] += 1
-            by_name = f'{names}/{child.get("name", "")}'
-            yield by_position, child
-            yield by_name, child
-            pending.append((child, by_name, by_position))
-
-
-def _multiplicity(element: Element) -> tuple[int, Optional[int]]:
+def _multiplicity(element: Node) -> tuple[int, Optional[int]]:
     """By default, 1 in UML. What is not a number may be anything."""
     lower, upper = _bound(element, 'lower'), _bound(element, 'upper')
     return (int(lower) if lower.isdecimal() else 0,
             int(upper) if upper.isdecimal() else None)
 
 
-def _bound(element: Element, name: str) -> str:
+def _bound(element: Node, name: str) -> str:
     for child in element:
-        if _local(child.tag) == f'{name}Value':
+        if local(child.tag) == f'{name}Value':
             value = child.get('value') or next(
-                (c.text for c in child if _local(c.tag) == 'value' and c.text), None)
+                (c.text for c in child if local(c.tag) == 'value' and c.text), None)
             if value is None:  # the default value is not in the file
-                return '0' if _type(child) in ('LiteralInteger', 'LiteralUnlimitedNatural') else ''
+                return '0' if type_of(child) in ('LiteralInteger', 'LiteralUnlimitedNatural') else ''
             return value.strip()
     return element.get(name, '1')

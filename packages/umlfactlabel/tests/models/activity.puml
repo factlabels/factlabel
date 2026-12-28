@@ -1,0 +1,21 @@
+@startuml
+|Customer|
+start
+:Choose products;
+:Confirm;
+|Shop|
+if (in stock?) then (yes)
+  fork
+    :Charge;
+  fork again
+    :Prepare;
+  end fork
+  while (parcels left?) is (yes)
+    :Send parcel;
+  endwhile (no)
+else (no)
+  :Apologise;
+endif
+:Notify;
+stop
+@enduml

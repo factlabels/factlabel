@@ -1,0 +1,327 @@
+{
+ "schema": 1,
+ "kind": "UML diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "use_case_yuml",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "Use case diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Behavioral diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "yUML",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Use cases",
+   "description": "What the system does for its actors.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Browse",
+    "Buy",
+    "Log in",
+    "Pay",
+    "Use a coupon",
+    "Export data"
+   ],
+   "size": 6,
+   "ratio": null
+  },
+  {
+   "name": "Actors",
+   "description": "Who interacts with the system: persons or other systems.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer",
+    "Visitor",
+    "Bank",
+    "Auditor"
+   ],
+   "size": 4,
+   "ratio": null
+  },
+  {
+   "name": "Subjects",
+   "description": "Systems that the use cases belong to.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Packages",
+   "description": "Packages (namespaces) inside the model.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Depth of packages",
+   "description": "Maximum number of packages, one inside another.",
+   "parent": "Packages",
+   "level": 1,
+   "value": 0,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Relationships",
+   "description": "Relationships between the elements of the diagram.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer → Visitor",
+    "Visitor → Browse",
+    "Customer → Buy",
+    "Buy → Log in",
+    "Buy → Pay",
+    "Use a coupon → Buy",
+    "Pay → Bank"
+   ],
+   "size": 7,
+   "ratio": null
+  },
+  {
+   "name": "Associations",
+   "description": "Associations, also the aggregations and the compositions.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Visitor → Browse",
+    "Customer → Buy",
+    "Pay → Bank"
+   ],
+   "size": 3,
+   "ratio": 0.43
+  },
+  {
+   "name": "Generalizations",
+   "description": "Inheritance relationships.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Customer → Visitor"
+   ],
+   "size": 1,
+   "ratio": 0.14
+  },
+  {
+   "name": "Dependencies",
+   "description": "Relationships in which an element only uses another one.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Inclusions",
+   "description": "Use cases that are always part of another one (include).",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Buy → Log in",
+    "Buy → Pay"
+   ],
+   "size": 2,
+   "ratio": 0.29
+  },
+  {
+   "name": "Use case extensions",
+   "description": "Use cases that may add something to another one (extend).",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Use a coupon → Buy"
+   ],
+   "size": 1,
+   "ratio": 0.14
+  },
+  {
+   "name": "Avg actors per use case",
+   "description": "Mean number of actors associated with a use case.",
+   "parent": null,
+   "level": 0,
+   "value": 0.5,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Isolated elements",
+   "description": "Elements without any relationship, that neither contain others nor are inside another one, not counting the packages and the systems.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Auditor",
+    "Export data"
+   ],
+   "size": 2,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML that are checked, those below.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classifiers in inheritance cycles",
+   "description": "Classifiers that inherit from themselves.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Repeated names",
+   "description": "Elements of the same kind with the same name in the same package, or inside the same element.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Wrong associations",
+   "description": "Associations between two actors, or between two use cases of the same system.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Use cases in inclusion cycles",
+   "description": "Use cases that include themselves, directly or not.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Use cases with actors",
+   "description": "Some actor takes part in every use case, directly or through the inclusions, the extensions and the generalizations.",
+   "parent": null,
+   "level": 0,
+   "value": "No",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Use cases without actors",
+   "description": "Use cases that no actor needs.",
+   "parent": "Use cases with actors",
+   "level": 1,
+   "value": [
+    "Export data"
+   ],
+   "size": 1,
+   "ratio": 0.17
+  },
+  {
+   "name": "Actors without use cases",
+   "description": "Actors without any relationship.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Auditor"
+   ],
+   "size": 1,
+   "ratio": 0.25
+  }
+ ]
+}

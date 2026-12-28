@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as profile.puml -->
+<uml:Profile xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="Persistence">
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="Stored" name="Stored" isAbstract="true">
+    <ownedAttribute xmi:id="schema" name="schema"/>
+    <ownedAttribute xmi:id="Stored.base" name="base_Class" association="e1">
+      <type xmi:type="uml:Class" href="pathmap://UML_METAMODELS/UML.metamodel.uml#Class"/>
+    </ownedAttribute>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="Table" name="Table">
+    <generalization xmi:id="g1" general="Stored"/>
+    <ownedAttribute xmi:id="name" name="name"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="Key" name="Key">
+    <ownedAttribute xmi:id="generated" name="generated"/>
+    <ownedAttribute xmi:id="Key.base" name="base_Property" association="e2">
+      <type xmi:type="uml:Class" href="pathmap://UML_METAMODELS/UML.metamodel.uml#Property"/>
+    </ownedAttribute>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Stereotype" xmi:id="Forgotten" name="Forgotten"/>
+  <packagedElement xmi:type="uml:Extension" xmi:id="e1" memberEnd="e1.end Stored.base">
+    <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="e1.end" name="extension_Stored" type="Stored" aggregation="composite" association="e1"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Extension" xmi:id="e2" memberEnd="e2.end Key.base">
+    <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="e2.end" name="extension_Key" type="Key" aggregation="composite" association="e2"/>
+  </packagedElement>
+</uml:Profile>

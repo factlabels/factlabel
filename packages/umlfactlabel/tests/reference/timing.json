@@ -1,0 +1,255 @@
+{
+ "schema": 1,
+ "kind": "UML diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "timing",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "Timing diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Behavioral diagram / Interaction diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "PlantUML",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Lifelines",
+   "description": "Participants of the interaction.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Door",
+    "Lamp"
+   ],
+   "size": 2,
+   "ratio": null
+  },
+  {
+   "name": "Lifelines of actors",
+   "description": "Participants that are not part of the system.",
+   "parent": "Lifelines",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Timeline states",
+   "description": "States, or values, of the lifelines.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Door::Open",
+    "Door::Closed",
+    "Door::Locked",
+    "Lamp::Off",
+    "Lamp::On"
+   ],
+   "size": 5,
+   "ratio": null
+  },
+  {
+   "name": "Time constraints",
+   "description": "Restrictions on the moments or on the durations.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "{less than 100 ms}"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Duration",
+   "description": "Time between the first moment and the last one, in the unit of the diagram.",
+   "parent": null,
+   "level": 0,
+   "value": 400,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Messages",
+   "description": "Messages between the participants.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Door → Lamp: opened"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Synchronous messages",
+   "description": "Calls that wait for the answer.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Asynchronous messages",
+   "description": "Messages that do not wait for an answer.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [
+    "Door → Lamp: opened"
+   ],
+   "size": 1,
+   "ratio": 1.0
+  },
+  {
+   "name": "Replies",
+   "description": "Answers to a call.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Self messages",
+   "description": "Messages of a participant to itself.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Avg messages per lifeline",
+   "description": "Mean number of messages that a participant sends or receives.",
+   "parent": "Messages",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max messages per lifeline",
+   "description": "Messages of the participant that sends or receives the most.",
+   "parent": "Messages",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "State changes",
+   "description": "Changes of the state, or value, of a lifeline.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Door::Closed → Door::Open",
+    "Door::Open → Door::Closed",
+    "Lamp::Off → Lamp::On",
+    "Lamp::On → Lamp::Off"
+   ],
+   "size": 4,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "All the participants take part",
+   "description": "Every lifeline sends or receives some message, or changes its state in a timing diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Lifelines without activity",
+   "description": "Lifelines that do nothing.",
+   "parent": "All the participants take part",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  }
+ ]
+}

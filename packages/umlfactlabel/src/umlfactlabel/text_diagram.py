@@ -26,6 +26,8 @@ class TextDiagram:
             annotation = annotation.lower().replace(' ', '')
             classifier.kind = ANNOTATIONS.get(annotation, classifier.kind)
             classifier.abstract |= annotation == 'abstract'
+            if annotation in ('stereotype', 'metaclass'):
+                classifier.role = annotation
 
     def add_member(self, classifier: Classifier, text: str, static: bool, abstract: bool) -> None:
         """An operation if it has parentheses, else an attribute: "+Type name", "+name: Type"."""

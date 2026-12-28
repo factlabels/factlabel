@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as sequence.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="shop">
+  <packagedElement xmi:type="uml:Interaction" xmi:id="interaction" name="Buy">
+    <ownedAttribute xmi:id="role.Customer" name="Customer" type="type.Customer"/>
+    <ownedAttribute xmi:id="role.Shop" name="Shop" type="type.Shop"/>
+    <ownedAttribute xmi:id="role.Bank" name="Bank" type="type.Bank"/>
+    <ownedAttribute xmi:id="role.Log" name="Log" type="type.Log"/>
+    <ownedAttribute xmi:id="role.Parcel" name="Parcel" type="type.Parcel"/>
+    <lifeline xmi:id="Customer" name="Customer" represents="role.Customer"/>
+    <lifeline xmi:id="Shop" name="Shop" represents="role.Shop"/>
+    <lifeline xmi:id="Bank" name="Bank" represents="role.Bank"/>
+    <lifeline xmi:id="Log" name="Log" represents="role.Log"/>
+    <lifeline xmi:id="Parcel" name="Parcel" represents="role.Parcel"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m1s" covered="Customer" message="m1"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m1r" covered="Shop" message="m1"/>
+    <fragment xmi:type="uml:BehaviorExecutionSpecification" xmi:id="x1" covered="Shop" start="m1r" finish="m8s"/>
+    <fragment xmi:type="uml:CombinedFragment" xmi:id="loop" covered="Shop" interactionOperator="loop">
+      <operand xmi:id="loop1">
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m2s" covered="Shop" message="m2"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m2r" covered="Shop" message="m2"/>
+      </operand>
+    </fragment>
+    <fragment xmi:type="uml:CombinedFragment" xmi:id="alt" covered="Shop Bank Customer" interactionOperator="alt">
+      <operand xmi:id="alt1">
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m3s" covered="Shop" message="m3"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m3r" covered="Bank" message="m3"/>
+        <fragment xmi:type="uml:BehaviorExecutionSpecification" xmi:id="x2" covered="Bank" start="m3r" finish="m5s"/>
+        <fragment xmi:type="uml:CombinedFragment" xmi:id="opt" covered="Bank Customer" interactionOperator="opt">
+          <operand xmi:id="opt1">
+            <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m4s" covered="Bank" message="m4"/>
+            <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m4r" covered="Customer" message="m4"/>
+          </operand>
+        </fragment>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m5s" covered="Bank" message="m5"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m5r" covered="Shop" message="m5"/>
+      </operand>
+      <operand xmi:id="alt2">
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m6s" covered="Shop" message="m6"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m6r" covered="Shop" message="m6"/>
+      </operand>
+    </fragment>
+    <fragment xmi:type="uml:InteractionUse" xmi:id="use" name="Send the order" covered="Shop"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m7s" covered="Shop" message="m7"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m7r" covered="Parcel" message="m7"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m8s" covered="Shop" message="m8"/>
+    <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="m8r" covered="Customer" message="m8"/>
+    <message xmi:id="m1" name="buy()" receiveEvent="m1r" sendEvent="m1s"/>
+    <message xmi:id="m2" name="check()" receiveEvent="m2r" sendEvent="m2s"/>
+    <message xmi:id="m3" name="charge()" receiveEvent="m3r" sendEvent="m3s"/>
+    <message xmi:id="m4" name="confirm" messageSort="asynchCall" receiveEvent="m4r" sendEvent="m4s"/>
+    <message xmi:id="m5" name="ok" messageSort="reply" receiveEvent="m5r" sendEvent="m5s"/>
+    <message xmi:id="m6" name="redeem()" receiveEvent="m6r" sendEvent="m6s"/>
+    <message xmi:id="m7" name="new" messageSort="createMessage" receiveEvent="m7r" sendEvent="m7s"/>
+    <message xmi:id="m8" name="receipt" messageSort="reply" receiveEvent="m8r" sendEvent="m8s"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Actor" xmi:id="type.Customer" name="Customer"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Shop" name="Shop"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Bank" name="Bank"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Log" name="Log"/>
+  <packagedElement xmi:type="uml:Class" xmi:id="type.Parcel" name="Parcel"/>
+</uml:Model>

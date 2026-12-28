@@ -1,0 +1,10 @@
+@startuml
+actor Customer
+rectangle Shop
+rectangle Bank
+rectangle Stock
+Customer -- Shop : 1: buy() >
+Shop -- Stock : 1.1: reserve() >\n1.3: confirm() >
+Shop -- Bank : 1.2: charge() >
+Bank -- Customer : 1.2.1: authorise() >
+@enduml

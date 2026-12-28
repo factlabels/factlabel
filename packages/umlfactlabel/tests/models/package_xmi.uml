@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The same diagram as package.puml -->
+<uml:Model xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmi:version="20131001" xmi:id="model" name="shop">
+  <packagedElement xmi:type="uml:Package" xmi:id="Web" name="Web">
+    <packageImport xmi:id="i1" importedPackage="Sales"/>
+    <packagedElement xmi:type="uml:Package" xmi:id="Pages" name="Pages"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Package" xmi:id="Sales" name="Sales">
+    <packageImport xmi:id="i2" visibility="private" importedPackage="Catalog"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Package" xmi:id="Catalog" name="Catalog">
+    <packageMerge xmi:id="m1" mergedPackage="Common"/>
+  </packagedElement>
+  <packagedElement xmi:type="uml:Package" xmi:id="Common" name="Common"/>
+  <packagedElement xmi:type="uml:Package" xmi:id="Tests" name="Tests"/>
+  <packagedElement xmi:type="uml:Dependency" xmi:id="d1" client="Catalog" supplier="Sales"/>
+  <packagedElement xmi:type="uml:Dependency" xmi:id="d2" client="Sales" supplier="Common"/>
+</uml:Model>

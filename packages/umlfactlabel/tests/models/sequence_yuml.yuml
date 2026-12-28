@@ -1,0 +1,16 @@
+// {type:sequence}
+(Customer)buy()>([Shop]
+{loop each product}
+[Shop]check()>[Shop]
+{end}
+{alt with card}
+[Shop]charge()>([Bank]
+{opt large amount}
+[Bank]confirm>>(Customer)
+{end}
+[Bank])ok-->[Shop]
+{else with voucher}
+[Shop]redeem()>[Shop]
+{end}
+[Shop])receipt-->(Customer)
+[Log]

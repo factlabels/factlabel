@@ -364,3 +364,17 @@ def test_saved_labels(tmp_path):
 
 def test_errors_have_a_common_base():
     assert issubclass(ModelReadError, FactLabelError)
+
+
+def test_a_kind_that_was_renamed_opens_its_previous_labels():
+    renamed = ModelKind('new name', {}, former_names=['old name'])
+
+    class Label(FactLabel):
+        kind = renamed
+
+    data = {'metadata': [{'name': 'Name', 'value': 'x'}], 'metrics': [{'name': 'M', 'value': 1}],
+            'analysis': []}
+    for name in ('old name', 'new name'):
+        assert Service(Label).load_characterization(data | {'kind': name})['name'] == 'x'
+    with pytest.raises(ValueError, match='of a other, not of a new name'):
+        Service(Label).load_characterization(data | {'kind': 'other'})

@@ -3,7 +3,7 @@ import pathlib
 import pytest
 
 from factlabel import FactLabelError, ModelReadError
-from umlfactlabel import UMLCharacterization, class_diagrams
+from umlfactlabel import UMLCharacterization, uml_diagrams
 from umlfactlabel.mermaid_reader import parse_mermaid
 from umlfactlabel.plantuml_reader import parse_plantuml
 
@@ -15,7 +15,7 @@ XMI = '''<xmi:XMI xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:uml="http
 def read_xmi(tmp_path, body, document=XMI):
     path = tmp_path / 'model.xmi'
     path.write_text(document.replace('{}', body), encoding='utf-8')
-    return class_diagrams.read(str(path))
+    return uml_diagrams.read(str(path))
 
 
 def relations(diagram):
@@ -34,7 +34,7 @@ def test_the_same_diagram_in_every_format(text):
 
 
 def test_eclipse_paths_without_identifiers():
-    diagram = class_diagrams.read(str(MODELS / 'eclipse_paths.uml'))
+    diagram = uml_diagrams.read(str(MODELS / 'eclipse_paths.uml'))
     assert relations(diagram) == [('association', 'Post → User')]
     assert [(e.lower, e.upper) for e in diagram.relationships[0].ends] == [(1, 1), (0, None)]
     assert not any(c.attributes for c in diagram.classifiers)  # they are the ends
@@ -81,8 +81,8 @@ def test_the_part_and_the_whole_of_a_composition(tmp_path):
 @pytest.mark.parametrize('document, message', [
     ('nothing', 'not valid XML'),
     ('<XMI xmi.version="1.2" xmlns:UML="org.omg.xmi.namespace.UML"/>', 'XMI 1.x'),
-    (XMI, 'no classes nor interfaces')])
-def test_what_is_not_a_class_diagram(tmp_path, document, message):
+    (XMI, 'no elements of any UML diagram')])
+def test_what_is_not_a_uml_diagram(tmp_path, document, message):
     with pytest.raises(ModelReadError, match=message):
         read_xmi(tmp_path, '', document)
 
@@ -140,7 +140,7 @@ def test_mermaid_members():
 
 
 @pytest.mark.parametrize('text, message', [
-    ('flowchart LR\nA --> B', "not a class diagram, but 'flowchart'"), ('', 'empty'),
+    ('flowchart LR\nA --> B', "not a UML diagram, but 'flowchart'"), ('', 'empty'),
     ('classDiagram\n\n  A ==> B', r'line 3 is not understood: A ==> B')])
 def test_mermaid_errors(text, message):
     with pytest.raises(FactLabelError, match=message):
@@ -218,9 +218,9 @@ def test_plantuml_members():
 
 
 @pytest.mark.parametrize('text, message', [
-    ('@startuml\nAlice -> Bob: hello\n@enduml', 'sequence'),
-    ('@startuml\nactor Bob\n@enduml', 'not a class diagram: line 2'),
-    ('@startmindmap\n* a\n@endmindmap', 'not a class diagram'),
+    ('@startmindmap\n* a\n@endmindmap', 'not a UML diagram, but @startmindmap'),
+    ('@startuml\nrectangle A\n@enduml', 'type is not clear'),
+    ("@startuml\n' uml: flow chart\n:a;\n@enduml", 'not a type of UML diagram'),
     ('@startuml\nclass A\n@enduml\n@startuml\nclass B\n@enduml', '2 diagrams'),
     ('@startuml\nclass A\nA ??? B\n@enduml', 'line 3 is not understood'),
 ])

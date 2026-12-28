@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMI xmi.version="1.2" timestamp="2026-12-28T20:00:00" verified="false" xmlns:UML="http://schema.omg.org/spec/UML/1.4">
+  <XMI.header>
+    <XMI.documentation>
+      <XMI.exporter>umbrello uml modeller 2.39.90 http://umbrello.kde.org</XMI.exporter>
+      <XMI.exporterVersion>1.7.6</XMI.exporterVersion>
+      <XMI.exporterEncoding>UnicodeUTF8</XMI.exporterEncoding>
+    </XMI.documentation>
+    <XMI.metamodel xmi.name="UML" xmi.version="1.4" href="UML.xml"/>
+  </XMI.header>
+  <XMI.content>
+    <UML:Model xmi.id="m1" name="UML Model" isSpecification="false" isAbstract="false" isRoot="false" isLeaf="false">
+      <UML:Namespace.ownedElement>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="datatype" name="datatype" visibility="public"/>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="folder" name="folder" visibility="public"/>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Logical_View" name="Logical View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+            <UML:Package isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Datatypes" name="Datatypes" visibility="public" stereotype="folder">
+              <UML:Namespace.ownedElement>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u001" name="int" visibility="public" stereotype="datatype"/>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u002" name="bool" visibility="public" stereotype="datatype"/>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u003" name="string" visibility="public" stereotype="datatype"/>
+              </UML:Namespace.ownedElement>
+            </UML:Package>
+            <UML:Actor isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u004" name="Customer" visibility="public"/>
+            <UML:Class isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u005" name="Shop" visibility="public"/>
+            <UML:Class isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u006" name="Bank" visibility="public"/>
+            <UML:Class isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u007" name="Log" visibility="public"/>
+            <UML:Class isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u008" name="Parcel" visibility="public"/>
+          </UML:Namespace.ownedElement>
+          <XMI.extension xmi.extender="umbrello">
+            <diagrams resolution="96">
+              <diagram xmi.id="diagram1" name="Sequence diagram" type="3" documentation="" localid="-1" zoom="100" isopen="1" showattribassocs="0" showpackage="1">
+                <widgets>
+                  <objectwidget xmi.id="u004" localid="u009" x="40" y="30" width="90" height="40" isinstance="0" showstereotype="1" instancename="" drawasactor="1" multipleinstance="0" decon="0"/>
+                  <objectwidget xmi.id="u005" localid="u010" x="220" y="30" width="90" height="40" isinstance="0" showstereotype="1" instancename="" drawasactor="0" multipleinstance="0" decon="0"/>
+                  <objectwidget xmi.id="u006" localid="u011" x="400" y="30" width="90" height="40" isinstance="0" showstereotype="1" instancename="" drawasactor="0" multipleinstance="0" decon="0"/>
+                  <objectwidget xmi.id="u007" localid="u012" x="580" y="30" width="90" height="40" isinstance="0" showstereotype="1" instancename="" drawasactor="0" multipleinstance="0" decon="0"/>
+                  <objectwidget xmi.id="u008" localid="u013" x="760" y="30" width="90" height="40" isinstance="0" showstereotype="1" instancename="" drawasactor="0" multipleinstance="0" decon="0"/>
+                  <combinedFragmentwidget xmi.id="u014" localid="u015" x="30" y="120" width="540" height="60" isinstance="0" showstereotype="1" combinedFragmentname="" documentation="" CombinedFragmenttype="3"/>
+                  <combinedFragmentwidget xmi.id="u016" localid="u017" x="30" y="200" width="540" height="300" isinstance="0" showstereotype="1" combinedFragmentname="" documentation="" CombinedFragmenttype="7">
+                    <floatingdashlinewidget xmi.id="u018" x="30" y="350.0" text="else" y1="0" maxY="0" minY="0"/>
+                  </combinedFragmentwidget>
+                  <combinedFragmentwidget xmi.id="u019" localid="u020" x="60" y="270" width="480" height="60" isinstance="0" showstereotype="1" combinedFragmentname="" documentation="" CombinedFragmenttype="1"/>
+                  <combinedFragmentwidget xmi.id="u021" localid="u022" x="30" y="540" width="540" height="40" isinstance="0" showstereotype="1" combinedFragmentname="Send the order" documentation="" CombinedFragmenttype="0"/>
+                </widgets>
+                <messages>
+                  <messagewidget xmi.id="u025" localid="u026" x="100" y="640" width="100" height="20" seqnum="" widgetaid="u010" widgetbid="u009" operation="receipt" sequencemessagetype="1001" textid="u023">
+                    <floatingtext xmi.id="u023" localid="u024" x="100" y="625" width="80" height="20" text="receipt" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                  <messagewidget xmi.id="u029" localid="u030" x="100" y="600" width="100" height="20" seqnum="" widgetaid="u010" widgetbid="u013" operation="new" sequencemessagetype="1002" textid="u027">
+                    <floatingtext xmi.id="u027" localid="u028" x="100" y="585" width="80" height="20" text="new" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                  <messagewidget xmi.id="u033" localid="u034" x="100" y="420" width="100" height="20" seqnum="" widgetaid="u010" widgetbid="u010" operation="redeem()" sequencemessagetype="1000" textid="u031">
+                    <floatingtext xmi.id="u031" localid="u032" x="100" y="405" width="80" height="20" text="redeem()" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                  <messagewidget xmi.id="u037" localid="u038" x="100" y="340" width="100" height="20" seqnum="" widgetaid="u011" widgetbid="u010" operation="ok" sequencemessagetype="1001" textid="u035">
+                    <floatingtext xmi.id="u035" localid="u036" x="100" y="325" width="80" height="20" text="ok" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                  <messagewidget xmi.id="u041" localid="u042" x="100" y="290" width="100" height="20" seqnum="" widgetaid="u011" widgetbid="u009" operation="confirm" sequencemessagetype="1001" textid="u039">
+                    <floatingtext xmi.id="u039" localid="u040" x="100" y="275" width="80" height="20" text="confirm" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                  <messagewidget xmi.id="u045" localid="u046" x="100" y="230" width="100" height="20" seqnum="" widgetaid="u010" widgetbid="u011" operation="charge()" sequencemessagetype="1000" textid="u043">
+                    <floatingtext xmi.id="u043" localid="u044" x="100" y="215" width="80" height="20" text="charge()" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                  <messagewidget xmi.id="u049" localid="u050" x="100" y="140" width="100" height="20" seqnum="" widgetaid="u010" widgetbid="u010" operation="check()" sequencemessagetype="1000" textid="u047">
+                    <floatingtext xmi.id="u047" localid="u048" x="100" y="125" width="80" height="20" text="check()" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                  <messagewidget xmi.id="u053" localid="u054" x="100" y="90" width="100" height="20" seqnum="" widgetaid="u009" widgetbid="u010" operation="buy()" sequencemessagetype="1000" textid="u051">
+                    <floatingtext xmi.id="u051" localid="u052" x="100" y="75" width="80" height="20" text="buy()" pretext="" posttext="" role="704"/>
+                  </messagewidget>
+                </messages>
+                <associations>
+                </associations>
+              </diagram>
+            </diagrams>
+          </XMI.extension>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Use_Case_View" name="Use Case View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Component_View" name="Component View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Deployment_View" name="Deployment View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Entity_Relationship_Model" name="Entity Relationship Model" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+      </UML:Namespace.ownedElement>
+    </UML:Model>
+  </XMI.content>
+  <XMI.extensions xmi.extender="umbrello">
+    <docsettings viewid="diagram1" uniqueid="u999" documentation=""/>
+    <listview>
+    </listview>
+    <codegeneration>
+    </codegeneration>
+  </XMI.extensions>
+</XMI>

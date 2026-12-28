@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMI xmi.version="1.2" timestamp="2026-12-28T20:00:00" verified="false" xmlns:UML="http://schema.omg.org/spec/UML/1.4">
+  <XMI.header>
+    <XMI.documentation>
+      <XMI.exporter>umbrello uml modeller 2.39.90 http://umbrello.kde.org</XMI.exporter>
+      <XMI.exporterVersion>1.7.6</XMI.exporterVersion>
+      <XMI.exporterEncoding>UnicodeUTF8</XMI.exporterEncoding>
+    </XMI.documentation>
+    <XMI.metamodel xmi.name="UML" xmi.version="1.4" href="UML.xml"/>
+  </XMI.header>
+  <XMI.content>
+    <UML:Model xmi.id="m1" name="UML Model" isSpecification="false" isAbstract="false" isRoot="false" isLeaf="false">
+      <UML:Namespace.ownedElement>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="datatype" name="datatype" visibility="public"/>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="folder" name="folder" visibility="public"/>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="include" name="include" visibility="public"/>
+        <UML:Stereotype isLeaf="false" isRoot="false" isAbstract="false" xmi.id="extend" name="extend" visibility="public"/>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Logical_View" name="Logical View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+            <UML:Package isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Datatypes" name="Datatypes" visibility="public" stereotype="folder">
+              <UML:Namespace.ownedElement>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u001" name="int" visibility="public" stereotype="datatype"/>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u002" name="bool" visibility="public" stereotype="datatype"/>
+                <UML:DataType isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u003" name="string" visibility="public" stereotype="datatype"/>
+              </UML:Namespace.ownedElement>
+            </UML:Package>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Use_Case_View" name="Use Case View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+            <UML:Actor isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u004" name="Visitor" visibility="public">
+            </UML:Actor>
+            <UML:Actor isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u005" name="Customer" visibility="public">
+            </UML:Actor>
+            <UML:Actor isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u006" name="Bank" visibility="public">
+            </UML:Actor>
+            <UML:Actor isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u007" name="Auditor" visibility="public">
+            </UML:Actor>
+            <UML:UseCase isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u008" name="Browse" visibility="public">
+            </UML:UseCase>
+            <UML:UseCase isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u009" name="Buy" visibility="public">
+            </UML:UseCase>
+            <UML:UseCase isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u010" name="Log in" visibility="public">
+            </UML:UseCase>
+            <UML:UseCase isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u011" name="Pay" visibility="public">
+            </UML:UseCase>
+            <UML:UseCase isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u012" name="Use a coupon" visibility="public">
+            </UML:UseCase>
+            <UML:UseCase isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u013" name="Export data" visibility="public">
+            </UML:UseCase>
+            <UML:Generalization isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u024" name="" visibility="public" child="u005" parent="u004"/>
+            <UML:Association isSpecification="false" xmi.id="u025" name="" visibility="public">
+              <UML:Association.connection>
+                <UML:AssociationEnd isSpecification="false" xmi.id="u026" name="" visibility="public" type="u004" aggregation="none" isNavigable="true" changeability="changeable"/>
+                <UML:AssociationEnd isSpecification="false" xmi.id="u027" name="" visibility="public" type="u008" aggregation="none" isNavigable="true" changeability="changeable"/>
+              </UML:Association.connection>
+            </UML:Association>
+            <UML:Association isSpecification="false" xmi.id="u028" name="" visibility="public">
+              <UML:Association.connection>
+                <UML:AssociationEnd isSpecification="false" xmi.id="u029" name="" visibility="public" type="u005" aggregation="none" isNavigable="true" changeability="changeable"/>
+                <UML:AssociationEnd isSpecification="false" xmi.id="u030" name="" visibility="public" type="u009" aggregation="none" isNavigable="true" changeability="changeable"/>
+              </UML:Association.connection>
+            </UML:Association>
+            <UML:Dependency isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u031" name="" visibility="public" stereotype="include" client="u009" supplier="u010"/>
+            <UML:Dependency isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u032" name="" visibility="public" stereotype="include" client="u009" supplier="u011"/>
+            <UML:Dependency isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="u033" name="" visibility="public" stereotype="extend" client="u012" supplier="u009"/>
+            <UML:Association isSpecification="false" xmi.id="u034" name="" visibility="public">
+              <UML:Association.connection>
+                <UML:AssociationEnd isSpecification="false" xmi.id="u035" name="" visibility="public" type="u011" aggregation="none" isNavigable="true" changeability="changeable"/>
+                <UML:AssociationEnd isSpecification="false" xmi.id="u036" name="" visibility="public" type="u006" aggregation="none" isNavigable="true" changeability="changeable"/>
+              </UML:Association.connection>
+            </UML:Association>
+          </UML:Namespace.ownedElement>
+          <XMI.extension xmi.extender="umbrello">
+            <diagrams resolution="96">
+              <diagram xmi.id="diagram1" name="Use case diagram" type="2" documentation="" localid="-1" zoom="100" isopen="1" showattribassocs="0" showpackage="1">
+                <widgets>
+                  <actorwidget xmi.id="u004" localid="u014" x="30" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <actorwidget xmi.id="u005" localid="u015" x="250" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <actorwidget xmi.id="u006" localid="u016" x="470" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <actorwidget xmi.id="u007" localid="u017" x="690" y="30" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <usecasewidget xmi.id="u008" localid="u018" x="30" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <usecasewidget xmi.id="u009" localid="u019" x="250" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <usecasewidget xmi.id="u010" localid="u020" x="470" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <usecasewidget xmi.id="u011" localid="u021" x="690" y="190" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <usecasewidget xmi.id="u012" localid="u022" x="30" y="350" width="90" height="50" isinstance="0" showstereotype="1"/>
+                  <usecasewidget xmi.id="u013" localid="u023" x="250" y="350" width="90" height="50" isinstance="0" showstereotype="1"/>
+                </widgets>
+                <messages>
+                </messages>
+                <associations>
+                  <assocwidget xmi.id="u024" localid="u037" seqnum="" type="500" widgetaid="u015" widgetbid="u014" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="55.0"/>
+                      <endpoint endx="30" endy="55.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget xmi.id="u025" localid="u038" seqnum="" type="503" widgetaid="u014" widgetbid="u018" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="120" starty="55.0"/>
+                      <endpoint endx="30" endy="215.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget xmi.id="u028" localid="u039" seqnum="" type="503" widgetaid="u015" widgetbid="u019" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="55.0"/>
+                      <endpoint endx="250" endy="215.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget xmi.id="u031" localid="u040" seqnum="" type="502" widgetaid="u019" widgetbid="u020" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="215.0"/>
+                      <endpoint endx="470" endy="215.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget xmi.id="u032" localid="u041" seqnum="" type="502" widgetaid="u019" widgetbid="u021" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="340" starty="215.0"/>
+                      <endpoint endx="690" endy="215.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget xmi.id="u033" localid="u042" seqnum="" type="502" widgetaid="u022" widgetbid="u019" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="120" starty="375.0"/>
+                      <endpoint endx="250" endy="215.0"/>
+                    </linepath>
+                  </assocwidget>
+                  <assocwidget xmi.id="u034" localid="u043" seqnum="" type="503" widgetaid="u021" widgetbid="u016" indexa="1" totalcounta="2" indexb="1" totalcountb="2">
+                    <linepath layout="Polyline">
+                      <startpoint startx="780" starty="215.0"/>
+                      <endpoint endx="470" endy="55.0"/>
+                    </linepath>
+                  </assocwidget>
+                </associations>
+              </diagram>
+            </diagrams>
+          </XMI.extension>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Component_View" name="Component View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Deployment_View" name="Deployment View" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+        <UML:Model isSpecification="false" isLeaf="false" isRoot="false" isAbstract="false" xmi.id="Entity_Relationship_Model" name="Entity Relationship Model" visibility="public" stereotype="folder">
+          <UML:Namespace.ownedElement>
+          </UML:Namespace.ownedElement>
+        </UML:Model>
+      </UML:Namespace.ownedElement>
+    </UML:Model>
+  </XMI.content>
+  <XMI.extensions xmi.extender="umbrello">
+    <docsettings viewid="diagram1" uniqueid="u999" documentation=""/>
+    <listview>
+    </listview>
+    <codegeneration>
+    </codegeneration>
+  </XMI.extensions>
+</XMI>

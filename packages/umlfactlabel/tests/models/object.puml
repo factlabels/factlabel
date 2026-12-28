@@ -1,0 +1,17 @@
+@startuml
+object "ann : Customer" as ann {
+  name = "Ann"
+  email = "ann@example.org"
+}
+object "o1 : Order" as o1 {
+  number = 1
+}
+object "o2 : Order" as o2 {
+  number = 2
+}
+object " : Address" as address
+object gift
+ann -- o1
+ann -- o2
+o1 -- address
+@enduml

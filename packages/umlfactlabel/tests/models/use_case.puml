@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+actor Visitor
+actor Customer
+actor Bank
+actor Auditor
+rectangle Shop {
+  usecase "Browse" as Browse
+  usecase "Buy" as Buy
+  usecase "Log in" as Login
+  usecase "Pay" as Pay
+  usecase "Use a coupon" as Coupon
+  usecase "Export data" as Export
+}
+Customer --|> Visitor
+Visitor -- Browse
+Customer -- Buy
+Buy ..> Login : <<include>>
+Buy ..> Pay : <<include>>
+Coupon ..> Buy : <<extend>>
+Pay -- Bank
+@enduml

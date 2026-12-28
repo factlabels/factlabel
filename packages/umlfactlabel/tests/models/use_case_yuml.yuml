@@ -1,0 +1,7 @@
+// {type:usecase}
+[Customer]^[Visitor]
+[Visitor]-(Browse), [Customer]-(Buy)
+(Buy)>(Log in), (Buy)>(Pay)
+(Buy)<(Use a coupon)
+(Pay)-[Bank]
+[Auditor], (Export data)

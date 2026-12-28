@@ -1,0 +1,291 @@
+{
+ "schema": 1,
+ "kind": "UML diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "communication_xmi",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "Communication diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Behavioral diagram / Interaction diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Also in the model",
+   "description": "Other diagrams whose elements the file also has. The label is about the main one.",
+   "parent": null,
+   "level": 0,
+   "value": "Class diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "UML 2 (XMI)",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Lifelines",
+   "description": "Participants of the interaction.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer",
+    "Shop",
+    "Bank",
+    "Stock"
+   ],
+   "size": 4,
+   "ratio": null
+  },
+  {
+   "name": "Lifelines of actors",
+   "description": "Participants that are not part of the system.",
+   "parent": "Lifelines",
+   "level": 1,
+   "value": [
+    "Customer"
+   ],
+   "size": 1,
+   "ratio": 0.25
+  },
+  {
+   "name": "Links",
+   "description": "Connections between the participants.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer → Shop",
+    "Shop → Stock",
+    "Shop → Bank",
+    "Bank → Customer"
+   ],
+   "size": 4,
+   "ratio": null
+  },
+  {
+   "name": "Messages",
+   "description": "Messages between the participants.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer → Shop: 1: buy()",
+    "Shop → Stock: 1.1: reserve()",
+    "Shop → Bank: 1.2: charge()",
+    "Bank → Customer: 1.2.1: authorise()",
+    "Shop → Stock: 1.3: confirm()"
+   ],
+   "size": 5,
+   "ratio": null
+  },
+  {
+   "name": "Synchronous messages",
+   "description": "Calls that wait for the answer.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [
+    "Customer → Shop: 1: buy()",
+    "Shop → Stock: 1.1: reserve()",
+    "Shop → Bank: 1.2: charge()",
+    "Bank → Customer: 1.2.1: authorise()",
+    "Shop → Stock: 1.3: confirm()"
+   ],
+   "size": 5,
+   "ratio": 1.0
+  },
+  {
+   "name": "Asynchronous messages",
+   "description": "Messages that do not wait for an answer.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Replies",
+   "description": "Answers to a call.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Self messages",
+   "description": "Messages of a participant to itself.",
+   "parent": "Messages",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Nested messages",
+   "description": "Messages that are sent while another one is being answered: 1.1",
+   "parent": "Messages",
+   "level": 1,
+   "value": [
+    "Shop → Stock: 1.1: reserve()",
+    "Shop → Bank: 1.2: charge()",
+    "Bank → Customer: 1.2.1: authorise()",
+    "Shop → Stock: 1.3: confirm()"
+   ],
+   "size": 4,
+   "ratio": 0.8
+  },
+  {
+   "name": "Avg messages per lifeline",
+   "description": "Mean number of messages that a participant sends or receives.",
+   "parent": "Messages",
+   "level": 1,
+   "value": 2.5,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Max messages per lifeline",
+   "description": "Messages of the participant that sends or receives the most.",
+   "parent": "Messages",
+   "level": 1,
+   "value": 4,
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML that are checked, those below.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Wrong sequence numbers",
+   "description": "Messages whose number is repeated, or without the previous one: 1.3 needs 1.2.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Connected",
+   "description": "All the elements are related, directly or through others.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Connected groups",
+   "description": "Groups of elements without relationships between them.",
+   "parent": "Connected",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "All the participants take part",
+   "description": "Every lifeline sends or receives some message, or changes its state in a timing diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Lifelines without activity",
+   "description": "Lifelines that do nothing.",
+   "parent": "All the participants take part",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  }
+ ]
+}

@@ -1,0 +1,262 @@
+{
+ "schema": 1,
+ "kind": "UML diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "profile",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "Profile diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Structural diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "PlantUML",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Profiles",
+   "description": "Extensions of UML that the diagram defines.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Persistence"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Stereotypes",
+   "description": "Concepts that the profile adds to UML.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Persistence::Stored",
+    "Persistence::Table",
+    "Persistence::Key",
+    "Persistence::Forgotten"
+   ],
+   "size": 4,
+   "ratio": null
+  },
+  {
+   "name": "Abstract stereotypes",
+   "description": "Stereotypes that cannot be applied, but specialised.",
+   "parent": "Stereotypes",
+   "level": 1,
+   "value": [
+    "Persistence::Stored"
+   ],
+   "size": 1,
+   "ratio": 0.25
+  },
+  {
+   "name": "Metaclasses",
+   "description": "Concepts of UML that the stereotypes extend.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Class",
+    "Property"
+   ],
+   "size": 2,
+   "ratio": null
+  },
+  {
+   "name": "Tagged values",
+   "description": "Attributes of the stereotypes.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Persistence::Stored.schema",
+    "Persistence::Table.name",
+    "Persistence::Key.generated"
+   ],
+   "size": 3,
+   "ratio": null
+  },
+  {
+   "name": "Relationships",
+   "description": "Relationships between the elements of the diagram.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Persistence::Stored → Class",
+    "Persistence::Table → Persistence::Stored",
+    "Persistence::Key → Property"
+   ],
+   "size": 3,
+   "ratio": null
+  },
+  {
+   "name": "Associations",
+   "description": "Associations, also the aggregations and the compositions.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Generalizations",
+   "description": "Inheritance relationships.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Persistence::Table → Persistence::Stored"
+   ],
+   "size": 1,
+   "ratio": 0.33
+  },
+  {
+   "name": "Dependencies",
+   "description": "Relationships in which an element only uses another one.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Extensions",
+   "description": "Relationships from a stereotype to the metaclass that it extends.",
+   "parent": "Relationships",
+   "level": 1,
+   "value": [
+    "Persistence::Stored → Class",
+    "Persistence::Key → Property"
+   ],
+   "size": 2,
+   "ratio": 0.67
+  },
+  {
+   "name": "Isolated elements",
+   "description": "Elements without any relationship, that neither contain others nor are inside another one, not counting the packages and the systems.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML that are checked, those below.",
+   "parent": null,
+   "level": 0,
+   "value": "No",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classifiers in inheritance cycles",
+   "description": "Classifiers that inherit from themselves.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Repeated names",
+   "description": "Elements of the same kind with the same name in the same package, or inside the same element.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Stereotypes without metaclass",
+   "description": "Stereotypes that do not extend anything of UML, neither directly nor by inheritance.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [
+    "Persistence::Forgotten"
+   ],
+   "size": 1,
+   "ratio": 0.25
+  }
+ ]
+}

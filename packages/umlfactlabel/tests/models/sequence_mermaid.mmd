@@ -1,0 +1,22 @@
+sequenceDiagram
+    %% The same diagram as sequence.puml, that Mermaid cannot fully express: it has no `ref`
+    actor Customer
+    participant Shop
+    participant Bank
+    participant Log
+    Customer->>+Shop: buy()
+    loop each product
+        Shop->>Shop: check()
+    end
+    alt with card
+        Shop->>+Bank: charge()
+        opt large amount
+            Bank-)Customer: confirm
+        end
+        Bank-->>-Shop: ok
+    else with voucher
+        Shop->>Shop: redeem()
+    end
+    create participant Parcel
+    Shop->>Parcel: new
+    Shop-->>-Customer: receipt

@@ -1,0 +1,6 @@
+// {type:activity}
+(start)->(Choose products)->(Confirm)-><in stock?>
+<in stock?>[yes]->|split|->(Charge)->|ready|, |split|->(Prepare)->|ready|
+|ready|-><parcels left?>[yes]->(Send parcel)-><parcels left?>
+<parcels left?>[no]-><done>, <in stock?>[no]->(Apologise)-><done>
+<done>->(Notify)->(end)

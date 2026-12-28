@@ -1,10 +1,10 @@
 {
  "schema": 1,
- "kind": "UML class diagram",
+ "kind": "UML diagram",
  "metadata": [
   {
    "name": "Name",
-   "description": "Name of the UML class diagram.",
+   "description": "Name of the UML diagram.",
    "parent": null,
    "level": 0,
    "value": "shop",
@@ -13,7 +13,7 @@
   },
   {
    "name": "Description",
-   "description": "Description of the UML class diagram.",
+   "description": "Description of the UML diagram.",
    "parent": null,
    "level": 0,
    "value": null,
@@ -22,7 +22,7 @@
   },
   {
    "name": "Author",
-   "description": "Author of the UML class diagram",
+   "description": "Author of the UML diagram",
    "parent": null,
    "level": 0,
    "value": null,
@@ -31,7 +31,7 @@
   },
   {
    "name": "Year",
-   "description": "Year of creation of the UML class diagram",
+   "description": "Year of creation of the UML diagram",
    "parent": null,
    "level": 0,
    "value": null,
@@ -40,7 +40,7 @@
   },
   {
    "name": "Reference",
-   "description": "Main paper for reference or DOI of the UML class diagram",
+   "description": "Main paper for reference or DOI of the UML diagram",
    "parent": null,
    "level": 0,
    "value": null,
@@ -49,7 +49,7 @@
   },
   {
    "name": "Tags",
-   "description": "Tags or keywords that identify the UML class diagram.",
+   "description": "Tags or keywords that identify the UML diagram.",
    "parent": null,
    "level": 0,
    "value": null,
@@ -58,7 +58,7 @@
   },
   {
    "name": "Domain",
-   "description": "Domain of the UML class diagram.",
+   "description": "Domain of the UML diagram.",
    "parent": null,
    "level": 0,
    "value": null,
@@ -66,8 +66,26 @@
    "ratio": null
   },
   {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "Class diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Structural diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
    "name": "Format",
-   "description": "Language in which the class diagram is written.",
+   "description": "Language in which the diagram is written.",
    "parent": null,
    "level": 0,
    "value": "Mermaid",
@@ -410,7 +428,7 @@
   },
   {
    "name": "Relationships",
-   "description": "Relationships between the classifiers.",
+   "description": "Relationships between the elements of the diagram.",
    "parent": null,
    "level": 0,
    "value": [
@@ -491,7 +509,7 @@
   },
   {
    "name": "Realizations",
-   "description": "Relationships between an interface and who implements it.",
+   "description": "Relationships between a specification, such as an interface, and who implements it.",
    "parent": "Relationships",
    "level": 1,
    "value": [
@@ -502,7 +520,7 @@
   },
   {
    "name": "Dependencies",
-   "description": "Relationships in which a classifier only uses another one.",
+   "description": "Relationships in which an element only uses another one.",
    "parent": "Relationships",
    "level": 1,
    "value": [
@@ -589,7 +607,7 @@
  "analysis": [
   {
    "name": "Well-formed",
-   "description": "The diagram follows the rules of UML: there are no cycles of inheritance, repeated names nor wrong multiplicities.",
+   "description": "The diagram follows the rules of UML that are checked, those below.",
    "parent": null,
    "level": 0,
    "value": "Yes",
@@ -607,7 +625,7 @@
   },
   {
    "name": "Repeated names",
-   "description": "Classifiers of the same kind with the same name in the same package.",
+   "description": "Elements of the same kind with the same name in the same package, or inside the same element.",
    "parent": "Well-formed",
    "level": 1,
    "value": [],

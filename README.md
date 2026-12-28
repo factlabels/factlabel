@@ -16,7 +16,7 @@ Python 3.11 or later is needed. Each kind of model has its own package and comma
 | Models | Install | Command | Formats |
 |---|---|---|---|
 | Feature models | `pip install fmfactlabel` | `fmfactlabel` | `.uvl`, `.xml` and `.fide` (FeatureIDE), `.gfm.json`, `.json`, `.afm` |
-| UML class diagrams | `pip install umlfactlabel` | `umlfactlabel` | `.uml`, `.xmi`, `.puml`, `.pu`, `.plantuml`, `.mmd`, `.mermaid` |
+| UML diagrams, the 14 types | `pip install umlfactlabel` | `umlfactlabel` | `.uml` and `.xmi` (UML 2), `.xmi` (Umbrello), `.mdzip` and `.mdxml` (MagicDraw), `.puml`, `.pu`, `.plantuml`, `.mmd`, `.mermaid`, `.yuml` |
 
 The command prints the fact label of a model. The model may be a file, a URL, or a ZIP file with several models to obtain their statistics:
 ```
@@ -58,7 +58,7 @@ this repository               ├─ workflow, publish=uml ─> umlfactlabel.git
 |---|---|
 | [packages/factlabel](packages/factlabel/) | Generic core, independent of the kind of model. |
 | [packages/fmfactlabel](packages/fmfactlabel/) | FM Fact Label: metrics and analysis of feature models with [Flamapy](https://www.flamapy.org/). Published in PyPI. |
-| [packages/umlfactlabel](packages/umlfactlabel/) | UML Fact Label: metrics and analysis of UML class diagrams. |
+| [packages/umlfactlabel](packages/umlfactlabel/) | UML Fact Label: metrics and analysis of the [14 types of UML diagrams](packages/umlfactlabel/README.md#diagrams). |
 | [server](server/) | Flask server and deployment guide. |
 | [web/ui](web/ui/) | Web interface shared by all the kinds of models: forms, label, progress and export. |
 | [web/fm](web/fm/), [web/uml](web/uml/) | What is specific to the website of each kind of model: texts, icon and packages. They are separate websites. |
@@ -84,7 +84,7 @@ They are not used any more: [fm_characterization](https://github.com/factlabels/
 | To change | Edit |
 |---|---|
 | Metrics of feature models | `packages/fmfactlabel/src/fmfactlabel/fm_metrics.py` or `fm_analysis.py` |
-| Metrics of class diagrams | `packages/umlfactlabel/src/umlfactlabel/uml_metrics.py` or `uml_analysis.py` |
+| Metrics of UML diagrams | In `packages/umlfactlabel/src/umlfactlabel`: `uml_metrics.py` (classes), `element_metrics.py` and `link_metrics.py` (the others), and `uml_analysis.py` |
 | Appearance or behaviour of both applications | `web/ui` |
 | Texts, *About* tab or icon of one application | `web/fm` or `web/uml` |
 | Another kind of model | [docs/extending.md](docs/extending.md) |

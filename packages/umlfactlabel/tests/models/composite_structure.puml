@@ -1,0 +1,15 @@
+@startuml
+' uml: composite structure diagram
+component Car {
+  port road
+  port plug
+  component "engine : Engine" as engine
+  component "axle : Axle" as axle
+  component "left : Wheel" as left
+  component "right : Wheel" as right
+}
+engine -- axle
+axle -- left
+axle -- right
+left -- road
+@enduml

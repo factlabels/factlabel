@@ -1,0 +1,353 @@
+{
+ "schema": 1,
+ "kind": "UML diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "activity",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "Activity diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Behavioral diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "PlantUML",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "Activity nodes",
+   "description": "Actions, objects and control nodes.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer::(initial)",
+    "Customer::Choose products",
+    "Customer::Confirm",
+    "Shop::in stock?",
+    "Shop::(fork)",
+    "Shop::Charge",
+    "Shop::Prepare",
+    "Shop::(join)",
+    "Shop::(merge)",
+    "Shop::parcels left?",
+    "Shop::Send parcel",
+    "Shop::Apologise",
+    "Shop::(merge)",
+    "Shop::Notify",
+    "Shop::(final)"
+   ],
+   "size": 15,
+   "ratio": null
+  },
+  {
+   "name": "Actions",
+   "description": "Steps of the activity.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [
+    "Customer::Choose products",
+    "Customer::Confirm",
+    "Shop::Charge",
+    "Shop::Prepare",
+    "Shop::Send parcel",
+    "Shop::Apologise",
+    "Shop::Notify"
+   ],
+   "size": 7,
+   "ratio": 0.47
+  },
+  {
+   "name": "Object nodes",
+   "description": "Objects or data that flow between the actions.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Decisions",
+   "description": "Nodes where only one of the ways is followed.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [
+    "Shop::in stock?",
+    "Shop::parcels left?"
+   ],
+   "size": 2,
+   "ratio": 0.13
+  },
+  {
+   "name": "Merges",
+   "description": "Nodes where alternative ways meet.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [
+    "Shop::(merge)",
+    "Shop::(merge)"
+   ],
+   "size": 2,
+   "ratio": 0.13
+  },
+  {
+   "name": "Forks",
+   "description": "Nodes where several ways start at the same time.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [
+    "Shop::(fork)"
+   ],
+   "size": 1,
+   "ratio": 0.07
+  },
+  {
+   "name": "Joins",
+   "description": "Nodes that wait for several concurrent ways.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [
+    "Shop::(join)"
+   ],
+   "size": 1,
+   "ratio": 0.07
+  },
+  {
+   "name": "Initial nodes",
+   "description": "Where the activity starts.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [
+    "Customer::(initial)"
+   ],
+   "size": 1,
+   "ratio": 0.07
+  },
+  {
+   "name": "Final nodes",
+   "description": "Where the activity, or one of its ways, ends.",
+   "parent": "Activity nodes",
+   "level": 1,
+   "value": [
+    "Shop::(final)"
+   ],
+   "size": 1,
+   "ratio": 0.07
+  },
+  {
+   "name": "Partitions",
+   "description": "Groups of actions (swimlanes), such as those of the same responsible.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer",
+    "Shop"
+   ],
+   "size": 2,
+   "ratio": null
+  },
+  {
+   "name": "Flows",
+   "description": "Arrows between the nodes.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Customer::(initial) → Customer::Choose products",
+    "Customer::Choose products → Customer::Confirm",
+    "Customer::Confirm → Shop::in stock?",
+    "Shop::in stock? → Shop::(fork)",
+    "Shop::(fork) → Shop::Charge",
+    "Shop::(fork) → Shop::Prepare",
+    "Shop::Charge → Shop::(join)",
+    "Shop::Prepare → Shop::(join)",
+    "Shop::(join) → Shop::(merge)",
+    "Shop::(merge) → Shop::parcels left?",
+    "Shop::parcels left? → Shop::Send parcel",
+    "Shop::Send parcel → Shop::(merge)",
+    "Shop::in stock? → Shop::Apologise",
+    "Shop::parcels left? → Shop::(merge)",
+    "Shop::Apologise → Shop::(merge)",
+    "Shop::(merge) → Shop::Notify",
+    "Shop::Notify → Shop::(final)"
+   ],
+   "size": 17,
+   "ratio": null
+  },
+  {
+   "name": "Object flows",
+   "description": "Flows of objects or data.",
+   "parent": "Flows",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Guarded flows",
+   "description": "Flows that are only followed if a condition is met.",
+   "parent": "Flows",
+   "level": 1,
+   "value": [
+    "Shop::in stock? → Shop::(fork) [yes]",
+    "Shop::parcels left? → Shop::Send parcel [yes]",
+    "Shop::in stock? → Shop::Apologise [no]",
+    "Shop::parcels left? → Shop::(merge) [no]"
+   ],
+   "size": 4,
+   "ratio": 0.24
+  },
+  {
+   "name": "Cyclomatic complexity",
+   "description": "Decisions plus one: a node with n alternative ways out counts as n - 1 decisions, and so do the alternatives, options and loops of a sequence (T. J. McCabe, 1976).",
+   "parent": null,
+   "level": 0,
+   "value": 3,
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML that are checked, those below.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Wrong control nodes",
+   "description": "Initial, final, decision, merge, fork, join... with more or fewer arrows than allowed. For instance, nothing can leave a final node, and a fork has only one way in.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Everything is reachable",
+   "description": "There is a way from the start to every node, or state, whatever the conditions are.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Unreachable nodes",
+   "description": "Nodes, or states, where it is never possible to arrive.",
+   "parent": "Everything is reachable",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Always able to finish",
+   "description": "It is possible to finish from every node.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Nodes in endless loops",
+   "description": "Nodes from which the activity can never finish.",
+   "parent": "Always able to finish",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Decisions without guards",
+   "description": "Decisions with some way out that does not say its condition.",
+   "parent": null,
+   "level": 0,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  }
+ ]
+}

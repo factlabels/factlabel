@@ -1,0 +1,345 @@
+{
+ "schema": 1,
+ "kind": "UML diagram",
+ "metadata": [
+  {
+   "name": "Name",
+   "description": "Name of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "state_machine_yuml",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Description",
+   "description": "Description of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Author",
+   "description": "Author of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Year",
+   "description": "Year of creation of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Reference",
+   "description": "Main paper for reference or DOI of the UML diagram",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Tags",
+   "description": "Tags or keywords that identify the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Domain",
+   "description": "Domain of the UML diagram.",
+   "parent": null,
+   "level": 0,
+   "value": null,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Diagram type",
+   "description": "Type of the diagram, one of the 14 of UML 2.5.",
+   "parent": null,
+   "level": 0,
+   "value": "State machine diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Classification",
+   "description": "Whether the diagram is structural (what the system has) or behavioral (what it does), and, if it is behavioral, whether it is an interaction diagram.",
+   "parent": null,
+   "level": 0,
+   "value": "Behavioral diagram",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Format",
+   "description": "Language in which the diagram is written.",
+   "parent": null,
+   "level": 0,
+   "value": "yUML",
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "metrics": [
+  {
+   "name": "States",
+   "description": "States of the machine, also the final ones.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Pending",
+    "Paid",
+    "Shipping",
+    "Delivered",
+    "(final)",
+    "Cancelled",
+    "Lost"
+   ],
+   "size": 7,
+   "ratio": null
+  },
+  {
+   "name": "Simple states",
+   "description": "States without others inside.",
+   "parent": "States",
+   "level": 1,
+   "value": [
+    "Pending",
+    "Paid",
+    "Shipping",
+    "Delivered",
+    "Cancelled",
+    "Lost"
+   ],
+   "size": 6,
+   "ratio": 0.86
+  },
+  {
+   "name": "Composite states",
+   "description": "States with others inside.",
+   "parent": "States",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Orthogonal states",
+   "description": "Composite states with several concurrent regions.",
+   "parent": "States",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  },
+  {
+   "name": "Final states",
+   "description": "States in which a region has finished.",
+   "parent": "States",
+   "level": 1,
+   "value": [
+    "(final)"
+   ],
+   "size": 1,
+   "ratio": 0.14
+  },
+  {
+   "name": "Depth of states",
+   "description": "Maximum number of states, one inside another.",
+   "parent": "States",
+   "level": 1,
+   "value": 1,
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Pseudostates",
+   "description": "Nodes in which the machine does not stay: initial, choice, junction, fork, join, history, entry, exit and terminate.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "(initial)"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Internal activities",
+   "description": "What is done in a state without leaving it: entry, do, exit...",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "Shipping.entry / print label"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Transitions",
+   "description": "Changes from a state to another one.",
+   "parent": null,
+   "level": 0,
+   "value": [
+    "(initial) → Pending",
+    "Pending → Paid: pay",
+    "Paid → Shipping: send",
+    "Shipping → Delivered",
+    "Delivered → (final)",
+    "Pending → Cancelled: cancel",
+    "Shipping → Shipping: delay",
+    "Lost → Cancelled: give up"
+   ],
+   "size": 8,
+   "ratio": null
+  },
+  {
+   "name": "Transitions with event",
+   "description": "Transitions that wait for an event.",
+   "parent": "Transitions",
+   "level": 1,
+   "value": [
+    "Pending → Paid: pay",
+    "Paid → Shipping: send",
+    "Pending → Cancelled: cancel",
+    "Shipping → Shipping: delay",
+    "Lost → Cancelled: give up"
+   ],
+   "size": 5,
+   "ratio": 0.62
+  },
+  {
+   "name": "Transitions with guard",
+   "description": "Transitions that depend on a condition.",
+   "parent": "Transitions",
+   "level": 1,
+   "value": [
+    "Pending → Paid: pay"
+   ],
+   "size": 1,
+   "ratio": 0.12
+  },
+  {
+   "name": "Transitions with effect",
+   "description": "Transitions that do something.",
+   "parent": "Transitions",
+   "level": 1,
+   "value": [
+    "Pending → Paid: pay",
+    "Shipping → Shipping: delay"
+   ],
+   "size": 2,
+   "ratio": 0.25
+  },
+  {
+   "name": "Self transitions",
+   "description": "Transitions from a state to itself.",
+   "parent": "Transitions",
+   "level": 1,
+   "value": [
+    "Shipping → Shipping: delay"
+   ],
+   "size": 1,
+   "ratio": 0.12
+  },
+  {
+   "name": "Cyclomatic complexity",
+   "description": "Decisions plus one: a node with n alternative ways out counts as n - 1 decisions, and so do the alternatives, options and loops of a sequence (T. J. McCabe, 1976).",
+   "parent": null,
+   "level": 0,
+   "value": 3,
+   "size": null,
+   "ratio": null
+  }
+ ],
+ "analysis": [
+  {
+   "name": "Well-formed",
+   "description": "The diagram follows the rules of UML that are checked, those below.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Wrong control nodes",
+   "description": "Initial, final, decision, merge, fork, join... with more or fewer arrows than allowed. For instance, nothing can leave a final node, and a fork has only one way in.",
+   "parent": "Well-formed",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": null
+  },
+  {
+   "name": "Everything is reachable",
+   "description": "There is a way from the start to every node, or state, whatever the conditions are.",
+   "parent": null,
+   "level": 0,
+   "value": "No",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Unreachable nodes",
+   "description": "Nodes, or states, where it is never possible to arrive.",
+   "parent": "Everything is reachable",
+   "level": 1,
+   "value": [
+    "Lost"
+   ],
+   "size": 1,
+   "ratio": null
+  },
+  {
+   "name": "Without deadlocks",
+   "description": "Every state that is not final can be left.",
+   "parent": null,
+   "level": 0,
+   "value": "No",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "States without exit",
+   "description": "States, not final, that no transition leaves, neither from those that contain them.",
+   "parent": "Without deadlocks",
+   "level": 1,
+   "value": [
+    "Cancelled"
+   ],
+   "size": 1,
+   "ratio": 0.14
+  },
+  {
+   "name": "Deterministic",
+   "description": "The same event never triggers two transitions of the same state with the same guard.",
+   "parent": null,
+   "level": 0,
+   "value": "Yes",
+   "size": null,
+   "ratio": null
+  },
+  {
+   "name": "Conflicting transitions",
+   "description": "Transitions of the same state with the same event and guard.",
+   "parent": "Deterministic",
+   "level": 1,
+   "value": [],
+   "size": 0,
+   "ratio": 0.0
+  }
+ ]
+}

@@ -79,3 +79,14 @@ def connected_components(graph: Graph) -> list[list[Node]]:
             component += new
         result.append(component)
     return result
+
+
+def reachable(graph: Graph, starts: Iterable[Node]) -> set[Node]:
+    """The nodes that can be reached from some of them, and themselves."""
+    found = set(starts)
+    pending = list(found)
+    while pending:
+        new = [other for other in graph[pending.pop()] if other not in found]
+        found.update(new)
+        pending += new
+    return found
