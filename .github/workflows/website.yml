@@ -1,6 +1,6 @@
 # Builds and tests the versions that run in the browser. To publish one of them, run it
 # by hand and choose it in "publish": https://fmfactlabel.github.io/app/ (fm) or
-# https://umlfactlabel.github.io/ (uml).
+# https://umlfactlabel.github.io/app/ (uml).
 name: Website
 
 on:
@@ -51,15 +51,15 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KIND: ${{ inputs.publish }}
-      # FM Fact Label is a folder of its website. UML Fact Label is the whole website.
-      FOLDER: ${{ inputs.publish == 'fm' && 'app' || '.' }}
+      # The application is a folder of its website: the other pages are written there.
+      FOLDER: app
     steps:
       - uses: actions/checkout@v4
         with:
           repository: ${{ inputs.publish }}factlabel/${{ inputs.publish }}factlabel.github.io
           ssh-key: ${{ inputs.publish == 'fm' && secrets.FM_WEBSITE_DEPLOY_KEY || secrets.UML_WEBSITE_DEPLOY_KEY }}
       - name: Remove the previous version
-        run: git rm -rq --ignore-unmatch -- "$FOLDER" ':!README.md'
+        run: git rm -rq --ignore-unmatch -- "$FOLDER"
       - uses: actions/download-artifact@v4
         with:
           name: ${{ inputs.publish }}
@@ -67,7 +67,6 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "$FOLDER" = . ]; then touch .nojekyll; fi
           git add -A -- "$FOLDER"
           git diff --cached --quiet || git commit -m "Publish ${KIND^^} Fact Label from factlabel@${GITHUB_SHA::7}"
           git push

@@ -47,7 +47,7 @@ To run the code of this repository without installing the packages, use [uv](htt
 
 ```
                               ┌─ workflow, publish=fm ──> fmfactlabel.github.io/app/
-this repository               ├─ workflow, publish=uml ─> umlfactlabel.github.io
+this repository               ├─ workflow, publish=uml ─> umlfactlabel.github.io/app/
 (factlabels/factlabel) ───────┤
                               ├─ uv publish ────────────> PyPI: factlabel, fmfactlabel, umlfactlabel
                               └─ git pull in the server > fmfactlabel.adabyron.uma.es
@@ -70,7 +70,8 @@ this repository               ├─ workflow, publish=uml ─> umlfactlabel.git
 |---|---|---|
 | https://fmfactlabel.github.io/ | Presentation of FM Fact Label (Jekyll) | By hand, in the repository [fmfactlabel.github.io](https://github.com/fmfactlabel/fmfactlabel.github.io) |
 | https://fmfactlabel.github.io/app/ | FM Fact Label, in the browser | Here. The `app` folder of that repository is generated |
-| https://umlfactlabel.github.io/ | UML Fact Label, in the browser | Here. The repository [umlfactlabel.github.io](https://github.com/umlfactlabel/umlfactlabel.github.io) is generated, except its `README.md` |
+| https://umlfactlabel.github.io/ | Presentation of UML Fact Label (Jekyll) | By hand, in the repository [umlfactlabel.github.io](https://github.com/umlfactlabel/umlfactlabel.github.io) |
+| https://umlfactlabel.github.io/app/ | UML Fact Label, in the browser | Here. The `app` folder of that repository is generated |
 | https://fmfactlabel.adabyron.uma.es/ | FM Fact Label, in our server | Here. See [server/README.md](server/README.md) |
 
 ### Organizations of GitHub
